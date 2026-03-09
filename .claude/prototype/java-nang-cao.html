@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Nâng Cao — Giai đoạn 3</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,500;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #08090f;
+    --surf:     #0d0e18;
+    --surf2:    #12141f;
+    --border:   #1c1f30;
+    --a1: #818cf8; /* indigo */
+    --a2: #f472b6; /* pink */
+    --a3: #38bdf8; /* sky */
+    --a4: #fb923c; /* orange */
+    --a5: #34d399; /* emerald */
+    --text:     #c8cce8;
+    --dim:      #4e5470;
+    --bright:   #eceffe;
+    /* syntax */
+    --kw:  #c084fc;
+    --ty:  #67e8f9;
+    --fn:  #fde68a;
+    --st:  #86efac;
+    --nm:  #fb923c;
+    --cm:  #3d4260;
+    --an:  #f9a8d4;
+    --gn:  #a5f3fc;
+    --cl:  #fbbf24;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    font-size:15px;
+    line-height:1.7;
+  }
+
+  /* ══ SIDEBAR ══ */
+  .sb{
+    position:fixed;left:0;top:0;
+    width:270px;height:100vh;
+    background:var(--surf);
+    border-right:1px solid var(--border);
+    overflow-y:auto;z-index:100;
+  }
+  .sb-head{
+    padding:1.8rem 1.5rem 1.3rem;
+    border-bottom:1px solid var(--border);
+    margin-bottom:.6rem;
+  }
+  .sb-badges{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}
+  .bx{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.65rem;font-weight:700;
+    padding:.18rem .6rem;border-radius:3px;
+    letter-spacing:.06em;
+  }
+  .bi{background:rgba(129,140,248,.15);color:var(--a1)}
+  .bp{background:rgba(244,114,182,.13);color:var(--a2)}
+  .bs{background:rgba(56,189,248,.12);color:var(--a3)}
+  .bo{background:rgba(251,146,60,.12);color:var(--a4)}
+  .be{background:rgba(52,211,153,.12);color:var(--a5)}
+
+  .sb-head h2{
+    font-family:'Fraunces',serif;
+    font-size:1.05rem;font-weight:700;
+    color:var(--bright);line-height:1.25;
+  }
+  .sb-head p{font-size:.72rem;color:var(--dim);margin-top:.25rem}
+
+  .sb nav ul{list-style:none;padding:0 .5rem}
+  .sb nav li{margin:.06rem 0}
+  .sb nav a{
+    display:flex;align-items:center;gap:.55rem;
+    padding:.45rem .7rem;
+    color:var(--dim);text-decoration:none;
+    font-size:.8rem;border-radius:6px;
+    transition:all .18s;
+    border-left:2px solid transparent;
+  }
+  .sb nav a:hover{background:var(--surf2);color:var(--bright)}
+  .sb nav a.active{
+    background:rgba(129,140,248,.08);
+    color:var(--a1);border-left-color:var(--a1);
+  }
+  .sb nav a .ic{
+    font-size:.82rem;width:1.2rem;
+    text-align:center;flex-shrink:0;
+  }
+  .sb-sep{
+    font-size:.58rem;text-transform:uppercase;
+    letter-spacing:.14em;color:var(--dim);
+    padding:.9rem 1.4rem .3rem;opacity:.5;
+  }
+
+  /* ══ MAIN ══ */
+  .main{margin-left:270px;min-height:100vh}
+
+  .topbar{
+    position:sticky;top:0;
+    background:rgba(8,9,15,.88);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+    padding:.8rem 2.8rem;
+    display:flex;align-items:center;justify-content:space-between;
+    z-index:50;
+  }
+  .tbc{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.76rem;color:var(--dim);
+  }
+  .tbc span{color:var(--a1)}
+  .tbr{display:flex;gap:1.2rem;align-items:center;font-size:.72rem;color:var(--dim)}
+  .pill{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.68rem;padding:.18rem .65rem;
+    border-radius:99px;
+    background:var(--surf2);border:1px solid var(--border);
+    color:var(--a1);
+  }
+
+  /* ══ HERO ══ */
+  .hero{
+    padding:4.5rem 2.8rem 3rem;
+    border-bottom:1px solid var(--border);
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(ellipse 55% 60% at 85% 40%, rgba(129,140,248,.06) 0%,transparent 65%),
+      radial-gradient(ellipse 40% 50% at 5%  80%, rgba(244,114,182,.04) 0%,transparent 60%);
+  }
+  .hero::after{
+    content:'ADV';
+    position:absolute;right:-1.5rem;top:50%;
+    transform:translateY(-50%);
+    font-family:'Fraunces',serif;
+    font-size:13rem;font-weight:900;
+    color:rgba(129,140,248,.035);
+    line-height:1;pointer-events:none;user-select:none;
+    letter-spacing:-.04em;
+  }
+  .h-chip{
+    display:inline-flex;align-items:center;gap:.7rem;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.69rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--a1);margin-bottom:1.1rem;
+  }
+  .h-chip::before{content:'';width:1.6rem;height:1px;background:var(--a1)}
+  .hero h1{
+    font-family:'Fraunces',serif;
+    font-size:3.6rem;font-weight:900;
+    color:var(--bright);line-height:1.05;
+    letter-spacing:-.025em;margin-bottom:.9rem;
+  }
+  .hero h1 em{font-style:italic;color:var(--a1)}
+  .hero-desc{font-size:1rem;color:var(--dim);max-width:520px;line-height:1.7}
+  .h-topics{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:2rem}
+  .h-tag{
+    font-family:'JetBrains Mono',monospace;font-size:.7rem;
+    padding:.3rem .8rem;border-radius:4px;
+    border:1px solid var(--border);color:var(--dim);background:var(--surf);
+    transition:all .2s;cursor:default;
+  }
+  .h-tag:hover{border-color:var(--a1);color:var(--a1)}
+
+  /* ══ CONTENT ══ */
+  .content{padding:0 2.8rem 5rem}
+
+  /* ══ SECTION ══ */
+  .sec{
+    padding:3.5rem 0 0;
+    scroll-margin-top:4.5rem;
+    animation:fu .35s ease both;
+  }
+  @keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+  .sec-hd{
+    display:flex;align-items:flex-start;gap:1.1rem;
+    margin-bottom:1.8rem;padding-bottom:1.2rem;
+    border-bottom:1px solid var(--border);
+  }
+  .sec-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.67rem;color:var(--a1);
+    background:rgba(129,140,248,.09);
+    border:1px solid rgba(129,140,248,.2);
+    padding:.28rem .52rem;border-radius:4px;
+    margin-top:.35rem;white-space:nowrap;
+  }
+  .sec-title{
+    font-family:'Fraunces',serif;
+    font-size:1.8rem;font-weight:700;
+    color:var(--bright);line-height:1.2;
+  }
+  .sec-sub{font-size:.82rem;color:var(--dim);margin-top:.28rem}
+
+  p{margin-bottom:.9rem;color:var(--text)}
+  strong{color:var(--bright)}
+
+  /* ══ CODE ══ */
+  .cb{
+    background:var(--surf);border:1px solid var(--border);
+    border-radius:10px;overflow:hidden;margin:1.4rem 0;
+  }
+  .cb-hd{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:.58rem 1.1rem;
+    background:var(--surf2);border-bottom:1px solid var(--border);
+  }
+  .dots{display:flex;gap:.36rem}
+  .dots span{width:10px;height:10px;border-radius:50%}
+  .dots span:nth-child(1){background:#ff5f57}
+  .dots span:nth-child(2){background:#febc2e}
+  .dots span:nth-child(3){background:#28c840}
+  .cb-lbl{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.63rem;color:var(--dim);
+    letter-spacing:.08em;text-transform:uppercase;
+  }
+  .cb pre{
+    padding:1.3rem 1.45rem;overflow-x:auto;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.825rem;line-height:1.78;tab-size:4;
+  }
+
+  /* syntax */
+  .kw{color:var(--kw)}
+  .ty{color:var(--ty)}
+  .fn{color:var(--fn)}
+  .st{color:var(--st)}
+  .nm{color:var(--nm)}
+  .cm{color:var(--cm);font-style:italic}
+  .an{color:var(--an)}
+  .gn{color:var(--gn)}
+  .cl{color:var(--cl)}
+  .op{color:#fb7185}
+
+  /* ══ CALLOUT ══ */
+  .ca{
+    border-radius:8px;padding:.9rem 1.15rem;
+    margin:1.3rem 0;font-size:.87rem;
+    display:flex;gap:.8rem;align-items:flex-start;
+  }
+  .ca-ic{font-size:1rem;line-height:1.65}
+  .ca.tip {background:rgba(52,211,153,.06);border-left:3px solid var(--a5);color:#6ee7b7}
+  .ca.note{background:rgba(56,189,248,.07);border-left:3px solid var(--a3);color:#7dd3fc}
+  .ca.warn{background:rgba(251,146,60,.07);border-left:3px solid var(--a4);color:#fdba74}
+  .ca.info{background:rgba(129,140,248,.07);border-left:3px solid var(--a1);color:#a5b4fc}
+  .ca.danger{background:rgba(244,114,182,.07);border-left:3px solid var(--a2);color:#f9a8d4}
+
+  /* ══ TABLE ══ */
+  .tw{overflow-x:auto;margin:1.4rem 0;border-radius:8px;border:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse}
+  thead tr{background:var(--surf2)}
+  th{
+    padding:.72rem 1.05rem;text-align:left;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.68rem;text-transform:uppercase;
+    letter-spacing:.1em;color:var(--dim);
+    border-bottom:1px solid var(--border);
+  }
+  td{
+    padding:.68rem 1.05rem;
+    border-bottom:1px solid rgba(28,31,48,.7);
+    font-size:.855rem;
+  }
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(129,140,248,.02)}
+
+  /* ══ GRID ══ */
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:1.3rem 0}
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.3rem 0}
+
+  .card{
+    background:var(--surf);border:1px solid var(--border);
+    border-radius:10px;padding:1.15rem;
+  }
+  .card-t{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.68rem;text-transform:uppercase;
+    letter-spacing:.1em;color:var(--a1);margin-bottom:.55rem;
+  }
+  .card p{font-size:.82rem;margin:0;color:var(--dim)}
+
+  /* ══ INLINE CODE ══ */
+  code:not(.cb code){
+    font-family:'JetBrains Mono',monospace;
+    font-size:.8em;
+    background:var(--surf2);border:1px solid var(--border);
+    padding:.1em .42em;border-radius:4px;color:var(--a3);
+  }
+
+  /* ══ THREAD DIAGRAM ══ */
+  .thread-diagram{
+    display:flex;flex-direction:column;gap:.5rem;
+    margin:1.4rem 0;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.76rem;
+  }
+  .td-row{display:flex;align-items:center;gap:.5rem}
+  .td-label{
+    width:110px;flex-shrink:0;
+    color:var(--dim);font-size:.7rem;
+    text-align:right;
+  }
+  .td-bar{
+    flex:1;height:28px;border-radius:4px;
+    display:flex;align-items:center;padding:0 .7rem;
+    font-size:.7rem;font-weight:500;
+  }
+  .bar-run{background:rgba(129,140,248,.2);color:var(--a1);border:1px solid rgba(129,140,248,.3)}
+  .bar-wait{background:rgba(28,31,48,.8);color:var(--dim);border:1px solid var(--border)}
+  .bar-lock{background:rgba(251,146,60,.15);color:var(--a4);border:1px solid rgba(251,146,60,.25)}
+  .bar-done{background:rgba(52,211,153,.1);color:var(--a5);border:1px solid rgba(52,211,153,.2)}
+
+  /* ══ PATTERN CARD ══ */
+  .patterns{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.4rem 0}
+  .pat-card{
+    background:var(--surf);border:1px solid var(--border);
+    border-radius:10px;padding:1.1rem;
+    cursor:default;transition:border-color .2s;
+  }
+  .pat-card:hover{border-color:var(--a1)}
+  .pat-type{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.62rem;text-transform:uppercase;
+    letter-spacing:.1em;margin-bottom:.3rem;
+  }
+  .t-create{color:var(--a5)}
+  .t-struct{color:var(--a3)}
+  .t-behav{color:var(--a2)}
+  .pat-name{
+    font-family:'Fraunces',serif;
+    font-size:1rem;font-weight:700;
+    color:var(--bright);margin-bottom:.35rem;
+  }
+  .pat-desc{font-size:.78rem;color:var(--dim);line-height:1.5}
+
+  /* ══ JVM DIAGRAM ══ */
+  .jvm-diagram{
+    border:1px solid var(--border);
+    border-radius:10px;overflow:hidden;
+    margin:1.4rem 0;
+  }
+  .jvm-row{
+    display:grid;grid-template-columns:140px 1fr;
+    border-bottom:1px solid var(--border);
+  }
+  .jvm-row:last-child{border-bottom:none}
+  .jvm-label{
+    background:var(--surf2);
+    padding:.75rem 1rem;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.72rem;color:var(--dim);
+    display:flex;align-items:center;
+    border-right:1px solid var(--border);
+  }
+  .jvm-content{
+    padding:.75rem 1.1rem;
+    display:flex;align-items:center;
+    gap:.5rem;flex-wrap:wrap;
+    font-size:.82rem;
+  }
+  .jvm-block{
+    background:var(--surf2);border:1px solid var(--border);
+    border-radius:5px;padding:.25rem .7rem;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.7rem;
+  }
+  .jb-heap  {border-color:rgba(244,114,182,.35);color:var(--a2)}
+  .jb-stack {border-color:rgba(56,189,248,.3);color:var(--a3)}
+  .jb-meta  {border-color:rgba(129,140,248,.3);color:var(--a1)}
+  .jb-gc    {border-color:rgba(52,211,153,.3);color:var(--a5)}
+  .jb-jit   {border-color:rgba(251,146,60,.3);color:var(--a4)}
+
+  /* ══ TIMELINE ══ */
+  .timeline{position:relative;margin:2rem 0}
+  .timeline::before{
+    content:'';position:absolute;left:1.25rem;top:0;bottom:0;
+    width:1px;background:var(--border);
+  }
+  .tl-item{
+    display:flex;gap:1.5rem;
+    align-items:flex-start;padding:1.1rem 0;
+  }
+  .tl-dot{
+    width:2.5rem;height:2.5rem;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.85rem;flex-shrink:0;
+    position:relative;z-index:1;
+    border:2px solid var(--border);background:var(--bg);
+  }
+  .tl-dot.d1{border-color:var(--a5);background:rgba(52,211,153,.1)}
+  .tl-dot.d2{border-color:var(--a1);background:rgba(129,140,248,.1)}
+  .tl-dot.d3{border-color:var(--a4);background:rgba(251,146,60,.1)}
+  .tl-dot.d4{border-color:var(--a2);background:rgba(244,114,182,.1)}
+  .tl-body{padding-top:.3rem}
+  .tl-stage{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.66rem;text-transform:uppercase;
+    letter-spacing:.1em;color:var(--dim);margin-bottom:.15rem;
+  }
+  .tl-title{
+    font-size:.95rem;font-weight:500;
+    color:var(--bright);margin-bottom:.3rem;
+  }
+  .tl-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+  .tag{
+    font-family:'JetBrains Mono',monospace;font-size:.66rem;
+    padding:.18rem .52rem;border-radius:3px;
+    background:var(--surf2);color:var(--dim);
+    border:1px solid var(--border);
+  }
+
+  /* ══ FOOTER ══ */
+  .footer{
+    border-top:1px solid var(--border);
+    padding:1.7rem 2.8rem;margin-left:270px;
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:.75rem;color:var(--dim);
+  }
+  .footer .logo{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;color:var(--a1);font-size:.82rem;
+  }
+
+  /* ══ SCROLLBAR ══ */
+  ::-webkit-scrollbar{width:5px;height:5px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- ════ SIDEBAR ════ -->
+<aside class="sb">
+  <div class="sb-head">
+    <div class="sb-badges">
+      <span class="bx bi">☕ JAVA</span>
+      <span class="bx bp">Giai đoạn 3</span>
+      <span class="bx bo">Advanced</span>
+    </div>
+    <h2>Java Nâng Cao</h2>
+    <p>Threads · Patterns · JVM · Reflection · I/O</p>
+  </div>
+  <nav>
+    <div class="sb-sep">Core Advanced</div>
+    <ul>
+      <li><a href="#s1"><span class="ic">🔀</span>Multithreading</a></li>
+      <li><a href="#s2"><span class="ic">⚡</span>CompletableFuture</a></li>
+      <li><a href="#s3"><span class="ic">📁</span>I/O & NIO.2</a></li>
+      <li><a href="#s4"><span class="ic">🔍</span>Reflection</a></li>
+      <li><a href="#s5"><span class="ic">🏷️</span>Annotation</a></li>
+    </ul>
+    <div class="sb-sep">Design & JVM</div>
+    <ul>
+      <li><a href="#s6"><span class="ic">🧩</span>Design Patterns</a></li>
+      <li><a href="#s7"><span class="ic">⚙️</span>JVM Internals</a></li>
+      <li><a href="#s8"><span class="ic">🗑️</span>Garbage Collection</a></li>
+      <li><a href="#s9"><span class="ic">📦</span>Modules (JPMS)</a></li>
+      <li><a href="#s10"><span class="ic">🧪</span>Unit Testing</a></li>
+    </ul>
+    <div class="sb-sep">Tổng kết</div>
+    <ul>
+      <li><a href="#practice"><span class="ic">✦</span>Thực hành tổng hợp</a></li>
+      <li><a href="#next"><span class="ic">→</span>Giai đoạn 4</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- ════ MAIN ════ -->
+<main class="main">
+  <div class="topbar">
+    <div class="tbc">java / <span>advanced-guide.java</span></div>
+    <div class="tbr">
+      <span class="pill">Java 11 — 21</span>
+      <span>10 chủ đề</span>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="h-chip">Giai đoạn 3 — Nâng cao</div>
+    <h1>Java<br><em>Nâng Cao</em></h1>
+    <p class="hero-desc">Làm chủ Multithreading, Design Patterns, JVM Internals, Reflection và Testing — những kỹ năng phân biệt một <em>senior Java developer</em> thực sự.</p>
+    <div class="h-topics">
+      <span class="h-tag">Multithreading</span>
+      <span class="h-tag">ExecutorService</span>
+      <span class="h-tag">CompletableFuture</span>
+      <span class="h-tag">Design Patterns</span>
+      <span class="h-tag">Reflection</span>
+      <span class="h-tag">Custom Annotation</span>
+      <span class="h-tag">NIO.2</span>
+      <span class="h-tag">JVM & GC</span>
+      <span class="h-tag">JPMS</span>
+      <span class="h-tag">JUnit 5</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ S1: MULTITHREADING ══ -->
+    <div class="sec" id="s1">
+      <div class="sec-hd">
+        <div class="sec-num">01</div>
+        <div>
+          <div class="sec-title">Multithreading</div>
+          <div class="sec-sub">Thread, Runnable, synchronized, volatile, ExecutorService</div>
+        </div>
+      </div>
+
+      <p>Multithreading cho phép chương trình <strong>chạy nhiều tác vụ song song</strong>. Java cung cấp nhiều tầng abstraction — từ <code>Thread</code> thô, đến <code>ExecutorService</code> cao cấp hơn.</p>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>API</th><th>Mức độ</th><th>Khi dùng</th></tr></thead>
+          <tbody>
+            <tr><td><code>Thread / Runnable</code></td><td>Thấp nhất</td><td>Hiểu nguyên lý, hiếm dùng trực tiếp</td></tr>
+            <tr><td><code>ExecutorService</code></td><td>Trung bình</td><td>Quản lý thread pool, tái sử dụng thread</td></tr>
+            <tr><td><code>Future / Callable</code></td><td>Trung bình</td><td>Task có kết quả trả về</td></tr>
+            <tr><td><code>CompletableFuture</code></td><td>Cao</td><td>Async pipeline, xử lý bất đồng bộ hiện đại</td></tr>
+            <tr><td><code>Virtual Thread (Java 21)</code></td><td>Cao nhất</td><td>Hàng triệu thread nhẹ, I/O-heavy apps</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Thread & Runnable</span></div>
+        <pre><code><span class="cm">// ─── Cách 1: extends Thread ───</span>
+<span class="kw">class</span> <span class="cl">MyThread</span> <span class="kw">extends</span> <span class="cl">Thread</span> {
+    <span class="kw">private final</span> <span class="ty">String</span> name;
+    <span class="cl">MyThread</span>(<span class="ty">String</span> name) { <span class="kw">this</span>.name = name; }
+
+    @Override
+    <span class="kw">public void</span> <span class="fn">run</span>() {
+        <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">1</span>; i <= <span class="nm">3</span>; i++) {
+            <span class="cl">System</span>.out.<span class="fn">println</span>(name + <span class="st">": bước "</span> + i);
+            <span class="kw">try</span> { <span class="cl">Thread</span>.<span class="fn">sleep</span>(<span class="nm">100</span>); } <span class="kw">catch</span> (<span class="cl">InterruptedException</span> e) {
+                <span class="cl">Thread</span>.<span class="fn">currentThread</span>().<span class="fn">interrupt</span>();
+            }
+        }
+    }
+}
+
+<span class="cm">// Cách 2: implements Runnable (khuyến khích dùng hơn)</span>
+<span class="cl">Runnable</span> task = () -> <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Task chạy trên: "</span> + <span class="cl">Thread</span>.<span class="fn">currentThread</span>().<span class="fn">getName</span>());
+
+<span class="cm">// Khởi động</span>
+<span class="kw">new</span> <span class="cl">MyThread</span>(<span class="st">"Thread-A"</span>).<span class="fn">start</span>();
+<span class="kw">new</span> <span class="cl">MyThread</span>(<span class="st">"Thread-B"</span>).<span class="fn">start</span>();
+<span class="kw">new</span> <span class="cl">Thread</span>(task, <span class="st">"Worker"</span>).<span class="fn">start</span>();
+
+<span class="cm">// ─── ExecutorService (thread pool) ───</span>
+<span class="cl">ExecutorService</span> pool = <span class="cl">Executors</span>.<span class="fn">newFixedThreadPool</span>(<span class="nm">4</span>); <span class="cm">// 4 threads</span>
+
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i < <span class="nm">10</span>; i++) {
+    <span class="kw">final int</span> taskId = i;
+    pool.<span class="fn">submit</span>(() -> {
+        <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Task "</span> + taskId + <span class="st">" — "</span> + <span class="cl">Thread</span>.<span class="fn">currentThread</span>().<span class="fn">getName</span>());
+    });
+}
+pool.<span class="fn">shutdown</span>();     <span class="cm">// không nhận task mới, chờ task cũ xong</span>
+pool.<span class="fn">awaitTermination</span>(<span class="nm">10</span>, <span class="cl">TimeUnit</span>.SECONDS);</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">synchronized, volatile & Lock</span></div>
+        <pre><code><span class="cm">// ─── Race Condition — vấn đề khi nhiều thread cùng sửa dữ liệu ───</span>
+<span class="kw">class</span> <span class="cl">Counter</span> {
+    <span class="kw">private int</span> count = <span class="nm">0</span>;
+
+    <span class="cm">// synchronized — chỉ 1 thread chạy method này tại 1 thời điểm</span>
+    <span class="kw">public synchronized void</span> <span class="fn">increment</span>() { count++; }
+    <span class="kw">public synchronized int</span>  <span class="fn">getCount</span>()   { <span class="kw">return</span> count; }
+}
+
+<span class="cm">// ─── volatile — đảm bảo thread luôn đọc giá trị mới nhất từ RAM ───</span>
+<span class="kw">class</span> <span class="cl">StopFlag</span> {
+    <span class="kw">private volatile boolean</span> running = <span class="kw">true</span>;  <span class="cm">// không cache trong CPU</span>
+
+    <span class="kw">public void</span> <span class="fn">stop</span>()    { running = <span class="kw">false</span>; }
+    <span class="kw">public void</span> <span class="fn">run</span>()     { <span class="kw">while</span> (running) { <span class="cm">/* làm việc */</span> } }
+}
+
+<span class="cm">// ─── ReentrantLock — kiểm soát chi tiết hơn synchronized ───</span>
+<span class="kw">import</span> java.util.concurrent.locks.*;
+
+<span class="kw">class</span> <span class="cl">BankAccount</span> {
+    <span class="kw">private double</span> balance;
+    <span class="kw">private final</span> <span class="cl">ReentrantLock</span> lock = <span class="kw">new</span> <span class="cl">ReentrantLock</span>();
+
+    <span class="kw">public void</span> <span class="fn">deposit</span>(<span class="ty">double</span> amount) {
+        lock.<span class="fn">lock</span>();
+        <span class="kw">try</span> {
+            balance += amount;
+        } <span class="kw">finally</span> {
+            lock.<span class="fn">unlock</span>();  <span class="cm">// LUÔN unlock trong finally!</span>
+        }
+    }
+
+    <span class="kw">public boolean</span> <span class="fn">tryWithdraw</span>(<span class="ty">double</span> amount) {
+        <span class="kw">if</span> (lock.<span class="fn">tryLock</span>()) {  <span class="cm">// không block nếu đang bị lock</span>
+            <span class="kw">try</span> {
+                <span class="kw">if</span> (balance >= amount) { balance -= amount; <span class="kw">return true</span>; }
+                <span class="kw">return false</span>;
+            } <span class="kw">finally</span> { lock.<span class="fn">unlock</span>(); }
+        }
+        <span class="kw">return false</span>;  <span class="cm">// không lấy được lock</span>
+    }
+}
+
+<span class="cm">// ─── Atomic — lock-free cho kiểu nguyên thủy ───</span>
+<span class="kw">import</span> java.util.concurrent.atomic.*;
+
+<span class="cl">AtomicInteger</span> counter = <span class="kw">new</span> <span class="cl">AtomicInteger</span>(<span class="nm">0</span>);
+counter.<span class="fn">incrementAndGet</span>();         <span class="cm">// thread-safe, nhanh hơn synchronized</span>
+counter.<span class="fn">compareAndSet</span>(<span class="nm">5</span>, <span class="nm">10</span>);     <span class="cm">// set 10 NẾU hiện tại là 5</span></code></pre>
+      </div>
+
+      <div class="ca warn">
+        <span class="ca-ic">⚠️</span>
+        <div><strong>Deadlock</strong> xảy ra khi 2 thread giữ lock A và chờ lock B — trong khi thread kia giữ B và chờ A. Tránh bằng cách luôn acquire lock theo thứ tự nhất quán, hoặc dùng <code>tryLock(timeout)</code>.</div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Virtual Thread (Java 21)</span></div>
+        <pre><code><span class="cm">// Virtual Thread — siêu nhẹ, JVM quản lý, không block OS thread</span>
+<span class="cl">Thread</span> vt = <span class="cl">Thread</span>.<span class="fn">ofVirtual</span>().<span class="fn">start</span>(() -> {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Virtual thread: "</span> + <span class="cl">Thread</span>.<span class="fn">currentThread</span>().<span class="fn">isVirtual</span>());
+});
+
+<span class="cm">// ExecutorService với virtual threads</span>
+<span class="kw">try</span> (<span class="kw">var</span> executor = <span class="cl">Executors</span>.<span class="fn">newVirtualThreadPerTaskExecutor</span>()) {
+    <span class="cl">IntStream</span>.<span class="fn">range</span>(<span class="nm">0</span>, <span class="nm">10_000</span>).<span class="fn">forEach</span>(i ->
+        executor.<span class="fn">submit</span>(() -> {
+            <span class="cl">Thread</span>.<span class="fn">sleep</span>(<span class="cl">Duration</span>.<span class="fn">ofMillis</span>(<span class="nm">100</span>));
+            <span class="kw">return</span> i * i;
+        })
+    );
+}  <span class="cm">// Tạo 10,000 virtual threads — hoàn toàn ổn!</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ══ S2: COMPLETABLEFUTURE ══ -->
+    <div class="sec" id="s2">
+      <div class="sec-hd">
+        <div class="sec-num">02</div>
+        <div>
+          <div class="sec-title">CompletableFuture</div>
+          <div class="sec-sub">Lập trình bất đồng bộ hiện đại — async pipeline không callback hell</div>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">CompletableFuture</span></div>
+        <pre><code><span class="kw">import</span> java.util.concurrent.*;
+
+<span class="cm">// ─── Tạo async task ───</span>
+<span class="cl">CompletableFuture</span>&lt;<span class="gn">String</span>&gt; future = <span class="cl">CompletableFuture</span>.<span class="fn">supplyAsync</span>(() -> {
+    <span class="cl">Thread</span>.<span class="fn">sleep</span>(<span class="nm">500</span>);  <span class="cm">// giả lập I/O</span>
+    <span class="kw">return</span> <span class="st">"Dữ liệu từ server"</span>;
+});
+
+<span class="cm">// ─── Pipeline xử lý ───</span>
+future
+    .<span class="fn">thenApply</span>(<span class="ty">String</span>::<span class="fn">toUpperCase</span>)          <span class="cm">// biến đổi kết quả</span>
+    .<span class="fn">thenApply</span>(s -> <span class="st">"Kết quả: "</span> + s)
+    .<span class="fn">thenAccept</span>(<span class="cl">System</span>.out::<span class="fn">println</span>)          <span class="cm">// tiêu thụ kết quả</span>
+    .<span class="fn">exceptionally</span>(ex -> {                    <span class="cm">// xử lý lỗi</span>
+        <span class="cl">System</span>.err.<span class="fn">println</span>(<span class="st">"Lỗi: "</span> + ex.<span class="fn">getMessage</span>());
+        <span class="kw">return null</span>;
+    });
+
+<span class="cm">// ─── Kết hợp nhiều future ───</span>
+<span class="cl">CompletableFuture</span>&lt;<span class="gn">String</span>&gt; userFuture  = <span class="cl">CompletableFuture</span>.<span class="fn">supplyAsync</span>(() -> <span class="fn">fetchUser</span>());
+<span class="cl">CompletableFuture</span>&lt;<span class="gn">String</span>&gt; orderFuture = <span class="cl">CompletableFuture</span>.<span class="fn">supplyAsync</span>(() -> <span class="fn">fetchOrders</span>());
+
+<span class="cm">// Chạy song song, kết hợp kết quả</span>
+<span class="cl">CompletableFuture</span>&lt;<span class="gn">String</span>&gt; combined = userFuture.<span class="fn">thenCombine</span>(orderFuture,
+    (user, orders) -> user + <span class="st">" có: "</span> + orders
+);
+
+<span class="cm">// Chờ cái nào xong trước</span>
+<span class="cl">CompletableFuture</span>&lt;<span class="gn">Object</span>&gt; fastest = <span class="cl">CompletableFuture</span>.<span class="fn">anyOf</span>(userFuture, orderFuture);
+
+<span class="cm">// Chờ tất cả xong</span>
+<span class="cl">CompletableFuture</span>&lt;<span class="gn">Void</span>&gt; allDone = <span class="cl">CompletableFuture</span>.<span class="fn">allOf</span>(userFuture, orderFuture);
+allDone.<span class="fn">join</span>();  <span class="cm">// block cho đến khi tất cả xong</span>
+
+<span class="cm">// ─── thenCompose — chuỗi future phụ thuộc nhau ───</span>
+<span class="cl">CompletableFuture</span>&lt;<span class="gn">String</span>&gt; pipeline = <span class="cl">CompletableFuture</span>
+    .<span class="fn">supplyAsync</span>(() -> <span class="fn">getUserId</span>())          <span class="cm">// step 1</span>
+    .<span class="fn">thenCompose</span>(id -> <span class="fn">getUserProfile</span>(id))   <span class="cm">// step 2 (dùng kết quả bước 1)</span>
+    .<span class="fn">thenCompose</span>(profile -> <span class="fn">getOrders</span>(profile))  <span class="cm">// step 3</span>
+    .<span class="fn">exceptionally</span>(ex -> <span class="st">"Fallback value"</span>);
+
+<span class="ty">String</span> result = pipeline.<span class="fn">get</span>(<span class="nm">5</span>, <span class="cl">TimeUnit</span>.SECONDS);</code></pre>
+      </div>
+    </div>
+
+    <!-- ══ S3: I/O & NIO ══ -->
+    <div class="sec" id="s3">
+      <div class="sec-hd">
+        <div class="sec-num">03</div>
+        <div>
+          <div class="sec-title">I/O & NIO.2</div>
+          <div class="sec-sub">Đọc/ghi file hiện đại với java.nio.file — Path, Files, Watcher</div>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">NIO.2 — Path & Files (Java 7+)</span></div>
+        <pre><code><span class="kw">import</span> java.nio.file.*;
+<span class="kw">import</span> java.nio.charset.*;
+
+<span class="cm">// ─── Path ───</span>
+<span class="cl">Path</span> path = <span class="cl">Path</span>.<span class="fn">of</span>(<span class="st">"/home/user/data.txt"</span>);    <span class="cm">// Java 11+</span>
+<span class="cl">Path</span> rel  = <span class="cl">Paths</span>.<span class="fn">get</span>(<span class="st">"src"</span>, <span class="st">"main"</span>, <span class="st">"App.java"</span>);
+
+path.<span class="fn">getFileName</span>();   <span class="cm">// data.txt</span>
+path.<span class="fn">getParent</span>();     <span class="cm">// /home/user</span>
+path.<span class="fn">toAbsolutePath</span>();
+path.<span class="fn">resolve</span>(<span class="st">"backup.txt"</span>);  <span class="cm">// /home/user/backup.txt</span>
+
+<span class="cm">// ─── Đọc file ───</span>
+<span class="ty">String</span> content    = <span class="cl">Files</span>.<span class="fn">readString</span>(path);           <span class="cm">// Java 11+</span>
+<span class="cl">List</span>&lt;<span class="gn">String</span>&gt; lines = <span class="cl">Files</span>.<span class="fn">readAllLines</span>(path);
+<span class="ty">byte</span>[] bytes      = <span class="cl">Files</span>.<span class="fn">readAllBytes</span>(path);
+
+<span class="cm">// Đọc stream (file lớn, tiết kiệm RAM)</span>
+<span class="kw">try</span> (<span class="kw">var</span> lines2 = <span class="cl">Files</span>.<span class="fn">lines</span>(path)) {
+    lines2.<span class="fn">filter</span>(l -> l.<span class="fn">startsWith</span>(<span class="st">"#"</span>))
+          .<span class="fn">forEach</span>(<span class="cl">System</span>.out::<span class="fn">println</span>);
+}  <span class="cm">// auto-close</span>
+
+<span class="cm">// ─── Ghi file ───</span>
+<span class="cl">Files</span>.<span class="fn">writeString</span>(path, <span class="st">"Nội dung mới"</span>);
+<span class="cl">Files</span>.<span class="fn">writeString</span>(path, <span class="st">"Thêm dòng\n"</span>, <span class="cl">StandardOpenOption</span>.APPEND);
+<span class="cl">Files</span>.<span class="fn">write</span>(path, lines, <span class="cl">StandardCharsets</span>.UTF_8);
+
+<span class="cm">// ─── Thao tác file/thư mục ───</span>
+<span class="cl">Files</span>.<span class="fn">createDirectories</span>(<span class="cl">Path</span>.<span class="fn">of</span>(<span class="st">"a/b/c"</span>));  <span class="cm">// tạo cả cây thư mục</span>
+<span class="cl">Files</span>.<span class="fn">copy</span>(src, dst, <span class="cl">StandardCopyOption</span>.REPLACE_EXISTING);
+<span class="cl">Files</span>.<span class="fn">move</span>(src, dst);
+<span class="cl">Files</span>.<span class="fn">delete</span>(path);                   <span class="cm">// throw nếu không tồn tại</span>
+<span class="cl">Files</span>.<span class="fn">deleteIfExists</span>(path);            <span class="cm">// an toàn hơn</span>
+<span class="cl">Files</span>.<span class="fn">exists</span>(path);
+<span class="cl">Files</span>.<span class="fn">isDirectory</span>(path);
+<span class="cl">Files</span>.<span class="fn">size</span>(path);                      <span class="cm">// bytes</span>
+
+<span class="cm">// ─── Duyệt thư mục ───</span>
+<span class="kw">try</span> (<span class="kw">var</span> stream = <span class="cl">Files</span>.<span class="fn">walk</span>(<span class="cl">Path</span>.<span class="fn">of</span>(<span class="st">"src"</span>))) {
+    stream.<span class="fn">filter</span>(<span class="cl">Files</span>::<span class="fn">isRegularFile</span>)
+          .<span class="fn">filter</span>(p -> p.<span class="fn">toString</span>().<span class="fn">endsWith</span>(<span class="st">".java"</span>))
+          .<span class="fn">forEach</span>(<span class="cl">System</span>.out::<span class="fn">println</span>);
+}
+
+<span class="cm">// ─── WatchService — theo dõi thay đổi file ───</span>
+<span class="cl">WatchService</span> watcher = <span class="cl">FileSystems</span>.<span class="fn">getDefault</span>().<span class="fn">newWatchService</span>();
+<span class="cl">Path</span> dir = <span class="cl">Path</span>.<span class="fn">of</span>(<span class="st">"/tmp/watched"</span>);
+dir.<span class="fn">register</span>(watcher, <span class="cl">StandardWatchEventKinds</span>.ENTRY_CREATE,
+                       <span class="cl">StandardWatchEventKinds</span>.ENTRY_MODIFY,
+                       <span class="cl">StandardWatchEventKinds</span>.ENTRY_DELETE);
+
+<span class="cl">WatchKey</span> key = watcher.<span class="fn">take</span>();  <span class="cm">// block cho đến khi có sự kiện</span>
+<span class="kw">for</span> (<span class="cl">WatchEvent</span>&lt;?&gt; event : key.<span class="fn">pollEvents</span>()) {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(event.<span class="fn">kind</span>() + <span class="st">": "</span> + event.<span class="fn">context</span>());
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- ══ S4: REFLECTION ══ -->
+    <div class="sec" id="s4">
+      <div class="sec-hd">
+        <div class="sec-num">04</div>
+        <div>
+          <div class="sec-title">Reflection</div>
+          <div class="sec-sub">Kiểm tra và thao tác class/method/field tại runtime</div>
+        </div>
+      </div>
+
+      <p>Reflection cho phép code <strong>tự kiểm tra chính nó</strong> tại runtime — lấy thông tin class, tạo object, gọi method mà không cần biết trước kiểu. Đây là nền tảng của Spring, Hibernate, JUnit.</p>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Reflection API</span></div>
+        <pre><code><span class="kw">import</span> java.lang.reflect.*;
+
+<span class="kw">class</span> <span class="cl">Person</span> {
+    <span class="kw">private</span> <span class="ty">String</span> name;
+    <span class="kw">public</span>  <span class="ty">int</span>    age;
+
+    <span class="kw">public</span>    <span class="fn">Person</span>(<span class="ty">String</span> name, <span class="ty">int</span> age) { <span class="kw">this</span>.name = name; <span class="kw">this</span>.age = age; }
+    <span class="kw">private</span>   <span class="ty">String</span> <span class="fn">getSecret</span>()           { <span class="kw">return</span> <span class="st">"Bí mật của "</span> + name; }
+    <span class="kw">public</span>    <span class="ty">String</span> <span class="fn">greet</span>(<span class="ty">String</span> msg)      { <span class="kw">return</span> name + <span class="st">" nói: "</span> + msg; }
+}
+
+<span class="cm">// ─── Lấy Class object ───</span>
+<span class="cl">Class</span>&lt;?&gt; cls1 = <span class="cl">Person</span>.<span class="kw">class</span>;
+<span class="cl">Class</span>&lt;?&gt; cls2 = <span class="cl">Class</span>.<span class="fn">forName</span>(<span class="st">"com.example.Person"</span>);  <span class="cm">// theo tên đầy đủ</span>
+<span class="cl">Class</span>&lt;?&gt; cls3 = <span class="kw">new</span> <span class="cl">Person</span>(<span class="st">"An"</span>, <span class="nm">20</span>).<span class="fn">getClass</span>();
+
+<span class="cm">// ─── Thông tin class ───</span>
+cls1.<span class="fn">getName</span>();           <span class="cm">// "com.example.Person"</span>
+cls1.<span class="fn">getSimpleName</span>();    <span class="cm">// "Person"</span>
+cls1.<span class="fn">getSuperclass</span>();   <span class="cm">// class java.lang.Object</span>
+cls1.<span class="fn">getInterfaces</span>();   <span class="cm">// []</span>
+
+<span class="cm">// ─── Tạo object ───</span>
+<span class="cl">Constructor</span>&lt;?&gt; ctor = cls1.<span class="fn">getConstructor</span>(<span class="ty">String</span>.<span class="kw">class</span>, <span class="ty">int</span>.<span class="kw">class</span>);
+<span class="cl">Person</span> p = (<span class="cl">Person</span>) ctor.<span class="fn">newInstance</span>(<span class="st">"Bình"</span>, <span class="nm">25</span>);
+
+<span class="cm">// ─── Gọi method ───</span>
+<span class="cl">Method</span> greet = cls1.<span class="fn">getMethod</span>(<span class="st">"greet"</span>, <span class="ty">String</span>.<span class="kw">class</span>);
+<span class="ty">String</span> result = (<span class="ty">String</span>) greet.<span class="fn">invoke</span>(p, <span class="st">"Xin chào!"</span>);
+
+<span class="cm">// ─── Truy cập private method/field ───</span>
+<span class="cl">Method</span> secret = cls1.<span class="fn">getDeclaredMethod</span>(<span class="st">"getSecret"</span>);
+secret.<span class="fn">setAccessible</span>(<span class="kw">true</span>);     <span class="cm">// bỏ qua access control</span>
+<span class="ty">String</span> s = (<span class="ty">String</span>) secret.<span class="fn">invoke</span>(p);
+
+<span class="cl">Field</span> nameField = cls1.<span class="fn">getDeclaredField</span>(<span class="st">"name"</span>);
+nameField.<span class="fn">setAccessible</span>(<span class="kw">true</span>);
+nameField.<span class="fn">set</span>(p, <span class="st">"Châu"</span>);           <span class="cm">// thay đổi private field!</span>
+
+<span class="cm">// ─── Liệt kê tất cả methods ───</span>
+<span class="kw">for</span> (<span class="cl">Method</span> m : cls1.<span class="fn">getDeclaredMethods</span>()) {
+    <span class="cl">System</span>.out.<span class="fn">printf</span>(<span class="st">"%-20s params=%d%n"</span>,
+        m.<span class="fn">getName</span>(), m.<span class="fn">getParameterCount</span>());
+}</code></pre>
+      </div>
+
+      <div class="ca note">
+        <span class="ca-ic">📌</span>
+        <div>Reflection chậm hơn gọi trực tiếp (~10-100x), bypass access control, và khó debug. Dùng khi thực sự cần thiết — ví dụ viết framework, DI container, serializer — không dùng trong code business thông thường.</div>
+      </div>
+    </div>
+
+    <!-- ══ S5: ANNOTATION ══ -->
+    <div class="sec" id="s5">
+      <div class="sec-hd">
+        <div class="sec-num">05</div>
+        <div>
+          <div class="sec-title">Custom Annotation</div>
+          <div class="sec-sub">Tạo annotation của riêng mình và xử lý tại runtime</div>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Định nghĩa và sử dụng Annotation</span></div>
+        <pre><code><span class="kw">import</span> java.lang.annotation.*;
+
+<span class="cm">// ─── Định nghĩa annotation ───</span>
+<span class="an">@Retention</span>(RetentionPolicy.RUNTIME)   <span class="cm">// giữ đến runtime (cho Reflection)</span>
+<span class="an">@Target</span>({ElementType.METHOD, ElementType.FIELD})  <span class="cm">// áp dụng cho method và field</span>
+<span class="an">@Documented</span>                            <span class="cm">// xuất hiện trong Javadoc</span>
+<span class="kw">public @interface</span> <span class="cl">Validate</span> {
+    <span class="ty">String</span> <span class="fn">message</span>() <span class="kw">default</span> <span class="st">"Giá trị không hợp lệ"</span>;
+    <span class="ty">int</span>    <span class="fn">min</span>()     <span class="kw">default</span> <span class="nm">0</span>;
+    <span class="ty">int</span>    <span class="fn">max</span>()     <span class="kw">default</span> <span class="nm">100</span>;
+}
+
+<span class="an">@Retention</span>(RetentionPolicy.RUNTIME)
+<span class="an">@Target</span>(ElementType.METHOD)
+<span class="kw">public @interface</span> <span class="cl">Log</span> {
+    <span class="ty">String</span> <span class="fn">level</span>() <span class="kw">default</span> <span class="st">"INFO"</span>;
+}
+
+<span class="cm">// ─── Dùng annotation ───</span>
+<span class="kw">class</span> <span class="cl">UserService</span> {
+    <span class="an">@Validate</span>(min = <span class="nm">1</span>, max = <span class="nm">50</span>, message = <span class="st">"Tên quá dài hoặc rỗng"</span>)
+    <span class="kw">private</span> <span class="ty">String</span> username;
+
+    <span class="an">@Log</span>(level = <span class="st">"DEBUG"</span>)
+    <span class="kw">public void</span> <span class="fn">createUser</span>(<span class="ty">String</span> name) { <span class="cm">/* ... */</span> }
+}
+
+<span class="cm">// ─── Đọc annotation tại runtime (Reflection) ───</span>
+<span class="kw">for</span> (<span class="cl">Method</span> method : <span class="cl">UserService</span>.<span class="kw">class</span>.<span class="fn">getDeclaredMethods</span>()) {
+    <span class="kw">if</span> (method.<span class="fn">isAnnotationPresent</span>(<span class="cl">Log</span>.<span class="kw">class</span>)) {
+        <span class="cl">Log</span> log = method.<span class="fn">getAnnotation</span>(<span class="cl">Log</span>.<span class="kw">class</span>);
+        <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"[LOG] Method: "</span> + method.<span class="fn">getName</span>()
+            + <span class="st">" | Level: "</span> + log.<span class="fn">level</span>());
+    }
+}
+
+<span class="kw">for</span> (<span class="cl">Field</span> field : <span class="cl">UserService</span>.<span class="kw">class</span>.<span class="fn">getDeclaredFields</span>()) {
+    <span class="kw">if</span> (field.<span class="fn">isAnnotationPresent</span>(<span class="cl">Validate</span>.<span class="kw">class</span>)) {
+        <span class="cl">Validate</span> v = field.<span class="fn">getAnnotation</span>(<span class="cl">Validate</span>.<span class="kw">class</span>);
+        <span class="cl">System</span>.out.<span class="fn">printf</span>(<span class="st">"Validate [%s]: min=%d, max=%d%n"</span>,
+            field.<span class="fn">getName</span>(), v.<span class="fn">min</span>(), v.<span class="fn">max</span>());
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- ══ S6: DESIGN PATTERNS ══ -->
+    <div class="sec" id="s6">
+      <div class="sec-hd">
+        <div class="sec-num">06</div>
+        <div>
+          <div class="sec-title">Design Patterns</div>
+          <div class="sec-sub">23 GoF patterns — Creational, Structural, Behavioral</div>
+        </div>
+      </div>
+
+      <div class="patterns">
+        <div class="pat-card">
+          <div class="pat-type t-create">Creational</div>
+          <div class="pat-name">Singleton</div>
+          <div class="pat-desc">Đảm bảo chỉ có 1 instance duy nhất trong toàn bộ ứng dụng.</div>
+        </div>
+        <div class="pat-card">
+          <div class="pat-type t-create">Creational</div>
+          <div class="pat-name">Builder</div>
+          <div class="pat-desc">Tạo object phức tạp từng bước, tách logic khởi tạo khỏi biểu diễn.</div>
+        </div>
+        <div class="pat-card">
+          <div class="pat-type t-create">Creational</div>
+          <div class="pat-name">Factory Method</div>
+          <div class="pat-desc">Delegate việc tạo object cho subclass, giảm coupling.</div>
+        </div>
+        <div class="pat-card">
+          <div class="pat-type t-struct">Structural</div>
+          <div class="pat-name">Decorator</div>
+          <div class="pat-desc">Thêm hành vi vào object tại runtime mà không sửa class gốc.</div>
+        </div>
+        <div class="pat-card">
+          <div class="pat-type t-struct">Structural</div>
+          <div class="pat-name">Proxy</div>
+          <div class="pat-desc">Kiểm soát truy cập đến object — lazy loading, caching, logging.</div>
+        </div>
+        <div class="pat-card">
+          <div class="pat-type t-struct">Structural</div>
+          <div class="pat-name">Adapter</div>
+          <div class="pat-desc">Chuyển đổi interface không tương thích để 2 class cộng tác được.</div>
+        </div>
+        <div class="pat-card">
+          <div class="pat-type t-behav">Behavioral</div>
+          <div class="pat-name">Observer</div>
+          <div class="pat-desc">Đăng ký lắng nghe sự kiện — nền tảng của event-driven programming.</div>
+        </div>
+        <div class="pat-card">
+          <div class="pat-type t-behav">Behavioral</div>
+          <div class="pat-name">Strategy</div>
+          <div class="pat-desc">Định nghĩa họ thuật toán, đóng gói từng cái, hoán đổi được lúc runtime.</div>
+        </div>
+        <div class="pat-card">
+          <div class="pat-type t-behav">Behavioral</div>
+          <div class="pat-name">Command</div>
+          <div class="pat-desc">Đóng gói request thành object — hỗ trợ undo/redo, queue.</div>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Singleton — thread-safe với enum</span></div>
+        <pre><code><span class="cm">// ─── Singleton kiểu enum (thread-safe, đơn giản nhất) ───</span>
+<span class="kw">public enum</span> <span class="cl">DatabaseConnection</span> {
+    INSTANCE;
+
+    <span class="kw">private final</span> <span class="ty">String</span> url = <span class="st">"jdbc:postgresql://localhost/mydb"</span>;
+
+    <span class="kw">public void</span> <span class="fn">query</span>(<span class="ty">String</span> sql) { <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Query: "</span> + sql); }
+}
+
+<span class="cl">DatabaseConnection</span>.INSTANCE.<span class="fn">query</span>(<span class="st">"SELECT * FROM users"</span>);
+
+<span class="cm">// ─── Singleton kiểu Double-Checked Locking ───</span>
+<span class="kw">public class</span> <span class="cl">Config</span> {
+    <span class="kw">private static volatile</span> <span class="cl">Config</span> instance;  <span class="cm">// volatile quan trọng!</span>
+    <span class="kw">private final</span> <span class="cl">Map</span>&lt;<span class="gn">String</span>,<span class="gn">String</span>&gt; settings = <span class="kw">new</span> <span class="cl">HashMap</span>&lt;&gt;();
+
+    <span class="kw">private</span> <span class="fn">Config</span>() { settings.<span class="fn">put</span>(<span class="st">"env"</span>, <span class="st">"production"</span>); }
+
+    <span class="kw">public static</span> <span class="cl">Config</span> <span class="fn">getInstance</span>() {
+        <span class="kw">if</span> (instance == <span class="kw">null</span>) {
+            <span class="kw">synchronized</span> (<span class="cl">Config</span>.<span class="kw">class</span>) {
+                <span class="kw">if</span> (instance == <span class="kw">null</span>) {     <span class="cm">// double check</span>
+                    instance = <span class="kw">new</span> <span class="cl">Config</span>();
+                }
+            }
+        }
+        <span class="kw">return</span> instance;
+    }
+}</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Builder Pattern</span></div>
+        <pre><code><span class="kw">public class</span> <span class="cl">HttpRequest</span> {
+    <span class="kw">private final</span> <span class="ty">String</span>              url;
+    <span class="kw">private final</span> <span class="ty">String</span>              method;
+    <span class="kw">private final</span> <span class="cl">Map</span>&lt;<span class="gn">String</span>,<span class="gn">String</span>&gt;  headers;
+    <span class="kw">private final</span> <span class="ty">String</span>              body;
+    <span class="kw">private final</span> <span class="ty">int</span>                 timeout;
+
+    <span class="kw">private</span> <span class="fn">HttpRequest</span>(<span class="cl">Builder</span> b) {
+        <span class="kw">this</span>.url = b.url; <span class="kw">this</span>.method = b.method;
+        <span class="kw">this</span>.headers = b.headers; <span class="kw">this</span>.body = b.body;
+        <span class="kw">this</span>.timeout = b.timeout;
+    }
+
+    <span class="kw">public static class</span> <span class="cl">Builder</span> {
+        <span class="kw">private final</span> <span class="ty">String</span>             url;
+        <span class="kw">private</span>       <span class="ty">String</span>             method  = <span class="st">"GET"</span>;
+        <span class="kw">private</span>       <span class="cl">Map</span>&lt;<span class="gn">String</span>,<span class="gn">String</span>&gt; headers = <span class="kw">new</span> <span class="cl">HashMap</span>&lt;&gt;();
+        <span class="kw">private</span>       <span class="ty">String</span>             body;
+        <span class="kw">private</span>       <span class="ty">int</span>                timeout = <span class="nm">30</span>;
+
+        <span class="kw">public</span> <span class="fn">Builder</span>(<span class="ty">String</span> url) { <span class="kw">this</span>.url = url; }
+
+        <span class="kw">public</span> <span class="cl">Builder</span> <span class="fn">method</span>(<span class="ty">String</span> m)    { method = m; <span class="kw">return this</span>; }
+        <span class="kw">public</span> <span class="cl">Builder</span> <span class="fn">header</span>(<span class="ty">String</span> k, <span class="ty">String</span> v) { headers.<span class="fn">put</span>(k,v); <span class="kw">return this</span>; }
+        <span class="kw">public</span> <span class="cl">Builder</span> <span class="fn">body</span>(<span class="ty">String</span> b)      { body = b; <span class="kw">return this</span>; }
+        <span class="kw">public</span> <span class="cl">Builder</span> <span class="fn">timeout</span>(<span class="ty">int</span> t)      { timeout = t; <span class="kw">return this</span>; }
+        <span class="kw">public</span> <span class="cl">HttpRequest</span> <span class="fn">build</span>()         { <span class="kw">return new</span> <span class="cl">HttpRequest</span>(<span class="kw">this</span>); }
+    }
+}
+
+<span class="cm">// Sử dụng — đọc rất rõ ràng</span>
+<span class="cl">HttpRequest</span> req = <span class="kw">new</span> <span class="cl">HttpRequest</span>.<span class="cl">Builder</span>(<span class="st">"https://api.example.com/users"</span>)
+    .<span class="fn">method</span>(<span class="st">"POST"</span>)
+    .<span class="fn">header</span>(<span class="st">"Content-Type"</span>, <span class="st">"application/json"</span>)
+    .<span class="fn">header</span>(<span class="st">"Authorization"</span>, <span class="st">"Bearer token123"</span>)
+    .<span class="fn">body</span>(<span class="st">"""{"name":"An","age":25}"""</span>)
+    .<span class="fn">timeout</span>(<span class="nm">60</span>)
+    .<span class="fn">build</span>();</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Observer Pattern</span></div>
+        <pre><code><span class="cm">// ─── Observer (Event System) ───</span>
+<span class="kw">interface</span> <span class="cl">EventListener</span>&lt;<span class="gn">T</span>&gt; {
+    <span class="kw">void</span> <span class="fn">onEvent</span>(<span class="gn">T</span> event);
+}
+
+<span class="kw">class</span> <span class="cl">EventBus</span>&lt;<span class="gn">T</span>&gt; {
+    <span class="kw">private final</span> <span class="cl">List</span>&lt;<span class="gn">EventListener</span>&lt;<span class="gn">T</span>&gt;&gt; listeners = <span class="kw">new</span> <span class="cl">ArrayList</span>&lt;&gt;();
+
+    <span class="kw">public void</span> <span class="fn">subscribe</span>(<span class="cl">EventListener</span>&lt;<span class="gn">T</span>&gt; l)   { listeners.<span class="fn">add</span>(l); }
+    <span class="kw">public void</span> <span class="fn">unsubscribe</span>(<span class="cl">EventListener</span>&lt;<span class="gn">T</span>&gt; l) { listeners.<span class="fn">remove</span>(l); }
+
+    <span class="kw">public void</span> <span class="fn">publish</span>(<span class="gn">T</span> event) {
+        listeners.<span class="fn">forEach</span>(l -> l.<span class="fn">onEvent</span>(event));
+    }
+}
+
+<span class="cm">// Sử dụng</span>
+<span class="kw">record</span> <span class="cl">OrderCreated</span>(<span class="ty">String</span> orderId, <span class="ty">double</span> amount) {}
+
+<span class="cl">EventBus</span>&lt;<span class="gn">OrderCreated</span>&gt; bus = <span class="kw">new</span> <span class="cl">EventBus</span>&lt;&gt;();
+bus.<span class="fn">subscribe</span>(e -> <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Email: đơn hàng "</span> + e.orderId()));
+bus.<span class="fn">subscribe</span>(e -> <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"SMS: tổng "</span> + e.amount()));
+
+bus.<span class="fn">publish</span>(<span class="kw">new</span> <span class="cl">OrderCreated</span>(<span class="st">"ORD-001"</span>, <span class="nm">299_000</span>));</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Strategy Pattern</span></div>
+        <pre><code><span class="cm">// ─── Strategy (thuật toán hoán đổi được) ───</span>
+<span class="kw">interface</span> <span class="cl">SortStrategy</span> {
+    <span class="kw">void</span> <span class="fn">sort</span>(<span class="ty">int</span>[] arr);
+}
+
+<span class="kw">class</span> <span class="cl">Sorter</span> {
+    <span class="kw">private</span> <span class="cl">SortStrategy</span> strategy;
+
+    <span class="kw">public</span> <span class="fn">Sorter</span>(<span class="cl">SortStrategy</span> s) { <span class="kw">this</span>.strategy = s; }
+    <span class="kw">public void</span> <span class="fn">setStrategy</span>(<span class="cl">SortStrategy</span> s) { <span class="kw">this</span>.strategy = s; }
+    <span class="kw">public void</span> <span class="fn">sort</span>(<span class="ty">int</span>[] arr) { strategy.<span class="fn">sort</span>(arr); }
+}
+
+<span class="cm">// Các chiến lược</span>
+<span class="cl">SortStrategy</span> bubble    = arr -> { <span class="cm">/* bubble sort */</span> };
+<span class="cl">SortStrategy</span> quicksort = arr -> <span class="cl">Arrays</span>.<span class="fn">sort</span>(arr);
+<span class="cl">SortStrategy</span> reverse   = arr -> {
+    <span class="cl">Arrays</span>.<span class="fn">sort</span>(arr);
+    <span class="cm">// đảo ngược</span>
+};
+
+<span class="ty">int</span>[] data = {<span class="nm">5</span>, <span class="nm">2</span>, <span class="nm">8</span>, <span class="nm">1</span>, <span class="nm">9</span>};
+<span class="cl">Sorter</span> sorter = <span class="kw">new</span> <span class="cl">Sorter</span>(quicksort);
+sorter.<span class="fn">sort</span>(data);
+
+sorter.<span class="fn">setStrategy</span>(reverse);  <span class="cm">// đổi chiến lược lúc runtime!</span>
+sorter.<span class="fn">sort</span>(data);</code></pre>
+      </div>
+    </div>
+
+    <!-- ══ S7: JVM INTERNALS ══ -->
+    <div class="sec" id="s7">
+      <div class="sec-hd">
+        <div class="sec-num">07</div>
+        <div>
+          <div class="sec-title">JVM Internals</div>
+          <div class="sec-sub">Bên trong JVM — ClassLoader, Memory, JIT Compiler</div>
+        </div>
+      </div>
+
+      <div class="jvm-diagram">
+        <div class="jvm-row">
+          <div class="jvm-label">Class Loading</div>
+          <div class="jvm-content">
+            <span class="jvm-block">Bootstrap CL</span>
+            <span style="color:var(--dim);font-size:.8rem">→</span>
+            <span class="jvm-block">Extension CL</span>
+            <span style="color:var(--dim);font-size:.8rem">→</span>
+            <span class="jvm-block">Application CL</span>
+            <span style="color:var(--dim);font-size:.8rem">→</span>
+            <span class="jvm-block">Custom CL</span>
+          </div>
+        </div>
+        <div class="jvm-row">
+          <div class="jvm-label">Memory Areas</div>
+          <div class="jvm-content">
+            <span class="jvm-block jb-heap">Heap (Objects)</span>
+            <span class="jvm-block jb-stack">Stack (Frames)</span>
+            <span class="jvm-block jb-meta">Metaspace (Classes)</span>
+            <span class="jvm-block">PC Register</span>
+            <span class="jvm-block">Native Stack</span>
+          </div>
+        </div>
+        <div class="jvm-row">
+          <div class="jvm-label">Heap Layout</div>
+          <div class="jvm-content">
+            <span class="jvm-block jb-gc">Eden Space</span>
+            <span class="jvm-block jb-gc">Survivor S0</span>
+            <span class="jvm-block jb-gc">Survivor S1</span>
+            <span style="color:var(--dim);font-size:.8rem">→</span>
+            <span class="jvm-block jb-heap">Old Gen (Tenured)</span>
+          </div>
+        </div>
+        <div class="jvm-row">
+          <div class="jvm-label">Execution</div>
+          <div class="jvm-content">
+            <span class="jvm-block">Bytecode Interpreter</span>
+            <span style="color:var(--dim);font-size:.8rem">+</span>
+            <span class="jvm-block jb-jit">JIT Compiler (C1/C2)</span>
+            <span style="color:var(--dim);font-size:.8rem">→</span>
+            <span class="jvm-block jb-jit">Native Machine Code</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Memory — Stack vs Heap & JVM flags</span></div>
+        <pre><code><span class="cm">// ─── Stack vs Heap ───</span>
+<span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+    <span class="ty">int</span> x = <span class="nm">10</span>;                    <span class="cm">// Stack: primitive</span>
+    <span class="ty">String</span> s = <span class="st">"hello"</span>;           <span class="cm">// Stack: tham chiếu | Heap: object</span>
+    <span class="cl">Person</span> p = <span class="kw">new</span> <span class="cl">Person</span>(<span class="st">"An"</span>);  <span class="cm">// Stack: ref 'p' | Heap: Person object</span>
+    <span class="fn">callMethod</span>(p);                 <span class="cm">// new Stack frame cho callMethod</span>
+}   <span class="cm">// Stack frame của main bị pop, p không còn reference → GC sẽ thu hồi</span>
+
+<span class="cm">// ─── String Pool ───</span>
+<span class="ty">String</span> a = <span class="st">"Java"</span>;          <span class="cm">// String Pool (Metaspace)</span>
+<span class="ty">String</span> b = <span class="st">"Java"</span>;          <span class="cm">// cùng object với a!</span>
+<span class="ty">String</span> c = <span class="kw">new</span> <span class="ty">String</span>(<span class="st">"Java"</span>);  <span class="cm">// Heap, object mới</span>
+a == b;       <span class="cm">// true  (cùng reference)</span>
+a == c;       <span class="cm">// false (khác reference)</span>
+a.<span class="fn">equals</span>(c); <span class="cm">// true  (cùng nội dung)</span>
+c.<span class="fn">intern</span>();  <span class="cm">// đưa c vào String Pool</span></code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">JVM flags thường dùng</span></div>
+        <pre><code><span class="cm"># ── Heap size ──</span>
+java -Xms512m -Xmx2g MyApp    <span class="cm"># min 512MB, max 2GB heap</span>
+java -XX:MaxMetaspaceSize=256m <span class="cm"># giới hạn Metaspace</span>
+
+<span class="cm"># ── Garbage Collector ──</span>
+java -XX:+UseG1GC          MyApp   <span class="cm"># G1 GC (default Java 9+)</span>
+java -XX:+UseZGC            MyApp   <span class="cm"># ZGC (low-latency, Java 15+)</span>
+java -XX:+UseShenandoahGC   MyApp   <span class="cm"># Shenandoah GC</span>
+
+<span class="cm"># ── Diagnostics ──</span>
+java -verbose:gc MyApp                       <span class="cm"># in thông tin GC</span>
+java -XX:+PrintGCDetails MyApp               <span class="cm"># chi tiết GC</span>
+java -XX:+HeapDumpOnOutOfMemoryError MyApp   <span class="cm"># dump khi OOM</span>
+java -Xss2m MyApp                            <span class="cm"># stack size mỗi thread</span>
+
+<span class="cm"># ── JIT ──</span>
+java -XX:+PrintCompilation MyApp    <span class="cm"># xem JIT compilation</span>
+java -Xint MyApp                    <span class="cm"># tắt JIT (chỉ interpret)</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ══ S8: GARBAGE COLLECTION ══ -->
+    <div class="sec" id="s8">
+      <div class="sec-hd">
+        <div class="sec-num">08</div>
+        <div>
+          <div class="sec-title">Garbage Collection</div>
+          <div class="sec-sub">Cách JVM tự động thu hồi bộ nhớ — G1, ZGC, Generational GC</div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="card-t">G1 GC (Default)</div>
+          <p>Chia heap thành các region nhỏ, cân bằng giữa throughput và latency. Phù hợp hầu hết ứng dụng.</p>
+        </div>
+        <div class="card">
+          <div class="card-t">ZGC (Java 15+)</div>
+          <p>Pause time dưới 1ms dù heap hàng trăm GB. Dùng cho ứng dụng realtime, low-latency.</p>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Quản lý tài nguyên đúng cách</span></div>
+        <pre><code><span class="cm">// ─── try-with-resources (AutoCloseable) ───</span>
+<span class="kw">try</span> (<span class="cl">BufferedReader</span> reader = <span class="kw">new</span> <span class="cl">BufferedReader</span>(<span class="kw">new</span> <span class="cl">FileReader</span>(<span class="st">"file.txt"</span>));
+     <span class="cl">Connection</span> db = <span class="fn">getConnection</span>()) {
+
+    <span class="ty">String</span> line;
+    <span class="kw">while</span> ((line = reader.<span class="fn">readLine</span>()) != <span class="kw">null</span>) {
+        <span class="cl">System</span>.out.<span class="fn">println</span>(line);
+    }
+}  <span class="cm">// reader và db tự động đóng dù có exception</span>
+
+<span class="cm">// ─── Weak / Soft Reference (tránh memory leak) ───</span>
+<span class="kw">import</span> java.lang.ref.*;
+
+<span class="cm">// SoftReference: GC chỉ thu hồi khi sắp hết RAM → dùng cho cache</span>
+<span class="cl">SoftReference</span>&lt;<span class="gn">byte</span>[]&gt; cache = <span class="kw">new</span> <span class="cl">SoftReference</span>&lt;&gt;(<span class="kw">new</span> <span class="ty">byte</span>[<span class="nm">1024</span> * <span class="nm">1024</span>]);
+<span class="ty">byte</span>[] data = cache.<span class="fn">get</span>();  <span class="cm">// null nếu GC đã thu hồi</span>
+<span class="kw">if</span> (data == <span class="kw">null</span>) data = <span class="fn">loadFromDisk</span>();
+
+<span class="cm">// WeakReference: GC thu hồi ngay khi không còn strong reference → canonicalize map</span>
+<span class="cl">WeakReference</span>&lt;<span class="gn">User</span>&gt; weakUser = <span class="kw">new</span> <span class="cl">WeakReference</span>&lt;&gt;(<span class="kw">new</span> <span class="cl">User</span>(<span class="st">"An"</span>));
+<span class="cl">System</span>.<span class="fn">gc</span>();
+<span class="cl">System</span>.out.<span class="fn">println</span>(weakUser.<span class="fn">get</span>());  <span class="cm">// có thể null</span>
+
+<span class="cm">// WeakHashMap — key bị GC nếu không còn ai giữ</span>
+<span class="cl">Map</span>&lt;<span class="gn">Object</span>, <span class="gn">String</span>&gt; weakMap = <span class="kw">new</span> <span class="cl">WeakHashMap</span>&lt;&gt;();</code></pre>
+      </div>
+
+      <div class="ca tip">
+        <span class="ca-ic">✅</span>
+        <div><strong>Tránh memory leak:</strong> đóng stream/connection bằng try-with-resources, không giữ static collection lớn vô thời hạn, cẩn thận với inner class giữ tham chiếu đến outer class, dùng WeakReference cho cache.</div>
+      </div>
+    </div>
+
+    <!-- ══ S9: JPMS ══ -->
+    <div class="sec" id="s9">
+      <div class="sec-hd">
+        <div class="sec-num">09</div>
+        <div>
+          <div class="sec-title">Java Platform Module System</div>
+          <div class="sec-sub">JPMS (Java 9+) — đóng gói, encapsulation cấp độ module</div>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">module-info.java</span></div>
+        <pre><code><span class="cm">// ─── src/com.myapp/module-info.java ───</span>
+<span class="kw">module</span> com.myapp {
+    <span class="cm">// Khai báo dependency</span>
+    <span class="kw">requires</span> java.base;          <span class="cm">// ngầm định, không cần khai báo</span>
+    <span class="kw">requires</span> java.sql;
+    <span class="kw">requires</span> com.google.gson;
+
+    <span class="cm">// Export package (cho phép module khác dùng)</span>
+    <span class="kw">exports</span> com.myapp.api;
+    <span class="kw">exports</span> com.myapp.model;
+
+    <span class="cm">// Export chỉ cho module cụ thể</span>
+    <span class="kw">exports</span> com.myapp.internal <span class="kw">to</span> com.myapp.tests;
+
+    <span class="cm">// Cho phép Reflection (cần cho Spring, Hibernate)</span>
+    <span class="kw">opens</span> com.myapp.model <span class="kw">to</span> com.google.gson;
+
+    <span class="cm">// Service loader</span>
+    <span class="kw">uses</span>    com.myapp.spi.Plugin;
+    <span class="kw">provides</span> com.myapp.spi.Plugin <span class="kw">with</span> com.myapp.impl.DefaultPlugin;
+}
+
+<span class="cm"># Biên dịch module</span>
+javac --module-source-path src -d out -m com.myapp
+
+<span class="cm"># Chạy</span>
+java --module-path out -m com.myapp/com.myapp.Main</code></pre>
+      </div>
+    </div>
+
+    <!-- ══ S10: TESTING ══ -->
+    <div class="sec" id="s10">
+      <div class="sec-hd">
+        <div class="sec-num">10</div>
+        <div>
+          <div class="sec-title">Unit Testing — JUnit 5 & Mockito</div>
+          <div class="sec-sub">Kiểm thử tự động, đúng cách, đủ coverage</div>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">JUnit 5</span></div>
+        <pre><code><span class="kw">import</span> org.junit.jupiter.api.*;
+<span class="kw">import static</span> org.junit.jupiter.api.Assertions.*;
+
+<span class="an">@DisplayName</span>(<span class="st">"Kiểm thử Calculator"</span>)
+<span class="kw">class</span> <span class="cl">CalculatorTest</span> {
+
+    <span class="kw">private</span> <span class="cl">Calculator</span> calc;
+
+    <span class="an">@BeforeEach</span>
+    <span class="kw">void</span> <span class="fn">setUp</span>() { calc = <span class="kw">new</span> <span class="cl">Calculator</span>(); }
+
+    <span class="an">@Test</span>
+    <span class="an">@DisplayName</span>(<span class="st">"2 + 3 = 5"</span>)
+    <span class="kw">void</span> <span class="fn">testAdd</span>() {
+        <span class="fn">assertEquals</span>(<span class="nm">5</span>, calc.<span class="fn">add</span>(<span class="nm">2</span>, <span class="nm">3</span>));
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">testDivideByZero</span>() {
+        <span class="fn">assertThrows</span>(<span class="cl">ArithmeticException</span>.<span class="kw">class</span>,
+            () -> calc.<span class="fn">divide</span>(<span class="nm">10</span>, <span class="nm">0</span>));
+    }
+
+    <span class="cm">// Parameterized test — chạy nhiều input cùng lúc</span>
+    <span class="an">@ParameterizedTest</span>
+    <span class="an">@CsvSource</span>({<span class="st">"1, 1, 2"</span>, <span class="st">"2, 3, 5"</span>, <span class="st">"-1, 1, 0"</span>, <span class="st">"100, 200, 300"</span>})
+    <span class="kw">void</span> <span class="fn">testAddParameterized</span>(<span class="ty">int</span> a, <span class="ty">int</span> b, <span class="ty">int</span> expected) {
+        <span class="fn">assertEquals</span>(expected, calc.<span class="fn">add</span>(a, b));
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">testMultipleAssertions</span>() {
+        <span class="fn">assertAll</span>(
+            <span class="st">"Tất cả assertions"</span>,
+            () -> <span class="fn">assertEquals</span>(<span class="nm">0</span>,  calc.<span class="fn">add</span>(<span class="nm">0</span>, <span class="nm">0</span>)),
+            () -> <span class="fn">assertTrue</span>(calc.<span class="fn">add</span>(<span class="nm">1</span>, <span class="nm">1</span>) > <span class="nm">0</span>),
+            () -> <span class="fn">assertNotNull</span>(calc)
+        );
+    }
+
+    <span class="an">@Test</span>
+    <span class="an">@Timeout</span>(<span class="nm">2</span>)  <span class="cm">// fail nếu quá 2 giây</span>
+    <span class="kw">void</span> <span class="fn">testPerformance</span>() {
+        <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i < <span class="nm">1_000_000</span>; i++) calc.<span class="fn">add</span>(i, i);
+    }
+
+    <span class="an">@Test</span>
+    <span class="an">@Disabled</span>(<span class="st">"WIP — chờ fix bug #123"</span>)
+    <span class="kw">void</span> <span class="fn">testSkipped</span>() { <span class="cm">/* ... */</span> }
+}</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Mockito — Mock dependencies</span></div>
+        <pre><code><span class="kw">import static</span> org.mockito.Mockito.*;
+<span class="kw">import</span> org.mockito.Mock;
+<span class="kw">import</span> org.mockito.junit.jupiter.MockitoExtension;
+
+<span class="an">@ExtendWith</span>(<span class="cl">MockitoExtension</span>.<span class="kw">class</span>)
+<span class="kw">class</span> <span class="cl">OrderServiceTest</span> {
+
+    <span class="an">@Mock</span>
+    <span class="kw">private</span> <span class="cl">PaymentGateway</span> paymentGateway;
+
+    <span class="an">@Mock</span>
+    <span class="kw">private</span> <span class="cl">OrderRepository</span> orderRepository;
+
+    <span class="an">@InjectMocks</span>
+    <span class="kw">private</span> <span class="cl">OrderService</span> orderService;   <span class="cm">// mock tự inject vào đây</span>
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">shouldProcessPaymentSuccessfully</span>() {
+        <span class="cm">// ARRANGE — cấu hình mock</span>
+        <span class="cl">Order</span> order = <span class="kw">new</span> <span class="cl">Order</span>(<span class="st">"ORD-001"</span>, <span class="nm">199_000.0</span>);
+        <span class="fn">when</span>(paymentGateway.<span class="fn">charge</span>(<span class="nm">199_000.0</span>)).<span class="fn">thenReturn</span>(<span class="kw">true</span>);
+        <span class="fn">when</span>(orderRepository.<span class="fn">save</span>(<span class="fn">any</span>())).<span class="fn">thenReturn</span>(order);
+
+        <span class="cm">// ACT</span>
+        <span class="ty">boolean</span> result = orderService.<span class="fn">processOrder</span>(order);
+
+        <span class="cm">// ASSERT</span>
+        <span class="fn">assertTrue</span>(result);
+        <span class="fn">verify</span>(paymentGateway).<span class="fn">charge</span>(<span class="nm">199_000.0</span>);  <span class="cm">// kiểm tra đã gọi</span>
+        <span class="fn">verify</span>(orderRepository).<span class="fn">save</span>(order);
+        <span class="fn">verifyNoMoreInteractions</span>(paymentGateway, orderRepository);
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">shouldThrowWhenPaymentFails</span>() {
+        <span class="fn">when</span>(paymentGateway.<span class="fn">charge</span>(<span class="fn">anyDouble</span>()))
+            .<span class="fn">thenThrow</span>(<span class="kw">new</span> <span class="cl">PaymentException</span>(<span class="st">"Từ chối giao dịch"</span>));
+
+        <span class="fn">assertThrows</span>(<span class="cl">PaymentException</span>.<span class="kw">class</span>,
+            () -> orderService.<span class="fn">processOrder</span>(<span class="kw">new</span> <span class="cl">Order</span>(<span class="st">"ORD-002"</span>, <span class="nm">500.0</span>)));
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- ══ PRACTICE ══ -->
+    <div class="sec" id="practice">
+      <div class="sec-hd">
+        <div class="sec-num">✦</div>
+        <div>
+          <div class="sec-title">Thực hành tổng hợp</div>
+          <div class="sec-sub">Mini task scheduler dùng ExecutorService + CompletableFuture + Observer + Builder</div>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-lbl">Task Scheduler — tổng hợp kiến thức nâng cao</span></div>
+        <pre><code><span class="kw">import</span> java.util.concurrent.*;
+<span class="kw">import</span> java.util.function.*;
+
+<span class="cm">// ─── Builder Pattern cho Task ───</span>
+<span class="kw">record</span> <span class="cl">Task</span>(<span class="ty">String</span> name, <span class="ty">int</span> priority, <span class="cl">Runnable</span> action, <span class="ty">long</span> timeoutMs) {
+    <span class="kw">static</span> <span class="cl">Builder</span> <span class="fn">of</span>(<span class="ty">String</span> name) { <span class="kw">return new</span> <span class="cl">Builder</span>(name); }
+
+    <span class="kw">static class</span> <span class="cl">Builder</span> {
+        <span class="kw">private final</span> <span class="ty">String</span> name;
+        <span class="kw">private</span> <span class="ty">int</span>      priority = <span class="nm">5</span>;
+        <span class="kw">private</span> <span class="cl">Runnable</span> action;
+        <span class="kw">private</span> <span class="ty">long</span>     timeout  = <span class="nm">5000</span>;
+
+        <span class="cl">Builder</span>(<span class="ty">String</span> n)              { name = n; }
+        <span class="kw">public</span> <span class="cl">Builder</span> <span class="fn">priority</span>(<span class="ty">int</span> p)  { priority = p; <span class="kw">return this</span>; }
+        <span class="kw">public</span> <span class="cl">Builder</span> <span class="fn">action</span>(<span class="cl">Runnable</span> r){ action = r; <span class="kw">return this</span>; }
+        <span class="kw">public</span> <span class="cl">Builder</span> <span class="fn">timeout</span>(<span class="ty">long</span> ms)  { timeout = ms; <span class="kw">return this</span>; }
+        <span class="kw">public</span> <span class="cl">Task</span>    <span class="fn">build</span>()           { <span class="kw">return new</span> <span class="cl">Task</span>(name, priority, action, timeout); }
+    }
+}
+
+<span class="cm">// ─── Scheduler dùng CompletableFuture + Observer ───</span>
+<span class="kw">class</span> <span class="cl">TaskScheduler</span> {
+    <span class="kw">private final</span> <span class="cl">ExecutorService</span>           pool     = <span class="cl">Executors</span>.<span class="fn">newFixedThreadPool</span>(<span class="nm">4</span>);
+    <span class="kw">private final</span> <span class="cl">List</span>&lt;<span class="gn">Consumer</span>&lt;<span class="gn">String</span>&gt;&gt;    listeners = <span class="kw">new</span> <span class="cl">CopyOnWriteArrayList</span>&lt;&gt;();
+
+    <span class="kw">public void</span> <span class="fn">onEvent</span>(<span class="cl">Consumer</span>&lt;<span class="gn">String</span>&gt; l) { listeners.<span class="fn">add</span>(l); }
+
+    <span class="kw">private void</span> <span class="fn">emit</span>(<span class="ty">String</span> msg) { listeners.<span class="fn">forEach</span>(l -> l.<span class="fn">accept</span>(msg)); }
+
+    <span class="kw">public</span> <span class="cl">CompletableFuture</span>&lt;<span class="gn">Void</span>&gt; <span class="fn">submit</span>(<span class="cl">Task</span> task) {
+        <span class="fn">emit</span>(<span class="st">"[QUEUED] "</span> + task.name());
+
+        <span class="kw">return</span> <span class="cl">CompletableFuture</span>.<span class="fn">runAsync</span>(task.action(), pool)
+            .<span class="fn">orTimeout</span>(task.timeoutMs(), <span class="cl">TimeUnit</span>.MILLISECONDS)
+            .<span class="fn">thenRun</span>   (() -> <span class="fn">emit</span>(<span class="st">"[DONE]   "</span> + task.name()))
+            .<span class="fn">exceptionally</span>(ex -> {
+                <span class="fn">emit</span>(<span class="st">"[FAIL]   "</span> + task.name() + <span class="st">" → "</span> + ex.getCause().getMessage());
+                <span class="kw">return null</span>;
+            });
+    }
+
+    <span class="kw">public void</span> <span class="fn">shutdown</span>() { pool.<span class="fn">shutdown</span>(); }
+}
+
+<span class="cm">// ─── Chạy thử ───</span>
+<span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) <span class="kw">throws</span> <span class="cl">Exception</span> {
+    <span class="kw">var</span> scheduler = <span class="kw">new</span> <span class="cl">TaskScheduler</span>();
+
+    <span class="cm">// Đăng ký observer — logging</span>
+    scheduler.<span class="fn">onEvent</span>(msg -> <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="cl">LocalTime</span>.<span class="fn">now</span>() + <span class="st">" | "</span> + msg));
+
+    <span class="cm">// Định nghĩa tasks bằng Builder</span>
+    <span class="kw">var</span> t1 = <span class="cl">Task</span>.<span class="fn">of</span>(<span class="st">"Gửi email"</span>)
+        .<span class="fn">priority</span>(<span class="nm">8</span>)
+        .<span class="fn">action</span>(() -> { <span class="cl">Thread</span>.<span class="fn">sleep</span>(<span class="nm">200</span>); <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"✉ Email sent"</span>); })
+        .<span class="fn">timeout</span>(<span class="nm">1000</span>).<span class="fn">build</span>();
+
+    <span class="kw">var</span> t2 = <span class="cl">Task</span>.<span class="fn">of</span>(<span class="st">"Backup DB"</span>)
+        .<span class="fn">priority</span>(<span class="nm">3</span>)
+        .<span class="fn">action</span>(() -> { <span class="cl">Thread</span>.<span class="fn">sleep</span>(<span class="nm">3000</span>); })
+        .<span class="fn">timeout</span>(<span class="nm">500</span>).<span class="fn">build</span>();   <span class="cm">// sẽ timeout!</span>
+
+    <span class="cm">// Submit song song</span>
+    <span class="cl">CompletableFuture</span>.<span class="fn">allOf</span>(
+        scheduler.<span class="fn">submit</span>(t1),
+        scheduler.<span class="fn">submit</span>(t2)
+    ).<span class="fn">join</span>();
+
+    scheduler.<span class="fn">shutdown</span>();
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- ══ NEXT STAGE ══ -->
+    <div class="sec" id="next">
+      <div class="sec-hd">
+        <div class="sec-num">→</div>
+        <div>
+          <div class="sec-title">Giai đoạn 4 — Thực chiến</div>
+          <div class="sec-sub">Từ Java thuần sang production-grade applications</div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot d1">🌱</div>
+          <div class="tl-body">
+            <div class="tl-stage">Bước 1 — Build Tool</div>
+            <div class="tl-title">Maven & Gradle</div>
+            <div class="tl-tags">
+              <span class="tag">pom.xml</span><span class="tag">build.gradle.kts</span>
+              <span class="tag">dependency management</span><span class="tag">plugins</span><span class="tag">lifecycle</span>
+            </div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot d2">🔧</div>
+          <div class="tl-body">
+            <div class="tl-stage">Bước 2 — Framework</div>
+            <div class="tl-title">Spring Boot</div>
+            <div class="tl-tags">
+              <span class="tag">IoC / DI</span><span class="tag">Spring MVC</span>
+              <span class="tag">REST API</span><span class="tag">Spring Security</span><span class="tag">Spring Data</span>
+            </div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot d3">🗄️</div>
+          <div class="tl-body">
+            <div class="tl-stage">Bước 3 — Database</div>
+            <div class="tl-title">JPA / Hibernate</div>
+            <div class="tl-tags">
+              <span class="tag">@Entity</span><span class="tag">JPQL</span>
+              <span class="tag">Lazy/Eager</span><span class="tag">Transactions</span><span class="tag">Migrations</span>
+            </div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot d4">🚀</div>
+          <div class="tl-body">
+            <div class="tl-stage">Bước 4 — Production</div>
+            <div class="tl-title">Microservices & Cloud</div>
+            <div class="tl-tags">
+              <span class="tag">Docker</span><span class="tag">Kubernetes</span>
+              <span class="tag">Kafka</span><span class="tag">Redis</span><span class="tag">CI/CD</span><span class="tag">Monitoring</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="logo">JAVA // advanced-guide</div>
+  <div>Giai đoạn 3 — 10 chủ đề · Java 11–21 · ☕ Level up!</div>
+</footer>
+
+<script>
+  const sections = document.querySelectorAll('.sec[id]');
+  const links    = document.querySelectorAll('.sb nav a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const a = document.querySelector(`.sb nav a[href="#${e.target.id}"]`);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-15% 0px -72% 0px' });
+  sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

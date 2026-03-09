@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp resources/views/notes/index.blade.php app/Http/Web/View/note/index.blade.php)",
+      "Bash(cp resources/views/notes/show.blade.php app/Http/Web/View/note/detail.blade.php)",
+      "Bash(cp resources/views/notes/create.blade.php app/Http/Web/View/note/create.blade.php)",
+      "Bash(cp resources/views/notes/edit.blade.php app/Http/Web/View/note/edit.blade.php)",
+      "Bash(cp resources/views/notes/import.blade.php app/Http/Web/View/note/import.blade.php)",
+      "Bash(php artisan config:clear)",
+      "Bash(php artisan route:list --columns=method,uri,name)",
+      "Bash(php artisan route:list)",
+      "Bash(php -m)",
+      "Bash(php -r \"echo PHP_BINARY;\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8000/)",
+      "Bash(D:/MAMP/bin/php/php8.3.1/php.exe artisan tinker --execute=\"echo App\\\\Models\\\\Note::count\\(\\);\")",
+      "Bash(D:/MAMP/bin/php/php8.3.1/php.exe artisan tinker --execute=\"echo json_encode\\(App\\\\Models\\\\Note::select\\(''id'',''title'',''language''\\)->get\\(\\)\\);\")",
+      "Bash(D:/MAMP/bin/php/php8.3.1/php.exe artisan tinker --execute=\":*)"
+    ]
+  }
+}

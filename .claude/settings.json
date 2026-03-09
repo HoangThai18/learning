@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p \"d:/1.Demo/Vinapage 2.0/learning-app/resources/views/notes\")",
+      "Bash(mkdir -p \"d:/1.Demo/Vinapage 2.0/learning-app/resources/views/layouts\")",
+      "Bash(D:/MAMP/bin/php/php8.3.1/php.exe artisan tinker --execute=\":*)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8000/notes/5)"
+    ],
+    "additionalDirectories": [
+      "d:\\1.Demo\\Vinapage 2.0\\learning-app\\resources\\views\\layouts"
+    ]
+  }
+}

@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Node.js — Phần 1: Nền Tảng</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#060a08;--s1:#090e0b;--s2:#0d1410;--bd:#1a2a1e;--bd2:#243328;
+  --lime:#a3e635;--teal:#2dd4bf;--sky:#38bdf8;--purple:#a78bfa;
+  --rose:#fb7185;--amber:#fbbf24;--green:#22c55e;
+  --text:#b8c8b0;--dim:#4a5e48;--bright:#e8f5e0;
+  --kw:#c084fc;--ty:#67e8f9;--fn:#fde68a;--st:#86efac;
+  --nm:#fb923c;--cm:#2d3d2a;--cl:#fbbf24;--gn:#a5f3fc;--re:#f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:15px;line-height:1.72;
+  background-image:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(163,230,53,.04) 0%,transparent 55%)}
+
+/* SIDEBAR */
+.sb{position:fixed;left:0;top:0;width:268px;height:100vh;background:var(--s1);border-right:1px solid var(--bd);overflow-y:auto;z-index:100}
+.sb::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--lime),var(--teal))}
+.sb-head{padding:1.8rem 1.5rem 1.3rem;border-bottom:1px solid var(--bd);margin-bottom:.5rem}
+.sb-logo{display:flex;align-items:center;gap:.75rem;margin-bottom:.9rem}
+.sb-icon{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#1a4a28,#0f2e18);border:1px solid rgba(163,230,53,.25);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.sb-brand{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;color:var(--bright);line-height:1.2}
+.sb-brand span{display:block;font-size:.63rem;font-weight:400;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:.1rem}
+.sb-nav-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);padding:.85rem 1.4rem .28rem;opacity:.5}
+.sb nav ul{list-style:none;padding:0 .5rem}
+.sb nav li{margin:.04rem 0}
+.sb nav a{display:flex;align-items:center;gap:.55rem;padding:.44rem .75rem;color:var(--dim);text-decoration:none;font-size:.79rem;border-radius:6px;transition:all .16s;border-left:2px solid transparent}
+.sb nav a:hover{background:var(--s2);color:var(--bright)}
+.sb nav a.active{background:rgba(163,230,53,.07);color:var(--lime);border-left-color:var(--lime)}
+.sb nav a .ic{font-size:.82rem;width:1.2rem;text-align:center;flex-shrink:0}
+/* Part nav */
+.part-nav{padding:.8rem 1rem;margin:.5rem .5rem 0;background:var(--s2);border:1px solid var(--bd);border-radius:8px}
+.part-nav p{font-size:.65rem;color:var(--dim);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.1em}
+.part-links{display:flex;flex-direction:column;gap:.25rem}
+.part-links a{font-size:.73rem;color:var(--dim);text-decoration:none;padding:.28rem .6rem;border-radius:4px;transition:all .15s;font-family:'JetBrains Mono',monospace}
+.part-links a:hover{color:var(--lime);background:rgba(163,230,53,.05)}
+.part-links a.cur{color:var(--lime);font-weight:700}
+
+/* MAIN */
+.main{margin-left:268px;min-height:100vh}
+.topbar{position:sticky;top:0;background:rgba(6,10,8,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);padding:.78rem 3rem;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.tb-bc{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--dim)}
+.tb-bc em{color:var(--lime);font-style:normal}
+.pills{display:flex;gap:.5rem}
+.pill{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.17rem .6rem;border-radius:99px;background:var(--s2);border:1px solid var(--bd);color:var(--lime)}
+.pill-t{color:var(--teal);border-color:rgba(45,212,191,.25)}
+
+/* HERO */
+.hero{padding:4.5rem 3rem 3rem;border-bottom:1px solid var(--bd);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 55% 70% at 90% 50%,rgba(163,230,53,.055) 0%,transparent 60%)}
+.hero-bg{position:absolute;right:-1rem;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:13rem;font-weight:800;color:rgba(163,230,53,.025);line-height:1;pointer-events:none;user-select:none;letter-spacing:-.04em}
+.h-label{display:inline-flex;align-items:center;gap:.65rem;font-family:'JetBrains Mono',monospace;font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);margin-bottom:1rem}
+.h-label::before{content:'';width:1.8rem;height:1px;background:var(--lime)}
+.hero h1{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;color:var(--bright);line-height:1.05;letter-spacing:-.025em;margin-bottom:.9rem}
+.hero h1 mark{background:none;-webkit-text-stroke:.5px var(--lime);color:transparent}
+.hero-desc{font-size:.97rem;color:var(--dim);max-width:520px;line-height:1.72}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:1.8rem}
+.htag{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.27rem .75rem;border-radius:4px;border:1px solid var(--bd);color:var(--dim);background:var(--s1);transition:all .2s;cursor:default}
+.htag:hover{border-color:var(--lime);color:var(--lime)}
+
+/* CONTENT */
+.content{padding:0 3rem 5rem}
+.sec{padding:3.5rem 0 0;scroll-margin-top:4.5rem}
+.sec-hd{display:flex;align-items:flex-start;gap:1.1rem;margin-bottom:1.8rem;padding-bottom:1.2rem;border-bottom:1px solid var(--bd)}
+.sn{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--lime);background:rgba(163,230,53,.08);border:1px solid rgba(163,230,53,.2);padding:.27rem .52rem;border-radius:4px;margin-top:.38rem;white-space:nowrap}
+.stitle{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:700;color:var(--bright);line-height:1.18}
+.ssub{font-size:.82rem;color:var(--dim);margin-top:.28rem}
+p{margin-bottom:.9rem;color:var(--text)}
+strong{color:var(--bright)}
+
+/* CODE */
+.cb{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin:1.4rem 0}
+.cb-hd{display:flex;align-items:center;justify-content:space-between;padding:.56rem 1.1rem;background:var(--s2);border-bottom:1px solid var(--bd)}
+.dots{display:flex;gap:.35rem}
+.dots span{width:10px;height:10px;border-radius:50%}
+.d1{background:#ff5f57}.d2{background:#febc2e}.d3{background:#28c840}
+.cb-lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.cb-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.12rem .5rem;border-radius:3px;background:rgba(163,230,53,.08);color:var(--lime);border:1px solid rgba(163,230,53,.15)}
+.cb pre{padding:1.35rem 1.5rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;tab-size:2}
+
+/* syntax */
+.kw{color:var(--kw)}.ty{color:var(--ty)}.fn{color:var(--fn)}.sv{color:var(--st)}
+.nm{color:var(--nm)}.cm{color:var(--cm);font-style:italic}.cl{color:var(--cl)}
+.gn{color:var(--gn)}.op{color:#fb7185}.re{color:#f87171}.pr{color:var(--lime)}
+.sh{color:var(--lime)}.sa{color:var(--st)}
+
+/* CALLOUT */
+.ca{border-radius:8px;padding:.9rem 1.15rem;margin:1.3rem 0;font-size:.87rem;display:flex;gap:.8rem;align-items:flex-start}
+.ca-ic{font-size:1rem;line-height:1.65;flex-shrink:0}
+.ca.tip{background:rgba(163,230,53,.06);border-left:3px solid var(--lime);color:#c8e87a}
+.ca.note{background:rgba(56,189,248,.07);border-left:3px solid var(--sky);color:#7dd3fc}
+.ca.warn{background:rgba(251,191,36,.07);border-left:3px solid var(--amber);color:#fcd34d}
+.ca.danger{background:rgba(251,113,133,.07);border-left:3px solid var(--rose);color:#fda4af}
+.ca.info{background:rgba(45,212,191,.06);border-left:3px solid var(--teal);color:#5eead4}
+
+/* TABLE */
+.tw{overflow-x:auto;margin:1.3rem 0;border-radius:8px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--s2)}
+th{padding:.7rem 1.05rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);border-bottom:1px solid var(--bd)}
+td{padding:.66rem 1.05rem;border-bottom:1px solid rgba(26,42,30,.8);font-size:.855rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(163,230,53,.02)}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:1.3rem 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.3rem 0}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:1.1rem;transition:border-color .2s}
+.card:hover{border-color:var(--bd2)}
+.ct{font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--lime);margin-bottom:.5rem}
+.card p{font-size:.81rem;margin:0;color:var(--dim)}
+
+/* INLINE CODE */
+code:not(.cb code){font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--s2);border:1px solid var(--bd);padding:.1em .42em;border-radius:4px;color:var(--teal)}
+
+/* ARCH */
+.arch{border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin:1.4rem 0}
+.arch-row{display:grid;grid-template-columns:130px 1fr;border-bottom:1px solid var(--bd)}
+.arch-row:last-child{border-bottom:none}
+.arch-lbl{background:var(--s2);padding:.75rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--lime);display:flex;align-items:center;border-right:1px solid var(--bd);letter-spacing:.06em}
+.arch-body{padding:.75rem 1.1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.blk{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.2rem .65rem;border-radius:4px;background:var(--s2);border:1px solid var(--bd)}
+.blk-g{border-color:rgba(163,230,53,.3);color:var(--lime)}
+.blk-t{border-color:rgba(45,212,191,.3);color:var(--teal)}
+.blk-s{border-color:rgba(56,189,248,.3);color:var(--sky)}
+.blk-a{border-color:rgba(251,191,36,.3);color:var(--amber)}
+.blk-p{border-color:rgba(167,139,250,.3);color:var(--purple)}
+
+/* FOOTER */
+.footer{border-top:1px solid var(--bd);padding:1.7rem 3rem;margin-left:268px;display:flex;align-items:center;justify-content:space-between;font-size:.74rem;color:var(--dim)}
+.footer .logo{font-family:'Syne',sans-serif;font-weight:800;color:var(--lime);font-size:.9rem}
+.footer-nav{display:flex;gap:1.5rem;align-items:center}
+.footer-nav a{color:var(--dim);text-decoration:none;font-size:.78rem;font-family:'JetBrains Mono',monospace;transition:color .15s}
+.footer-nav a:hover{color:var(--lime)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+</style>
+</head>
+<body>
+
+<aside class="sb">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="sb-icon">⬡</div>
+      <div class="sb-brand">Node.js<span>Phần 1 — Nền Tảng</span></div>
+    </div>
+    <div class="part-nav">
+      <p>Tất cả phần</p>
+      <div class="part-links">
+        <a href="nodejs-p1-nen-tang.html" class="cur">P1 · Nền Tảng</a>
+        <a href="nodejs-p2-web-server.html">P2 · Web Server</a>
+        <a href="nodejs-p3-database.html">P3 · Database</a>
+        <a href="nodejs-p4-production.html">P4 · Production</a>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <div class="sb-nav-label">Chương</div>
+    <ul>
+      <li><a href="#s1"><span class="ic">🟢</span>01 · Node.js là gì?</a></li>
+      <li><a href="#s2"><span class="ic">📦</span>02 · NPM & Module System</a></li>
+      <li><a href="#s3"><span class="ic">🗂️</span>03 · Core Modules</a></li>
+      <li><a href="#s4"><span class="ic">⚡</span>04 · Event Loop</a></li>
+      <li><a href="#s5"><span class="ic">🤝</span>05 · Promises & Async/Await</a></li>
+      <li><a href="#s6"><span class="ic">🌊</span>06 · Streams & Buffers</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tb-bc">nodejs / <em>p1-nen-tang.js</em></div>
+    <div class="pills">
+      <span class="pill">P1/4</span>
+      <span class="pill pill-t">v22 LTS</span>
+      <span class="pill" style="color:var(--sky);border-color:rgba(56,189,248,.25)">6 chương</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-bg">P1</div>
+    <div class="h-label">Phần 1 — Nền Tảng</div>
+    <h1>Node<mark>.js</mark><br>Cơ Bản</h1>
+    <p class="hero-desc">Hiểu sâu về runtime, Event Loop, module system, và lập trình bất đồng bộ — nền tảng để làm chủ mọi thứ trong Node.js.</p>
+    <div class="hero-tags">
+      <span class="htag">V8 Engine</span><span class="htag">Event Loop</span>
+      <span class="htag">CommonJS</span><span class="htag">ES Modules</span>
+      <span class="htag">fs / path / os</span><span class="htag">EventEmitter</span>
+      <span class="htag">Promises</span><span class="htag">async/await</span><span class="htag">Streams</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ S1 ═══ -->
+    <div class="sec" id="s1">
+      <div class="sec-hd">
+        <div class="sn">01</div>
+        <div>
+          <div class="stitle">Node.js là gì?</div>
+          <div class="ssub">Runtime, V8 Engine, non-blocking I/O, kiến trúc bên trong</div>
+        </div>
+      </div>
+
+      <p>Node.js là <strong>JavaScript runtime</strong> chạy trên máy chủ — không phải trình duyệt. Được xây dựng trên <strong>V8 Engine</strong> của Chrome và thư viện <strong>libuv</strong> cho async I/O, Node cho phép viết backend, CLI tools, scripts bằng JavaScript.</p>
+
+      <div class="arch">
+        <div class="arch-row">
+          <div class="arch-lbl">Your Code</div>
+          <div class="arch-body">
+            <span class="blk blk-g">app.js</span>
+            <span style="color:var(--dim)">→</span>
+            <span class="blk blk-g">Node APIs</span>
+            <span style="color:var(--dim)">→</span>
+            <span class="blk blk-g">V8 Engine</span>
+            <span style="color:var(--dim)">→</span>
+            <span class="blk blk-g">Bytecode → Native</span>
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-lbl">Event Loop</div>
+          <div class="arch-body">
+            <span class="blk blk-t">timers</span>
+            <span style="color:var(--dim)">→</span>
+            <span class="blk blk-t">pending I/O</span>
+            <span style="color:var(--dim)">→</span>
+            <span class="blk blk-t">idle/prepare</span>
+            <span style="color:var(--dim)">→</span>
+            <span class="blk blk-t">poll</span>
+            <span style="color:var(--dim)">→</span>
+            <span class="blk blk-t">check</span>
+            <span style="color:var(--dim)">→</span>
+            <span class="blk blk-t">close callbacks</span>
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-lbl">libuv</div>
+          <div class="arch-body">
+            <span class="blk blk-s">Thread Pool (4–1024)</span>
+            <span class="blk blk-s">File I/O</span>
+            <span class="blk blk-s">DNS</span>
+            <span class="blk blk-s">Crypto</span>
+            <span class="blk blk-s">Compression</span>
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-lbl">OS Kernel</div>
+          <div class="arch-body">
+            <span class="blk">epoll (Linux)</span>
+            <span class="blk">kqueue (macOS)</span>
+            <span class="blk">IOCP (Windows)</span>
+            <span style="color:var(--dim);font-size:.8rem">— non-blocking network I/O</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ct">✅ Node.js giỏi ở</div>
+          <p>REST API · GraphQL · Real-time (chat, live) · Microservices · CLI tools · Streaming · Proxy server · I/O-heavy apps · BFF (Backend For Frontend)</p>
+        </div>
+        <div class="card">
+          <div class="ct">❌ Không phù hợp</div>
+          <p>CPU-intensive: video encoding, ML training, image processing nặng — single-threaded JS sẽ block Event Loop. Dùng <code>worker_threads</code> hoặc chuyển sang Go/Rust cho những task này.</p>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">hello.js — chương trình đầu tiên</span><span class="cb-tag">.js</span></div>
+        <pre><code><span class="cm">// Chạy: node hello.js Alice 25</span>
+
+<span class="cm">// ── process object ──</span>
+console.<span class="fn">log</span>(<span class="sv">`Node version: <span class="kw">${</span>process.version<span class="kw">}</span>`</span>);       <span class="cm">// v22.x.x</span>
+console.<span class="fn">log</span>(<span class="sv">`Platform: <span class="kw">${</span>process.platform<span class="kw">}</span>`</span>);         <span class="cm">// linux | darwin | win32</span>
+console.<span class="fn">log</span>(<span class="sv">`Architecture: <span class="kw">${</span>process.arch<span class="kw">}</span>`</span>);         <span class="cm">// x64 | arm64</span>
+console.<span class="fn">log</span>(<span class="sv">`Working dir: <span class="kw">${</span>process.<span class="fn">cwd</span>()<span class="kw">}</span>`</span>);          <span class="cm">// current directory</span>
+console.<span class="fn">log</span>(<span class="sv">`PID: <span class="kw">${</span>process.pid<span class="kw">}</span>`</span>);                  <span class="cm">// process ID</span>
+console.<span class="fn">log</span>(<span class="sv">`Memory: <span class="kw">${</span><span class="cl">JSON</span>.<span class="fn">stringify</span>(process.<span class="fn">memoryUsage</span>())<span class="kw">}</span>`</span>);
+
+<span class="cm">// ── process.argv — đọc tham số dòng lệnh ──</span>
+<span class="cm">// process.argv = ['node', 'hello.js', 'Alice', '25']</span>
+<span class="kw">const</span> [,, name, age] = process.argv;
+<span class="kw">if</span> (name) console.<span class="fn">log</span>(<span class="sv">`Xin chào <span class="kw">${</span>name<span class="kw">}</span>, <span class="kw">${</span>age<span class="kw">}</span> tuổi!`</span>);
+
+<span class="cm">// ── process.env — biến môi trường ──</span>
+<span class="kw">const</span> PORT = process.env.PORT || <span class="nm">3000</span>;
+<span class="kw">const</span> NODE_ENV = process.env.NODE_ENV || <span class="sv">'development'</span>;
+console.<span class="fn">log</span>(<span class="sv">`PORT: <span class="kw">${</span>PORT<span class="kw">}</span>, ENV: <span class="kw">${</span>NODE_ENV<span class="kw">}</span>`</span>);
+
+<span class="cm">// ── __dirname, __filename (CommonJS only) ──</span>
+console.<span class="fn">log</span>(__dirname);   <span class="cm">// /home/user/myproject</span>
+console.<span class="fn">log</span>(__filename);  <span class="cm">// /home/user/myproject/hello.js</span>
+
+<span class="cm">// ── ESM tương đương ──</span>
+<span class="kw">import</span> { fileURLToPath } <span class="kw">from</span> <span class="sv">'node:url'</span>;
+<span class="kw">import</span> path <span class="kw">from</span> <span class="sv">'node:path'</span>;
+<span class="kw">const</span> __filename = <span class="fn">fileURLToPath</span>(<span class="kw">import</span>.meta.url);
+<span class="kw">const</span> __dirname  = path.<span class="fn">dirname</span>(__filename);
+
+<span class="cm">// ── Thoát chương trình ──</span>
+process.<span class="fn">exit</span>(<span class="nm">0</span>);  <span class="cm">// 0 = success, 1 = error</span></code></pre>
+      </div>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>Object/API</th><th>Mô tả</th><th>Ví dụ</th></tr></thead>
+          <tbody>
+            <tr><td><code>process.version</code></td><td>Phiên bản Node.js</td><td><code>'v22.1.0'</code></td></tr>
+            <tr><td><code>process.env</code></td><td>Biến môi trường</td><td><code>process.env.PORT</code></td></tr>
+            <tr><td><code>process.argv</code></td><td>Tham số dòng lệnh</td><td><code>['node', 'app.js', ...]</code></td></tr>
+            <tr><td><code>process.cwd()</code></td><td>Thư mục làm việc</td><td><code>'/home/user/app'</code></td></tr>
+            <tr><td><code>process.exit(code)</code></td><td>Thoát chương trình</td><td><code>process.exit(1)</code></td></tr>
+            <tr><td><code>process.memoryUsage()</code></td><td>Thông tin RAM</td><td><code>{rss, heapTotal, heapUsed}</code></td></tr>
+            <tr><td><code>process.nextTick(cb)</code></td><td>Chạy callback cuối call stack hiện tại</td><td>Ưu tiên cao nhất</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ S2 ═══ -->
+    <div class="sec" id="s2">
+      <div class="sec-hd">
+        <div class="sn">02</div>
+        <div>
+          <div class="stitle">NPM & Module System</div>
+          <div class="ssub">CommonJS vs ESM, package.json, npm/pnpm, semantic versioning</div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ct">CommonJS (CJS) — Mặc định</div>
+          <p>Dùng <code>require()</code> và <code>module.exports</code>. Load <strong>đồng bộ</strong>, hoạt động tốt trong Node.js. Chuẩn cũ nhưng vẫn phổ biến.</p>
+        </div>
+        <div class="card">
+          <div class="ct">ES Modules (ESM) — Hiện đại</div>
+          <p>Dùng <code>import/export</code>. Load <strong>bất đồng bộ</strong>, static analysis tốt hơn, tree-shaking. Cần <code>"type":"module"</code> trong package.json.</p>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">CommonJS vs ES Modules — đầy đủ</span></div>
+        <pre><code><span class="cm">// ════ COMMONJS ════</span>
+<span class="cm">// math.js — export</span>
+<span class="kw">const</span> PI = <span class="nm">3.14159265</span>;
+<span class="kw">const</span> <span class="fn">add</span> = (a, b) => a + b;
+<span class="kw">const</span> <span class="fn">multiply</span> = (a, b) => a * b;
+<span class="kw">function</span> <span class="fn">power</span>(base, exp) { <span class="kw">return</span> base ** exp; }
+
+module.exports = { PI, add, multiply };   <span class="cm">// named exports</span>
+module.exports.power = power;             <span class="cm">// thêm sau cũng được</span>
+<span class="cm">// module.exports = add;                 // default export style</span>
+
+<span class="cm">// app.js — import</span>
+<span class="kw">const</span> math = <span class="fn">require</span>(<span class="sv">'./math'</span>);           <span class="cm">// toàn bộ object</span>
+<span class="kw">const</span> { add, PI } = <span class="fn">require</span>(<span class="sv">'./math'</span>);   <span class="cm">// destructuring</span>
+<span class="kw">const</span> fs   = <span class="fn">require</span>(<span class="sv">'node:fs'</span>);         <span class="cm">// built-in (prefix node: khuyến khích)</span>
+<span class="kw">const</span> axios = <span class="fn">require</span>(<span class="sv">'axios'</span>);          <span class="cm">// npm package</span>
+
+<span class="cm">// ════ ES MODULES ════ (package.json: "type": "module")</span>
+<span class="cm">// math.mjs hoặc math.js (nếu type:module)</span>
+<span class="kw">export const</span> PI = <span class="nm">3.14159265</span>;
+<span class="kw">export const</span> <span class="fn">add</span>      = (a, b) => a + b;
+<span class="kw">export const</span> <span class="fn">multiply</span> = (a, b) => a * b;
+<span class="kw">export default function</span> <span class="fn">main</span>() { console.<span class="fn">log</span>(<span class="sv">'main!'</span>); }
+
+<span class="cm">// app.js — import</span>
+<span class="kw">import</span> main, { add, PI } <span class="kw">from</span> <span class="sv">'./math.js'</span>;   <span class="cm">// phải có .js extension!</span>
+<span class="kw">import</span> * <span class="kw">as</span> math <span class="kw">from</span> <span class="sv">'./math.js'</span>;          <span class="cm">// namespace import</span>
+<span class="kw">import</span> { readFile } <span class="kw">from</span> <span class="sv">'node:fs/promises'</span>;  <span class="cm">// built-in</span>
+<span class="kw">import</span> path <span class="kw">from</span> <span class="sv">'node:path'</span>;
+
+<span class="cm">// Dynamic import — cả CJS lẫn ESM dùng được, lazy loading</span>
+<span class="kw">async function</span> <span class="fn">loadModule</span>() {
+  <span class="kw">const</span> { default: chalk } = <span class="kw">await</span> <span class="kw">import</span>(<span class="sv">'chalk'</span>);
+  <span class="kw">const</span> { add } = <span class="kw">await</span> <span class="kw">import</span>(<span class="sv">'./math.js'</span>);
+}
+
+<span class="cm">// import.meta (ESM only)</span>
+console.<span class="fn">log</span>(<span class="kw">import</span>.meta.url);    <span class="cm">// file:///home/user/app/index.js</span>
+console.<span class="fn">log</span>(<span class="kw">import</span>.meta.dirname); <span class="cm">// Node 22+ có sẵn</span></code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">package.json đầy đủ</span></div>
+        <pre><code>{
+  <span class="pr">"name"</span>: <span class="sv">"my-api"</span>,
+  <span class="pr">"version"</span>: <span class="sv">"1.0.0"</span>,
+  <span class="pr">"description"</span>: <span class="sv">"My awesome Node.js API"</span>,
+  <span class="pr">"type"</span>: <span class="sv">"module"</span>,         <span class="cm">// bật ESM cho toàn project</span>
+  <span class="pr">"main"</span>: <span class="sv">"src/index.js"</span>,  <span class="cm">// entry point (CJS)</span>
+  <span class="pr">"exports"</span>: {             <span class="cm">// điều kiện export (ESM)</span>
+    <span class="pr">"."</span>: <span class="sv">"./src/index.js"</span>
+  },
+  <span class="pr">"scripts"</span>: {
+    <span class="pr">"start"</span>:     <span class="sv">"node src/index.js"</span>,
+    <span class="pr">"dev"</span>:       <span class="sv">"nodemon src/index.js"</span>,
+    <span class="pr">"dev:debug"</span>: <span class="sv">"node --inspect src/index.js"</span>,
+    <span class="pr">"test"</span>:      <span class="sv">"jest --coverage"</span>,
+    <span class="pr">"test:watch"</span>:<span class="sv">"jest --watch"</span>,
+    <span class="pr">"lint"</span>:      <span class="sv">"eslint src/ --fix"</span>,
+    <span class="pr">"typecheck"</span>: <span class="sv">"tsc --noEmit"</span>,
+    <span class="pr">"build"</span>:     <span class="sv">"tsc"</span>,
+    <span class="pr">"seed"</span>:      <span class="sv">"node scripts/seed.js"</span>
+  },
+  <span class="pr">"dependencies"</span>: {
+    <span class="pr">"express"</span>:        <span class="sv">"^4.19.2"</span>,  <span class="cm">// ^ = minor/patch updates OK</span>
+    <span class="pr">"mongoose"</span>:       <span class="sv">"^8.4.0"</span>,
+    <span class="pr">"jsonwebtoken"</span>:   <span class="sv">"^9.0.2"</span>,
+    <span class="pr">"bcryptjs"</span>:       <span class="sv">"^2.4.3"</span>,
+    <span class="pr">"dotenv"</span>:         <span class="sv">"^16.4.5"</span>,
+    <span class="pr">"zod"</span>:            <span class="sv">"^3.23.8"</span>
+  },
+  <span class="pr">"devDependencies"</span>: {
+    <span class="pr">"nodemon"</span>:   <span class="sv">"^3.1.0"</span>,
+    <span class="pr">"jest"</span>:      <span class="sv">"^29.7.0"</span>,
+    <span class="pr">"supertest"</span>: <span class="sv">"^7.0.0"</span>,
+    <span class="pr">"eslint"</span>:    <span class="sv">"^9.0.0"</span>
+  },
+  <span class="pr">"engines"</span>: { <span class="pr">"node"</span>: <span class="sv">">=20.0.0"</span> }
+}</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">npm / pnpm — lệnh thường dùng</span><span class="cb-tag">shell</span></div>
+        <pre><code><span class="cm"># ── Khởi tạo ──</span>
+<span class="sh">npm init -y</span>                           <span class="cm"># tạo package.json mặc định</span>
+<span class="sh">npm init</span>                              <span class="cm"># tạo có hướng dẫn</span>
+
+<span class="cm"># ── Cài packages ──</span>
+<span class="sh">npm install express mongoose</span>          <span class="cm"># cài vào dependencies</span>
+<span class="sh">npm install -D nodemon jest</span>           <span class="cm"># cài vào devDependencies</span>
+<span class="sh">npm install -g pm2</span>                    <span class="cm"># cài global</span>
+<span class="sh">npm install express@4.18.0</span>            <span class="cm"># version cụ thể</span>
+
+<span class="cm"># ── Quản lý ──</span>
+<span class="sh">npm uninstall lodash</span>                  <span class="cm"># gỡ package</span>
+<span class="sh">npm update</span>                            <span class="cm"># update tất cả</span>
+<span class="sh">npm outdated</span>                          <span class="cm"># xem packages lỗi thời</span>
+<span class="sh">npm list --depth=0</span>                    <span class="cm"># xem packages đã cài</span>
+<span class="sh">npm audit</span>                             <span class="cm"># kiểm tra lỗ hổng bảo mật</span>
+<span class="sh">npm audit fix</span>                         <span class="cm"># tự fix lỗ hổng</span>
+<span class="sh">npm ci</span>                                <span class="cm"># install từ package-lock.json (CI/CD)</span>
+
+<span class="cm"># ── Scripts ──</span>
+<span class="sh">npm run dev</span>
+<span class="sh">npm test</span>                              <span class="cm"># npm run test viết tắt</span>
+<span class="sh">npm start</span>
+
+<span class="cm"># ── pnpm (nhanh hơn, tiết kiệm disk) ──</span>
+<span class="sh">pnpm install</span>
+<span class="sh">pnpm add express</span>
+<span class="sh">pnpm add -D typescript</span>
+<span class="sh">pnpm store prune</span>                      <span class="cm"># dọn cache</span>
+
+<span class="cm"># ── npx — chạy package không cần cài ──</span>
+<span class="sh">npx prisma init</span>
+<span class="sh">npx create-next-app@latest my-app</span>
+<span class="sh">npx nodemon index.js</span>
+
+<span class="cm"># ── Semantic Versioning ──</span>
+<span class="cm"># "^4.19.2" = >=4.19.2 <5.0.0  (minor & patch OK)</span>
+<span class="cm"># "~4.19.2" = >=4.19.2 <4.20.0 (chỉ patch OK)</span>
+<span class="cm"># "4.19.2"  = chính xác version này</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ S3 ═══ -->
+    <div class="sec" id="s3">
+      <div class="sec-hd">
+        <div class="sn">03</div>
+        <div>
+          <div class="stitle">Core Modules</div>
+          <div class="ssub">fs, path, os, events, util, crypto, child_process, worker_threads</div>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">fs — File System (đọc/ghi file)</span></div>
+        <pre><code><span class="kw">import</span> fs <span class="kw">from</span> <span class="sv">'node:fs'</span>;
+<span class="kw">import</span> {
+  readFile, writeFile, appendFile,
+  mkdir, readdir, rm, rename, copyFile,
+  stat, access, watch
+} <span class="kw">from</span> <span class="sv">'node:fs/promises'</span>;
+<span class="kw">import</span> { constants } <span class="kw">from</span> <span class="sv">'node:fs'</span>;
+
+<span class="cm">// ── Đọc file ──</span>
+<span class="kw">const</span> text    = <span class="kw">await</span> <span class="fn">readFile</span>(<span class="sv">'./data.txt'</span>, <span class="sv">'utf-8'</span>);
+<span class="kw">const</span> binary  = <span class="kw">await</span> <span class="fn">readFile</span>(<span class="sv">'./image.png'</span>);          <span class="cm">// Buffer</span>
+<span class="kw">const</span> config  = <span class="cl">JSON</span>.<span class="fn">parse</span>(<span class="kw">await</span> <span class="fn">readFile</span>(<span class="sv">'./config.json'</span>, <span class="sv">'utf-8'</span>));
+
+<span class="cm">// ── Ghi file ──</span>
+<span class="kw">await</span> <span class="fn">writeFile</span>(<span class="sv">'./output.txt'</span>, <span class="sv">'Nội dung mới\n'</span>);          <span class="cm">// ghi đè</span>
+<span class="kw">await</span> <span class="fn">appendFile</span>(<span class="sv">'./log.txt'</span>, <span class="sv">`<span class="kw">${</span><span class="kw">new</span> <span class="cl">Date</span>().<span class="fn">toISOString</span>()<span class="kw">}</span> Log entry\n`</span>);
+<span class="kw">await</span> <span class="fn">writeFile</span>(<span class="sv">'./data.json'</span>, <span class="cl">JSON</span>.<span class="fn">stringify</span>(config, <span class="kw">null</span>, <span class="nm">2</span>));
+
+<span class="cm">// ── Thao tác file/thư mục ──</span>
+<span class="kw">await</span> <span class="fn">mkdir</span>(<span class="sv">'./uploads/images/2024'</span>, { recursive: <span class="kw">true</span> });  <span class="cm">// tạo cả cây</span>
+<span class="kw">const</span> files = <span class="kw">await</span> <span class="fn">readdir</span>(<span class="sv">'./src'</span>);                     <span class="cm">// ['app.js', 'routes']</span>
+<span class="kw">const</span> info  = <span class="kw">await</span> <span class="fn">stat</span>(<span class="sv">'./data.txt'</span>);
+console.<span class="fn">log</span>(info.size, info.mtime, info.<span class="fn">isDirectory</span>(), info.<span class="fn">isFile</span>());
+
+<span class="kw">await</span> <span class="fn">rename</span>(<span class="sv">'./old.txt'</span>, <span class="sv">'./new.txt'</span>);                   <span class="cm">// rename / move</span>
+<span class="kw">await</span> <span class="fn">copyFile</span>(<span class="sv">'./src.txt'</span>, <span class="sv">'./dst.txt'</span>);
+<span class="kw">await</span> <span class="fn">rm</span>(<span class="sv">'./temp'</span>, { recursive: <span class="kw">true</span>, force: <span class="kw">true</span> });    <span class="cm">// xóa cả folder</span>
+
+<span class="cm">// ── Kiểm tra file tồn tại ──</span>
+<span class="kw">try</span> {
+  <span class="kw">await</span> <span class="fn">access</span>(<span class="sv">'./config.json'</span>, constants.R_OK);
+  console.<span class="fn">log</span>(<span class="sv">'File tồn tại và có thể đọc'</span>);
+} <span class="kw">catch</span> {
+  console.<span class="fn">log</span>(<span class="sv">'File không tồn tại'</span>);
+}
+
+<span class="cm">// ── Watch file thay đổi ──</span>
+<span class="kw">const</span> watcher = <span class="kw">await</span> <span class="fn">watch</span>(<span class="sv">'./src'</span>, { recursive: <span class="kw">true</span> });
+<span class="kw">for await</span> (<span class="kw">const</span> { eventType, filename } <span class="kw">of</span> watcher) {
+  console.<span class="fn">log</span>(<span class="sv">`<span class="kw">${</span>eventType<span class="kw">}</span>: <span class="kw">${</span>filename<span class="kw">}</span>`</span>);
+  <span class="kw">if</span> (filename === <span class="sv">'config.json'</span>) <span class="kw">await</span> <span class="fn">reloadConfig</span>();
+}
+
+<span class="cm">// ── Sync (chỉ dùng lúc startup, KHÔNG dùng trong request handler) ──</span>
+<span class="kw">const</span> raw = fs.<span class="fn">readFileSync</span>(<span class="sv">'./config.json'</span>, <span class="sv">'utf-8'</span>);</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">path, os, events, util, crypto</span></div>
+        <pre><code><span class="kw">import</span> path <span class="kw">from</span> <span class="sv">'node:path'</span>;
+<span class="kw">import</span> os   <span class="kw">from</span> <span class="sv">'node:os'</span>;
+<span class="kw">import</span> { EventEmitter } <span class="kw">from</span> <span class="sv">'node:events'</span>;
+<span class="kw">import</span> { promisify, inspect, format } <span class="kw">from</span> <span class="sv">'node:util'</span>;
+<span class="kw">import</span> { randomBytes, createHash, createHmac, randomUUID } <span class="kw">from</span> <span class="sv">'node:crypto'</span>;
+
+<span class="cm">// ── path ──</span>
+path.<span class="fn">join</span>(<span class="sv">'src'</span>, <span class="sv">'controllers'</span>, <span class="sv">'user.js'</span>); <span class="cm">// 'src/controllers/user.js'</span>
+path.<span class="fn">resolve</span>(<span class="sv">'./uploads'</span>);               <span class="cm">// '/home/user/app/uploads' (absolute)</span>
+path.<span class="fn">dirname</span>(<span class="sv">'/home/user/app.js'</span>);       <span class="cm">// '/home/user'</span>
+path.<span class="fn">basename</span>(<span class="sv">'/home/user/app.js'</span>);      <span class="cm">// 'app.js'</span>
+path.<span class="fn">basename</span>(<span class="sv">'/home/user/app.js'</span>, <span class="sv">'.js'</span>);<span class="cm">// 'app' (bỏ extension)</span>
+path.<span class="fn">extname</span>(<span class="sv">'photo.jpg'</span>);              <span class="cm">// '.jpg'</span>
+path.<span class="fn">parse</span>(<span class="sv">'/home/user/app.js'</span>);
+<span class="cm">// { root:'/', dir:'/home/user', base:'app.js', ext:'.js', name:'app' }</span>
+path.<span class="fn">relative</span>(<span class="sv">'/home'</span>, <span class="sv">'/home/user/app.js'</span>); <span class="cm">// 'user/app.js'</span>
+path.sep;   <span class="cm">// '/' trên Unix, '\' trên Windows</span>
+path.delimiter; <span class="cm">// ':' trên Unix, ';' trên Windows</span>
+
+<span class="cm">// ── os ──</span>
+os.<span class="fn">hostname</span>();         <span class="cm">// 'my-server'</span>
+os.<span class="fn">platform</span>();         <span class="cm">// 'linux' | 'darwin' | 'win32'</span>
+os.<span class="fn">arch</span>();             <span class="cm">// 'x64' | 'arm64'</span>
+os.<span class="fn">cpus</span>().<span class="fn">length</span>;     <span class="cm">// số CPU cores (dùng cho cluster)</span>
+os.<span class="fn">freemem</span>() / <span class="nm">1e9</span>;   <span class="cm">// RAM trống (GB)</span>
+os.<span class="fn">totalmem</span>() / <span class="nm">1e9</span>;  <span class="cm">// RAM tổng (GB)</span>
+os.<span class="fn">loadavg</span>();          <span class="cm">// [1min, 5min, 15min] load average</span>
+os.<span class="fn">uptime</span>();           <span class="cm">// uptime (giây)</span>
+os.<span class="fn">tmpdir</span>();           <span class="cm">// '/tmp'</span>
+os.<span class="fn">homedir</span>();          <span class="cm">// '/home/username'</span>
+os.<span class="fn">networkInterfaces</span>(); <span class="cm">// network adapters</span>
+
+<span class="cm">// ── EventEmitter ──</span>
+<span class="kw">class</span> <span class="cl">OrderService</span> <span class="kw">extends</span> <span class="cl">EventEmitter</span> {
+  <span class="kw">async</span> <span class="fn">createOrder</span>(data) {
+    <span class="kw">const</span> order = { id: Date.<span class="fn">now</span>(), ...data };
+    this.<span class="fn">emit</span>(<span class="sv">'order:created'</span>, order);   <span class="cm">// phát sự kiện</span>
+    <span class="kw">return</span> order;
+  }
+}
+
+<span class="kw">const</span> orderSvc = <span class="kw">new</span> <span class="cl">OrderService</span>();
+
+orderSvc.<span class="fn">on</span>(<span class="sv">'order:created'</span>, (order) =>
+  console.<span class="fn">log</span>(<span class="sv">`📧 Email cho đơn hàng #<span class="kw">${</span>order.id<span class="kw">}</span>`</span>));
+
+orderSvc.<span class="fn">on</span>(<span class="sv">'order:created'</span>, (order) =>
+  console.<span class="fn">log</span>(<span class="sv">`📱 SMS cho đơn hàng #<span class="kw">${</span>order.id<span class="kw">}</span>`</span>));
+
+orderSvc.<span class="fn">once</span>(<span class="sv">'order:created'</span>, () =>
+  console.<span class="fn">log</span>(<span class="sv">'Đơn đầu tiên được tạo!'</span>));  <span class="cm">// chỉ 1 lần</span>
+
+<span class="kw">await</span> orderSvc.<span class="fn">createOrder</span>({ product: <span class="sv">'iPhone'</span>, qty: <span class="nm">1</span> });
+
+<span class="cm">// listener count & remove</span>
+orderSvc.<span class="fn">listenerCount</span>(<span class="sv">'order:created'</span>);  <span class="cm">// 2</span>
+orderSvc.<span class="fn">removeAllListeners</span>(<span class="sv">'order:created'</span>);
+
+<span class="cm">// ── util ──</span>
+<span class="kw">const</span> sleep = <span class="fn">promisify</span>(setTimeout);
+<span class="kw">await</span> <span class="fn">sleep</span>(<span class="nm">1000</span>);   <span class="cm">// chờ 1 giây</span>
+console.<span class="fn">log</span>(<span class="fn">inspect</span>({ a: <span class="nm">1</span>, b: [<span class="nm">2</span>, <span class="nm">3</span>] }, { depth: <span class="kw">null</span>, colors: <span class="kw">true</span> }));
+<span class="fn">format</span>(<span class="sv">'%s=%d'</span>, <span class="sv">'port'</span>, <span class="nm">3000</span>);  <span class="cm">// 'port=3000'</span>
+
+<span class="cm">// ── crypto ──</span>
+<span class="kw">const</span> token   = <span class="fn">randomBytes</span>(<span class="nm">32</span>).<span class="fn">toString</span>(<span class="sv">'hex'</span>);   <span class="cm">// 64 char random token</span>
+<span class="kw">const</span> uuid    = <span class="fn">randomUUID</span>();                         <span class="cm">// 'f47ac10b-58cc-...'</span>
+<span class="kw">const</span> sha256  = <span class="fn">createHash</span>(<span class="sv">'sha256'</span>).<span class="fn">update</span>(<span class="sv">'data'</span>).<span class="fn">digest</span>(<span class="sv">'hex'</span>);
+<span class="kw">const</span> hmac    = <span class="fn">createHmac</span>(<span class="sv">'sha256'</span>, <span class="sv">'secret'</span>).<span class="fn">update</span>(<span class="sv">'payload'</span>).<span class="fn">digest</span>(<span class="sv">'hex'</span>);</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">child_process & worker_threads</span></div>
+        <pre><code><span class="kw">import</span> { exec, execFile, spawn, fork } <span class="kw">from</span> <span class="sv">'node:child_process'</span>;
+<span class="kw">import</span> { promisify } <span class="kw">from</span> <span class="sv">'node:util'</span>;
+<span class="kw">import</span> { Worker, isMainThread, parentPort, workerData } <span class="kw">from</span> <span class="sv">'node:worker_threads'</span>;
+
+<span class="kw">const</span> execAsync = <span class="fn">promisify</span>(exec);
+
+<span class="cm">// ── exec — chạy shell command ──</span>
+<span class="kw">const</span> { stdout, stderr } = <span class="kw">await</span> <span class="fn">execAsync</span>(<span class="sv">'ls -la'</span>);
+console.<span class="fn">log</span>(stdout);
+
+<span class="kw">const</span> { stdout: gitLog } = <span class="kw">await</span> <span class="fn">execAsync</span>(<span class="sv">'git log --oneline -5'</span>);
+
+<span class="cm">// ── spawn — streaming output (dùng cho long-running process) ──</span>
+<span class="kw">const</span> child = <span class="fn">spawn</span>(<span class="sv">'node'</span>, [<span class="sv">'script.js'</span>], { stdio: <span class="sv">'inherit'</span> });
+child.<span class="fn">on</span>(<span class="sv">'close'</span>, code => console.<span class="fn">log</span>(<span class="sv">`Process exited: <span class="kw">${</span>code<span class="kw">}</span>`</span>));
+
+<span class="cm">// ── Worker Threads — CPU intensive tasks (không block Event Loop) ──</span>
+<span class="cm">// worker.js</span>
+<span class="kw">if</span> (!isMainThread) {
+  <span class="kw">const</span> { numbers } = workerData;
+  <span class="kw">const</span> sum = numbers.<span class="fn">reduce</span>((a, b) => a + b, <span class="nm">0</span>);
+  parentPort.<span class="fn">postMessage</span>(sum);
+}
+
+<span class="cm">// main.js</span>
+<span class="kw">function</span> <span class="fn">computeInWorker</span>(numbers) {
+  <span class="kw">return new</span> <span class="cl">Promise</span>((resolve, reject) => {
+    <span class="kw">const</span> worker = <span class="kw">new</span> <span class="fn">Worker</span>(<span class="kw">new</span> <span class="cl">URL</span>(<span class="sv">'./worker.js'</span>, <span class="kw">import</span>.meta.url), {
+      workerData: { numbers }
+    });
+    worker.<span class="fn">on</span>(<span class="sv">'message'</span>, resolve);
+    worker.<span class="fn">on</span>(<span class="sv">'error'</span>, reject);
+  });
+}
+
+<span class="kw">const</span> sum = <span class="kw">await</span> <span class="fn">computeInWorker</span>([<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>]); <span class="cm">// = 15</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ S4 ═══ -->
+    <div class="sec" id="s4">
+      <div class="sec-hd">
+        <div class="sn">04</div>
+        <div>
+          <div class="stitle">Event Loop & Non-blocking I/O</div>
+          <div class="ssub">Phases, microtasks, macrotasks, setTimeout vs setImmediate vs nextTick</div>
+        </div>
+      </div>
+
+      <p>Node.js là <strong>single-threaded</strong> nhưng xử lý được hàng nghìn request đồng thời nhờ <strong>non-blocking I/O</strong>. Thay vì chờ I/O, Node đăng ký callback rồi làm việc khác.</p>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>API</th><th>Giai đoạn</th><th>Mô tả</th></tr></thead>
+          <tbody>
+            <tr><td><code>process.nextTick(cb)</code></td><td>Trước mọi thứ</td><td>Chạy sau call stack hiện tại, trước Promise</td></tr>
+            <tr><td><code>Promise.resolve().then()</code></td><td>Microtask queue</td><td>Chạy sau nextTick, trước macrotasks</td></tr>
+            <tr><td><code>setImmediate(cb)</code></td><td>check phase</td><td>Chạy sau poll phase</td></tr>
+            <tr><td><code>setTimeout(cb, 0)</code></td><td>timers phase</td><td>Ít nhất 1ms delay, không guaranteed</td></tr>
+            <tr><td><code>setInterval(cb, ms)</code></td><td>timers phase</td><td>Lặp lại theo interval</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Thứ tự thực thi — quan trọng!</span></div>
+        <pre><code>console.<span class="fn">log</span>(<span class="sv">'1 — Synchronous'</span>);
+
+<span class="fn">setTimeout</span>(() => console.<span class="fn">log</span>(<span class="sv">'6 — setTimeout'</span>), <span class="nm">0</span>);
+<span class="fn">setImmediate</span>(() => console.<span class="fn">log</span>(<span class="sv">'5 — setImmediate'</span>));
+
+<span class="cl">Promise</span>.<span class="fn">resolve</span>().<span class="fn">then</span>(() => console.<span class="fn">log</span>(<span class="sv">'3 — Promise microtask'</span>));
+<span class="cl">Promise</span>.<span class="fn">resolve</span>().<span class="fn">then</span>(() => {
+  process.<span class="fn">nextTick</span>(() => console.<span class="fn">log</span>(<span class="sv">'4b — nextTick trong Promise'</span>));
+  console.<span class="fn">log</span>(<span class="sv">'4a — second Promise'</span>);
+});
+
+process.<span class="fn">nextTick</span>(() => console.<span class="fn">log</span>(<span class="sv">'2 — process.nextTick'</span>));
+
+console.<span class="fn">log</span>(<span class="sv">'1b — Synchronous tiếp'</span>);
+
+<span class="cm">/* Output:
+   1 — Synchronous
+   1b — Synchronous tiếp
+   2 — process.nextTick
+   3 — Promise microtask
+   4a — second Promise
+   4b — nextTick trong Promise
+   5 — setImmediate
+   6 — setTimeout                */</span>
+
+<span class="cm">// ── Blocking vs Non-blocking ──</span>
+<span class="kw">import</span> fs <span class="kw">from</span> <span class="sv">'node:fs'</span>;
+
+<span class="cm">// ❌ BLOCKING — dừng Event Loop!</span>
+<span class="kw">const</span> data = fs.<span class="fn">readFileSync</span>(<span class="sv">'./big-file.txt'</span>);  <span class="cm">// block toàn bộ server</span>
+console.<span class="fn">log</span>(<span class="sv">'Chỉ chạy sau khi đọc xong (blocking)'</span>);
+
+<span class="cm">// ✅ NON-BLOCKING — Event Loop vẫn chạy</span>
+fs.<span class="fn">readFile</span>(<span class="sv">'./big-file.txt'</span>, <span class="sv">'utf-8'</span>, (err, data) => {
+  <span class="kw">if</span> (err) <span class="kw">return</span> console.<span class="fn">error</span>(err);
+  console.<span class="fn">log</span>(<span class="sv">'Đọc xong (non-blocking)'</span>);
+});
+console.<span class="fn">log</span>(<span class="sv">'Dòng này chạy TRƯỚC khi đọc xong!'</span>); <span class="cm">// in ra ngay</span>
+
+<span class="cm">// ── setInterval thực tế ──</span>
+<span class="kw">let</span> count = <span class="nm">0</span>;
+<span class="kw">const</span> timer = <span class="fn">setInterval</span>(() => {
+  count++;
+  console.<span class="fn">log</span>(<span class="sv">`Tick #<span class="kw">${</span>count<span class="kw">}</span>`</span>);
+  <span class="kw">if</span> (count >= <span class="nm">5</span>) <span class="fn">clearInterval</span>(timer);  <span class="cm">// dừng sau 5 lần</span>
+}, <span class="nm">1000</span>);</code></pre>
+      </div>
+
+      <div class="ca warn">
+        <span class="ca-ic">⚠️</span>
+        <div><strong>Không bao giờ block Event Loop!</strong> Code CPU-intensive (vòng lặp dài, tính toán nặng) sẽ làm mọi request khác phải chờ. Dùng <code>worker_threads</code> cho CPU tasks, và luôn dùng async I/O.</div>
+      </div>
+    </div>
+
+    <!-- ═══ S5 ═══ -->
+    <div class="sec" id="s5">
+      <div class="sec-hd">
+        <div class="sn">05</div>
+        <div>
+          <div class="stitle">Promises & Async/Await</div>
+          <div class="ssub">Promise API, async/await patterns, error handling, parallel execution, generators</div>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Promise — toàn bộ API</span></div>
+        <pre><code><span class="cm">// ── Tạo Promise ──</span>
+<span class="kw">function</span> <span class="fn">delay</span>(ms) {
+  <span class="kw">return new</span> <span class="cl">Promise</span>((resolve, reject) => {
+    <span class="kw">if</span> (ms < <span class="nm">0</span>) <span class="fn">reject</span>(<span class="kw">new</span> <span class="cl">Error</span>(<span class="sv">'ms phải >= 0'</span>));
+    <span class="kw">else</span> <span class="fn">setTimeout</span>(() => <span class="fn">resolve</span>(<span class="sv">`Xong sau <span class="kw">${</span>ms<span class="kw">}</span>ms`</span>), ms);
+  });
+}
+
+<span class="cm">// ── Chaining ──</span>
+<span class="fn">delay</span>(<span class="nm">500</span>)
+  .<span class="fn">then</span>(msg => { console.<span class="fn">log</span>(msg); <span class="kw">return</span> <span class="fn">fetchUser</span>(<span class="nm">1</span>); })
+  .<span class="fn">then</span>(user => <span class="fn">fetchOrders</span>(user.id))
+  .<span class="fn">then</span>(orders => console.<span class="fn">log</span>(orders))
+  .<span class="fn">catch</span>(err => console.<span class="fn">error</span>(<span class="sv">'Lỗi:'</span>, err.message))
+  .<span class="fn">finally</span>(() => console.<span class="fn">log</span>(<span class="sv">'Done!'</span>));
+
+<span class="cm">// ── Promise.all — song song, thất bại nhanh ──</span>
+<span class="kw">const</span> [user, products, orders] = <span class="kw">await</span> <span class="cl">Promise</span>.<span class="fn">all</span>([
+  <span class="fn">fetchUser</span>(<span class="nm">1</span>),
+  <span class="fn">fetchProducts</span>(),
+  <span class="fn">fetchOrders</span>(<span class="nm">1</span>)
+]);
+
+<span class="cm">// ── Promise.allSettled — chờ tất cả, không fail nhanh ──</span>
+<span class="kw">const</span> results = <span class="kw">await</span> <span class="cl">Promise</span>.<span class="fn">allSettled</span>([
+  <span class="fn">fetchUser</span>(<span class="nm">1</span>),
+  <span class="fn">fetchUser</span>(<span class="nm">999</span>)   <span class="cm">// cái này fail</span>
+]);
+results.<span class="fn">forEach</span>(r => {
+  <span class="kw">if</span> (r.status === <span class="sv">'fulfilled'</span>) console.<span class="fn">log</span>(<span class="sv">'OK:'</span>, r.value);
+  <span class="kw">else</span> console.<span class="fn">error</span>(<span class="sv">'ERR:'</span>, r.reason.message);
+});
+
+<span class="cm">// ── Promise.race — cái nào xong trước ──</span>
+<span class="kw">const</span> result = <span class="kw">await</span> <span class="cl">Promise</span>.<span class="fn">race</span>([
+  <span class="fn">fetchFromPrimary</span>(),
+  <span class="fn">fetchFromBackup</span>(),
+  <span class="fn">delay</span>(<span class="nm">5000</span>).<span class="fn">then</span>(() => { <span class="kw">throw new</span> <span class="cl">Error</span>(<span class="sv">'Timeout!'</span>); })
+]);
+
+<span class="cm">// ── Promise.any — cái đầu tiên fulfilled ──</span>
+<span class="kw">const</span> fastest = <span class="kw">await</span> <span class="cl">Promise</span>.<span class="fn">any</span>([server1(), server2(), server3()]);
+<span class="cm">// Throws AggregateError nếu TẤT CẢ đều reject</span></code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Async/Await — patterns thực tế</span></div>
+        <pre><code><span class="cm">// ── Cơ bản ──</span>
+<span class="kw">async function</span> <span class="fn">getUserData</span>(userId) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> user   = <span class="kw">await</span> <span class="fn">fetchUser</span>(userId);
+    <span class="kw">const</span> orders = <span class="kw">await</span> <span class="fn">fetchOrders</span>(user.id);  <span class="cm">// tuần tự: B cần kết quả A</span>
+    <span class="kw">return</span> { user, orders };
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(<span class="sv">'Lỗi:'</span>, err.message);
+    <span class="kw">throw</span> err;
+  }
+}
+
+<span class="cm">// ── Song song đúng cách ──</span>
+<span class="kw">async function</span> <span class="fn">loadDashboard</span>(userId) {
+  <span class="cm">// ❌ Sai — tuần tự, chậm</span>
+  <span class="kw">const</span> user     = <span class="kw">await</span> <span class="fn">fetchUser</span>(userId);
+  <span class="kw">const</span> products = <span class="kw">await</span> <span class="fn">fetchProducts</span>();
+
+  <span class="cm">// ✅ Đúng — song song, nhanh hơn</span>
+  <span class="kw">const</span> [user2, products2, stats] = <span class="kw">await</span> <span class="cl">Promise</span>.<span class="fn">all</span>([
+    <span class="fn">fetchUser</span>(userId), <span class="fn">fetchProducts</span>(), <span class="fn">fetchStats</span>(userId)
+  ]);
+  <span class="kw">return</span> { user: user2, products: products2, stats };
+}
+
+<span class="cm">// ── Retry với exponential backoff ──</span>
+<span class="kw">async function</span> <span class="fn">withRetry</span>(fn, { maxRetries = <span class="nm">3</span>, baseDelay = <span class="nm">1000</span> } = {}) {
+  <span class="kw">for</span> (<span class="kw">let</span> attempt = <span class="nm">0</span>; attempt < maxRetries; attempt++) {
+    <span class="kw">try</span> {
+      <span class="kw">return await</span> <span class="fn">fn</span>();
+    } <span class="kw">catch</span> (err) {
+      <span class="kw">if</span> (attempt === maxRetries - <span class="nm">1</span>) <span class="kw">throw</span> err;
+      <span class="kw">const</span> waitMs = baseDelay * <span class="cl">Math</span>.<span class="fn">pow</span>(<span class="nm">2</span>, attempt);
+      console.<span class="fn">log</span>(<span class="sv">`Thất bại, thử lại sau <span class="kw">${</span>waitMs<span class="kw">}</span>ms...`</span>);
+      <span class="kw">await</span> <span class="fn">delay</span>(waitMs);
+    }
+  }
+}
+
+<span class="cm">// ── Timeout wrapper ──</span>
+<span class="kw">function</span> <span class="fn">withTimeout</span>(promise, ms, message = <span class="sv">'Timeout!'</span>) {
+  <span class="kw">const</span> timeoutPromise = <span class="kw">new</span> <span class="cl">Promise</span>((_, reject) =>
+    <span class="fn">setTimeout</span>(() => reject(<span class="kw">new</span> <span class="cl">Error</span>(message)), ms)
+  );
+  <span class="kw">return</span> <span class="cl">Promise</span>.<span class="fn">race</span>([promise, timeoutPromise]);
+}
+<span class="kw">const</span> data = <span class="kw">await</span> <span class="fn">withTimeout</span>(<span class="fn">fetchHeavyData</span>(), <span class="nm">5000</span>);
+
+<span class="cm">// ── Concurrency limit (không spam quá nhiều request cùng lúc) ──</span>
+<span class="kw">async function</span> <span class="fn">processInBatches</span>(items, batchSize, processFn) {
+  <span class="kw">const</span> results = [];
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="nm">0</span>; i < items.length; i += batchSize) {
+    <span class="kw">const</span> batch = items.<span class="fn">slice</span>(i, i + batchSize);
+    <span class="kw">const</span> batchResults = <span class="kw">await</span> <span class="cl">Promise</span>.<span class="fn">all</span>(batch.<span class="fn">map</span>(processFn));
+    results.<span class="fn">push</span>(...batchResults);
+  }
+  <span class="kw">return</span> results;
+}
+<span class="kw">await</span> <span class="fn">processInBatches</span>(userIds, <span class="nm">5</span>, userId => <span class="fn">sendEmail</span>(userId));
+
+<span class="cm">// ── Async generator (for await...of) ──</span>
+<span class="kw">async function</span>* <span class="fn">paginate</span>(fetchFn, pageSize = <span class="nm">10</span>) {
+  <span class="kw">let</span> page = <span class="nm">1</span>;
+  <span class="kw">while</span> (<span class="kw">true</span>) {
+    <span class="kw">const</span> items = <span class="kw">await</span> <span class="fn">fetchFn</span>({ page, limit: pageSize });
+    <span class="kw">if</span> (!items.length) <span class="kw">break</span>;
+    <span class="kw">yield</span>* items;
+    page++;
+  }
+}
+
+<span class="kw">for await</span> (<span class="kw">const</span> user <span class="kw">of</span> <span class="fn">paginate</span>(fetchUsers)) {
+  <span class="kw">await</span> <span class="fn">processUser</span>(user);
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ S6 ═══ -->
+    <div class="sec" id="s6">
+      <div class="sec-hd">
+        <div class="sn">06</div>
+        <div>
+          <div class="stitle">Streams & Buffers</div>
+          <div class="ssub">Readable, Writable, Transform, pipeline — xử lý dữ liệu lớn tiết kiệm RAM</div>
+        </div>
+      </div>
+
+      <p>Stream xử lý dữ liệu <strong>từng chunk nhỏ</strong> thay vì load toàn bộ vào RAM. File 10GB có thể được xử lý với chỉ vài MB memory. Đây là tính năng cốt lõi của Node.js cho I/O.</p>
+
+      <div class="g3">
+        <div class="card">
+          <div class="ct">Readable Stream</div>
+          <p>Nguồn dữ liệu: đọc file, HTTP request, stdin, database cursor.</p>
+        </div>
+        <div class="card">
+          <div class="ct">Writable Stream</div>
+          <p>Đích dữ liệu: ghi file, HTTP response, stdout, socket.</p>
+        </div>
+        <div class="card">
+          <div class="ct">Transform Stream</div>
+          <p>Đọc vào, biến đổi, ghi ra: gzip, encrypt, uppercase, CSV parse.</p>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Streams — đọc, ghi, transform, pipeline</span></div>
+        <pre><code><span class="kw">import</span> { createReadStream, createWriteStream } <span class="kw">from</span> <span class="sv">'node:fs'</span>;
+<span class="kw">import</span> { pipeline, Readable, Transform, Writable } <span class="kw">from</span> <span class="sv">'node:stream'</span>;
+<span class="kw">import</span> { pipeline as pipelineAsync } <span class="kw">from</span> <span class="sv">'node:stream/promises'</span>;
+<span class="kw">import</span> { createGzip, createGunzip } <span class="kw">from</span> <span class="sv">'node:zlib'</span>;
+
+<span class="cm">// ── Đọc file lớn từng chunk ──</span>
+<span class="kw">const</span> readable = <span class="fn">createReadStream</span>(<span class="sv">'./big-file.csv'</span>, {
+  encoding: <span class="sv">'utf-8'</span>,
+  highWaterMark: <span class="nm">64</span> * <span class="nm">1024</span>  <span class="cm">// 64KB mỗi chunk</span>
+});
+
+<span class="kw">let</span> lineCount = <span class="nm">0</span>;
+readable.<span class="fn">on</span>(<span class="sv">'data'</span>, chunk => {
+  lineCount += chunk.<span class="fn">split</span>(<span class="sv">'\n'</span>).length - <span class="nm">1</span>;
+});
+readable.<span class="fn">on</span>(<span class="sv">'end'</span>,   () => console.<span class="fn">log</span>(<span class="sv">`Tổng: <span class="kw">${</span>lineCount<span class="kw">}</span> dòng`</span>));
+readable.<span class="fn">on</span>(<span class="sv">'error'</span>, err => console.<span class="fn">error</span>(err));
+
+<span class="cm">// ── Custom Transform Stream ──</span>
+<span class="kw">class</span> <span class="cl">JsonLineParser</span> <span class="kw">extends</span> <span class="cl">Transform</span> {
+  <span class="fn">constructor</span>() {
+    <span class="kw">super</span>({ readableObjectMode: <span class="kw">true</span> });  <span class="cm">// output là objects</span>
+    this.buffer = <span class="sv">''</span>;
+  }
+  <span class="fn">_transform</span>(chunk, _, callback) {
+    this.buffer += chunk.<span class="fn">toString</span>();
+    <span class="kw">const</span> lines = this.buffer.<span class="fn">split</span>(<span class="sv">'\n'</span>);
+    this.buffer = lines.<span class="fn">pop</span>();  <span class="cm">// giữ lại dòng chưa đủ</span>
+    lines.<span class="fn">filter</span>(l => l.trim()).<span class="fn">forEach</span>(line => {
+      <span class="kw">try</span> { this.<span class="fn">push</span>(<span class="cl">JSON</span>.<span class="fn">parse</span>(line)); } <span class="kw">catch</span> {}
+    });
+    <span class="fn">callback</span>();
+  }
+  <span class="fn">_flush</span>(callback) {
+    <span class="kw">if</span> (this.buffer.trim()) <span class="kw">try</span> { this.<span class="fn">push</span>(<span class="cl">JSON</span>.<span class="fn">parse</span>(this.buffer)); } <span class="kw">catch</span> {}
+    <span class="fn">callback</span>();
+  }
+}
+
+<span class="cm">// ── Pipeline — nối stream an toàn (tự cleanup khi lỗi) ──</span>
+<span class="kw">await</span> <span class="fn">pipelineAsync</span>(
+  <span class="fn">createReadStream</span>(<span class="sv">'./input.txt'</span>),        <span class="cm">// đọc</span>
+  <span class="kw">new</span> <span class="cl">JsonLineParser</span>(),                   <span class="cm">// parse JSON mỗi dòng</span>
+  <span class="kw">new</span> <span class="cl">Transform</span>({                         <span class="cm">// filter</span>
+    objectMode: <span class="kw">true</span>,
+    <span class="fn">transform</span>(obj, _, cb) {
+      <span class="kw">if</span> (obj.active) this.<span class="fn">push</span>(obj);
+      <span class="fn">cb</span>();
+    }
+  }),
+  <span class="fn">createWriteStream</span>(<span class="sv">'./output.jsonl'</span>)    <span class="cm">// ghi</span>
+);
+
+<span class="cm">// ── Nén file ──</span>
+<span class="kw">await</span> <span class="fn">pipelineAsync</span>(
+  <span class="fn">createReadStream</span>(<span class="sv">'./large.log'</span>),
+  <span class="fn">createGzip</span>(),
+  <span class="fn">createWriteStream</span>(<span class="sv">'./large.log.gz'</span>)
+);
+
+<span class="cm">// ── Readable từ string/array (tiện cho test) ──</span>
+<span class="kw">const</span> stream = <span class="cl">Readable</span>.<span class="fn">from</span>([<span class="sv">'line1\n'</span>, <span class="sv">'line2\n'</span>, <span class="sv">'line3\n'</span>]);
+<span class="kw">for await</span> (<span class="kw">const</span> chunk <span class="kw">of</span> stream) process.stdout.<span class="fn">write</span>(chunk);
+
+<span class="cm">// ── Buffer ──</span>
+<span class="kw">const</span> buf1 = <span class="cl">Buffer</span>.<span class="fn">from</span>(<span class="sv">'Hello Node!'</span>, <span class="sv">'utf-8'</span>);
+<span class="kw">const</span> buf2 = <span class="cl">Buffer</span>.<span class="fn">alloc</span>(<span class="nm">16</span>);                   <span class="cm">// 16 bytes zeros</span>
+<span class="kw">const</span> buf3 = <span class="cl">Buffer</span>.<span class="fn">from</span>([<span class="nm">0x48</span>, <span class="nm">0x69</span>]);          <span class="cm">// 'Hi'</span>
+
+buf1.<span class="fn">toString</span>();          <span class="cm">// 'Hello Node!'</span>
+buf1.<span class="fn">toString</span>(<span class="sv">'hex'</span>);    <span class="cm">// hex string</span>
+buf1.<span class="fn">toString</span>(<span class="sv">'base64'</span>); <span class="cm">// base64</span>
+buf1.<span class="fn">length</span>;             <span class="cm">// byte length (không phải char length!)</span>
+buf1.<span class="fn">slice</span>(<span class="nm">0</span>, <span class="nm">5</span>).<span class="fn">toString</span>(); <span class="cm">// 'Hello'</span>
+<span class="cl">Buffer</span>.<span class="fn">concat</span>([buf1, buf2]);
+<span class="cl">Buffer</span>.<span class="fn">compare</span>(buf1, buf2);
+buf1.<span class="fn">copy</span>(buf2, <span class="nm">0</span>, <span class="nm">0</span>, <span class="nm">5</span>);   <span class="cm">// copy 5 bytes sang buf2</span>
+
+<span class="cm">// Buffer trong HTTP streaming response</span>
+app.<span class="fn">get</span>(<span class="sv">'/download'</span>, (req, res) => {
+  res.<span class="fn">setHeader</span>(<span class="sv">'Content-Type'</span>, <span class="sv">'application/octet-stream'</span>);
+  res.<span class="fn">setHeader</span>(<span class="sv">'Content-Disposition'</span>, <span class="sv">'attachment; filename="file.log.gz"'</span>);
+  <span class="fn">pipelineAsync</span>(<span class="fn">createReadStream</span>(<span class="sv">'./big.log'</span>), <span class="fn">createGzip</span>(), res)
+    .<span class="fn">catch</span>(err => console.<span class="fn">error</span>(err));
+});</code></pre>
+      </div>
+
+      <div class="ca tip">
+        <span class="ca-ic">💡</span>
+        <div><strong>Luôn dùng <code>pipeline</code></strong> thay vì <code>.pipe()</code> khi nối streams. <code>pipeline</code> tự động cleanup (destroy streams) khi có lỗi, tránh memory leak. Dùng <code>stream/promises</code> version để async/await.</div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</main>
+
+<footer class="footer">
+  <div class="logo">Node.js P1 // Nền Tảng</div>
+  <div class="footer-nav">
+    <span style="color:var(--dim)">Phần tiếp theo:</span>
+    <a href="nodejs-p2-web-server.html">P2 · Web Server →</a>
+  </div>
+</footer>
+
+<script>
+  const secs  = document.querySelectorAll('.sec[id]');
+  const links = document.querySelectorAll('.sb nav a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`.sb nav a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-12% 0px -72% 0px' });
+  secs.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

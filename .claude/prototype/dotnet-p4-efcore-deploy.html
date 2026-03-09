@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.NET — Phần 4: EF Core + Deploy</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0800;--s1:#150f00;--s2:#1c1500;--bd:#332500;--bd2:#4a3500;
+  --amber:#fbbf24;--orange:#fb923c;--lime:#a3e635;--teal:#2dd4bf;
+  --rose:#fb7185;--sky:#38bdf8;--purple:#c084fc;
+  --text:#c8b070;--dim:#4a3500;--bright:#f5e0a0;
+  --kw:#c084fc;--ty:#67e8f9;--fn:#fde68a;--st:#86efac;
+  --nm:#fb923c;--cm:#221800;--cl:#fbbf24;--re:#f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:15px;line-height:1.72;
+  background-image:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(251,191,36,.04) 0%,transparent 55%)}
+.sb{position:fixed;left:0;top:0;width:268px;height:100vh;background:var(--s1);border-right:1px solid var(--bd);overflow-y:auto;z-index:100}
+.sb::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--amber),var(--orange))}
+.sb-head{padding:1.8rem 1.5rem 1.3rem;border-bottom:1px solid var(--bd);margin-bottom:.5rem}
+.sb-logo{display:flex;align-items:center;gap:.75rem;margin-bottom:.9rem}
+.sb-icon{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#2a1800,#180f00);border:1px solid rgba(251,191,36,.25);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.sb-brand{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;color:var(--bright);line-height:1.2}
+.sb-brand span{display:block;font-size:.63rem;font-weight:400;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:.1rem}
+.sb-nav-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);padding:.85rem 1.4rem .28rem;opacity:.7}
+.sb nav ul{list-style:none;padding:0 .5rem}
+.sb nav li{margin:.04rem 0}
+.sb nav a{display:flex;align-items:center;gap:.55rem;padding:.44rem .75rem;color:var(--dim);text-decoration:none;font-size:.79rem;border-radius:6px;transition:all .16s;border-left:2px solid transparent}
+.sb nav a:hover{background:var(--s2);color:var(--bright)}
+.sb nav a.active{background:rgba(251,191,36,.07);color:var(--amber);border-left-color:var(--amber)}
+.sb nav a .ic{font-size:.82rem;width:1.2rem;text-align:center;flex-shrink:0}
+.part-nav{padding:.8rem 1rem;margin:.5rem .5rem 0;background:var(--s2);border:1px solid var(--bd);border-radius:8px}
+.part-nav p{font-size:.65rem;color:var(--dim);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.1em}
+.part-links{display:flex;flex-direction:column;gap:.25rem}
+.part-links a{font-size:.73rem;color:var(--dim);text-decoration:none;padding:.28rem .6rem;border-radius:4px;transition:all .15s;font-family:'JetBrains Mono',monospace}
+.part-links a:hover{color:var(--amber)}
+.part-links a.cur{color:var(--amber);font-weight:700}
+.main{margin-left:268px;min-height:100vh}
+.topbar{position:sticky;top:0;background:rgba(13,8,0,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);padding:.78rem 3rem;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.tb-bc{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--dim)}
+.tb-bc em{color:var(--amber);font-style:normal}
+.pills{display:flex;gap:.5rem}
+.pill{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.17rem .6rem;border-radius:99px;background:var(--s2);border:1px solid var(--bd);color:var(--amber)}
+.pill-t{color:var(--teal);border-color:rgba(45,212,191,.25)}
+.hero{padding:4.5rem 3rem 3rem;border-bottom:1px solid var(--bd);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 70% at 90% 50%,rgba(251,191,36,.05) 0%,transparent 60%)}
+.hero-bg{position:absolute;right:-1rem;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:13rem;font-weight:800;color:rgba(251,191,36,.022);line-height:1;pointer-events:none;user-select:none;letter-spacing:-.04em}
+.h-label{display:inline-flex;align-items:center;gap:.65rem;font-family:'JetBrains Mono',monospace;font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:1rem}
+.h-label::before{content:'';width:1.8rem;height:1px;background:var(--amber)}
+.hero h1{font-family:'Syne',sans-serif;font-size:3.2rem;font-weight:800;color:var(--bright);line-height:1.05;letter-spacing:-.025em;margin-bottom:.9rem}
+.hero h1 mark{background:none;-webkit-text-stroke:.5px var(--amber);color:transparent}
+.hero-desc{font-size:.97rem;color:var(--dim);max-width:520px;line-height:1.72}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:1.8rem}
+.htag{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.27rem .75rem;border-radius:4px;border:1px solid var(--bd);color:var(--dim);background:var(--s1);transition:all .2s;cursor:default}
+.htag:hover{border-color:var(--amber);color:var(--amber)}
+.content{padding:0 3rem 5rem}
+.sec{padding:3.5rem 0 0;scroll-margin-top:4.5rem}
+.sec-hd{display:flex;align-items:flex-start;gap:1.1rem;margin-bottom:1.8rem;padding-bottom:1.2rem;border-bottom:1px solid var(--bd)}
+.sn{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--amber);background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);padding:.27rem .52rem;border-radius:4px;margin-top:.38rem;white-space:nowrap}
+.stitle{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:700;color:var(--bright);line-height:1.18}
+.ssub{font-size:.82rem;color:var(--dim);margin-top:.28rem}
+p{margin-bottom:.9rem;color:var(--text)}
+strong{color:var(--bright)}
+.cb{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin:1.4rem 0}
+.cb-hd{display:flex;align-items:center;justify-content:space-between;padding:.56rem 1.1rem;background:var(--s2);border-bottom:1px solid var(--bd)}
+.dots{display:flex;gap:.35rem}
+.dots span{width:10px;height:10px;border-radius:50%}
+.d1{background:#ff5f57}.d2{background:#febc2e}.d3{background:#28c840}
+.cb-lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--dim);letter-spacing:.08em}
+.cb-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.12rem .5rem;border-radius:3px;background:rgba(251,191,36,.08);color:var(--amber);border:1px solid rgba(251,191,36,.15)}
+.cb pre{padding:1.35rem 1.5rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;tab-size:4}
+.kw{color:var(--kw)}.ty{color:var(--ty)}.fn{color:var(--fn)}.sv{color:var(--st)}
+.nm{color:var(--nm)}.cm{color:var(--cm);font-style:italic}.cl{color:var(--cl)}
+.re{color:#f87171}.pr{color:var(--amber)}.sh{color:var(--lime)}.at{color:#fb923c}
+.ca{border-radius:8px;padding:.9rem 1.15rem;margin:1.3rem 0;font-size:.87rem;display:flex;gap:.8rem;align-items:flex-start}
+.ca-ic{font-size:1rem;line-height:1.65;flex-shrink:0}
+.ca.tip{background:rgba(163,230,53,.06);border-left:3px solid var(--lime);color:#c8e87a}
+.ca.note{background:rgba(251,191,36,.07);border-left:3px solid var(--amber);color:#fcd34d}
+.ca.warn{background:rgba(251,113,133,.07);border-left:3px solid var(--rose);color:#fda4af}
+.ca.info{background:rgba(56,189,248,.06);border-left:3px solid var(--sky);color:#7dd3fc}
+.tw{overflow-x:auto;margin:1.3rem 0;border-radius:8px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--s2)}
+th{padding:.7rem 1.05rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);border-bottom:1px solid var(--bd)}
+td{padding:.66rem 1.05rem;border-bottom:1px solid rgba(51,37,0,.8);font-size:.855rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(251,191,36,.02)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:1.3rem 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.3rem 0}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:1.1rem}
+.ct{font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);margin-bottom:.5rem}
+.card p{font-size:.81rem;margin:0;color:var(--dim)}
+code:not(.cb code){font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--s2);border:1px solid var(--bd);padding:.1em .42em;border-radius:4px;color:var(--teal)}
+
+.roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0}
+.rm-card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:1.2rem}
+.rm-icon{font-size:1.4rem;margin-bottom:.5rem}
+.rm-title{font-family:'Syne',sans-serif;font-weight:700;color:var(--bright);font-size:.92rem;margin-bottom:.5rem}
+.rm-list{list-style:none}
+.rm-list li{font-size:.78rem;color:var(--dim);padding:.18rem 0;display:flex;align-items:flex-start;gap:.4rem}
+.rm-list li::before{content:'→';color:var(--amber);font-size:.7rem;flex-shrink:0;margin-top:.18rem}
+
+.checklist{list-style:none;display:flex;flex-direction:column;gap:.35rem;margin:1rem 0}
+.checklist li{display:flex;align-items:flex-start;gap:.65rem;font-size:.87rem}
+.ck{width:1.1rem;height:1.1rem;border-radius:3px;background:rgba(163,230,53,.12);border:1px solid rgba(163,230,53,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.15rem;font-size:.65rem;color:var(--lime)}
+
+.footer{border-top:1px solid var(--bd);padding:1.7rem 3rem;margin-left:268px;display:flex;align-items:center;justify-content:space-between;font-size:.74rem;color:var(--dim)}
+.footer .logo{font-family:'Syne',sans-serif;font-weight:800;color:var(--amber);font-size:.9rem}
+.footer-nav{display:flex;gap:1.5rem}
+.footer-nav a{color:var(--dim);text-decoration:none;font-size:.78rem;font-family:'JetBrains Mono',monospace;transition:color .15s}
+.footer-nav a:hover{color:var(--amber)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+</style>
+</head>
+<body>
+<aside class="sb">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="sb-icon">🗄️</div>
+      <div class="sb-brand">.NET<span>Phần 4 — EF Core & Deploy</span></div>
+    </div>
+    <div class="part-nav">
+      <p>Tất cả phần</p>
+      <div class="part-links">
+        <a href="dotnet-p1-csharp-co-ban.html">P1 · C# Cơ Bản</a>
+        <a href="dotnet-p2-csharp-nang-cao.html">P2 · C# Nâng Cao</a>
+        <a href="dotnet-p3-aspnet-webapi.html">P3 · ASP.NET Core</a>
+        <a href="dotnet-p4-efcore-deploy.html" class="cur">P4 · EF Core + Deploy</a>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <div class="sb-nav-label">Chương</div>
+    <ul>
+      <li><a href="#s1"><span class="ic">🗄️</span>01 · EF Core Setup</a></li>
+      <li><a href="#s2"><span class="ic">🔗</span>02 · Relationships</a></li>
+      <li><a href="#s3"><span class="ic">🔍</span>03 · Querying & LINQ</a></li>
+      <li><a href="#s4"><span class="ic">📦</span>04 · Repository Pattern</a></li>
+      <li><a href="#s5"><span class="ic">🧪</span>05 · Unit Testing — xUnit</a></li>
+      <li><a href="#s6"><span class="ic">🐳</span>06 · Docker & Deploy</a></li>
+      <li><a href="#s7"><span class="ic">🗺️</span>07 · Roadmap tiếp theo</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tb-bc">.net / <em>p4-efcore-deploy.cs</em></div>
+    <div class="pills">
+      <span class="pill">P4/4</span>
+      <span class="pill pill-t">EF Core 8</span>
+      <span class="pill" style="color:var(--orange);border-color:rgba(251,146,60,.25)">7 chương</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-bg">P4</div>
+    <div class="h-label">Phần 4 — Database & Production</div>
+    <h1>EF Core &<br><mark>Deploy</mark></h1>
+    <p class="hero-desc">Kết nối database thật bằng Entity Framework Core, viết Unit Tests với xUnit, đóng gói Docker và deploy ứng dụng .NET lên production.</p>
+    <div class="hero-tags">
+      <span class="htag">EF Core 8</span><span class="htag">Migrations</span>
+      <span class="htag">CRUD + Relations</span><span class="htag">Repository</span>
+      <span class="htag">xUnit</span><span class="htag">Moq</span>
+      <span class="htag">Docker</span><span class="htag">GitHub Actions</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- S1 -->
+    <div class="sec" id="s1">
+      <div class="sec-hd"><div class="sn">01</div>
+        <div><div class="stitle">Entity Framework Core Setup</div>
+        <div class="ssub">DbContext, Entity classes, Data Annotations, Migrations, Seed data</div></div>
+      </div>
+
+      <p><strong>Entity Framework Core (EF Core)</strong> là ORM của .NET — ánh xạ class C# thành bảng database. Bạn viết code C# bình thường, EF Core lo việc tạo SQL.</p>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Entity Models + AppDbContext</span></div>
+        <pre><code><span class="kw">using</span> Microsoft.EntityFrameworkCore;
+<span class="kw">using</span> System.ComponentModel.DataAnnotations;
+
+<span class="cm">// ── Entity Classes — mỗi class = 1 bảng ──</span>
+<span class="kw">public class</span> <span class="ty">User</span>
+{
+    <span class="kw">public int</span>      Id           { <span class="kw">get</span>; <span class="kw">set</span>; }  <span class="cm">// PK tự động</span>
+
+    [<span class="at">Required</span>, <span class="at">MaxLength</span>(<span class="nm">100</span>)]
+    <span class="kw">public string</span>   Name         { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="sv">""</span>;
+
+    [<span class="at">Required</span>, <span class="at">MaxLength</span>(<span class="nm">200</span>), <span class="at">EmailAddress</span>]
+    <span class="kw">public string</span>   Email        { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="sv">""</span>;
+
+    [<span class="at">Required</span>]
+    <span class="kw">public string</span>   PasswordHash { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="sv">""</span>;
+
+    [<span class="at">MaxLength</span>(<span class="nm">20</span>)]
+    <span class="kw">public string</span>   Role         { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="sv">"User"</span>;
+    <span class="kw">public bool</span>     IsActive     { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">true</span>;
+    <span class="kw">public DateTime</span> CreatedAt    { <span class="kw">get</span>; <span class="kw">set</span>; } = DateTime.UtcNow;
+
+    <span class="cm">// Navigation property — 1 User có nhiều Orders</span>
+    <span class="kw">public</span> <span class="ty">ICollection</span>&lt;<span class="ty">Order</span>&gt; Orders { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">new</span> <span class="ty">List</span>&lt;<span class="ty">Order</span>&gt;();
+}
+
+<span class="kw">public class</span> <span class="ty">Product</span>
+{
+    <span class="kw">public int</span>      Id          { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="at">Required</span>, <span class="at">MaxLength</span>(<span class="nm">200</span>)]
+    <span class="kw">public string</span>   Name        { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="sv">""</span>;
+
+    [<span class="at">Range</span>(<span class="nm">0.01</span>, <span class="nm">999_999_999</span>)]
+    <span class="kw">public decimal</span>  Price       { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="kw">public int</span>      Stock       { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public bool</span>     IsActive    { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">true</span>;
+    <span class="kw">public DateTime</span> CreatedAt   { <span class="kw">get</span>; <span class="kw">set</span>; } = DateTime.UtcNow;
+    <span class="kw">public DateTime?</span> UpdatedAt  { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="cm">// FK → Category</span>
+    <span class="kw">public int</span>       CategoryId { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="ty">Category</span>? Category   { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="kw">public class</span> <span class="ty">Category</span>
+{
+    <span class="kw">public int</span>    Id       { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Name     { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="sv">""</span>;
+    <span class="kw">public</span> <span class="ty">ICollection</span>&lt;<span class="ty">Product</span>&gt; Products { <span class="kw">get</span>; <span class="kw">set</span>; } = [];
+}
+
+<span class="cm">// ── AppDbContext — cầu nối tới database ──</span>
+<span class="kw">public class</span> <span class="ty">AppDbContext</span>(<span class="ty">DbContextOptions</span>&lt;<span class="ty">AppDbContext</span>&gt; options) : <span class="ty">DbContext</span>(options)
+{
+    <span class="kw">public</span> <span class="ty">DbSet</span>&lt;<span class="ty">User</span>&gt;     Users     { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="ty">DbSet</span>&lt;<span class="ty">Product</span>&gt;  Products  { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="ty">DbSet</span>&lt;<span class="ty">Category</span>&gt; Categories { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="ty">DbSet</span>&lt;<span class="ty">Order</span>&gt;    Orders    { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="kw">protected override void</span> <span class="fn">OnModelCreating</span>(<span class="ty">ModelBuilder</span> mb)
+    {
+        <span class="cm">// Fluent API — cấu hình chi tiết hơn Data Annotations</span>
+        mb.<span class="fn">Entity</span>&lt;<span class="ty">User</span>&gt;(e =>
+        {
+            e.<span class="fn">HasIndex</span>(u => u.Email).<span class="fn">IsUnique</span>();
+            e.<span class="fn">Property</span>(u => u.Role).<span class="fn">HasDefaultValue</span>(<span class="sv">"User"</span>);
+        });
+
+        mb.<span class="fn">Entity</span>&lt;<span class="ty">Product</span>&gt;(e =>
+        {
+            e.<span class="fn">Property</span>(p => p.Price).<span class="fn">HasColumnType</span>(<span class="sv">"decimal(18,2)"</span>);
+            e.<span class="fn">HasOne</span>(p => p.Category)
+             .<span class="fn">WithMany</span>(c => c.Products)
+             .<span class="fn">HasForeignKey</span>(p => p.CategoryId)
+             .<span class="fn">OnDelete</span>(DeleteBehavior.Restrict);
+        });
+
+        <span class="cm">// Seed data</span>
+        mb.<span class="fn">Entity</span>&lt;<span class="ty">Category</span>&gt;().<span class="fn">HasData</span>(
+            <span class="kw">new</span> <span class="ty">Category</span> { Id = <span class="nm">1</span>, Name = <span class="sv">"Electronics"</span> },
+            <span class="kw">new</span> <span class="ty">Category</span> { Id = <span class="nm">2</span>, Name = <span class="sv">"Clothing"</span> },
+            <span class="kw">new</span> <span class="ty">Category</span> { Id = <span class="nm">3</span>, Name = <span class="sv">"Books"</span> }
+        );
+    }
+
+    <span class="cm">// Tự set UpdatedAt khi Save</span>
+    <span class="kw">public override</span> <span class="ty">Task</span>&lt;<span class="kw">int</span>&gt; <span class="fn">SaveChangesAsync</span>(<span class="ty">CancellationToken</span> ct = <span class="kw">default</span>)
+    {
+        <span class="kw">foreach</span> (<span class="kw">var</span> entry <span class="kw">in</span> ChangeTracker.<span class="fn">Entries</span>&lt;<span class="ty">Product</span>&gt;()
+            .<span class="fn">Where</span>(e => e.State == EntityState.Modified))
+            entry.Entity.UpdatedAt = DateTime.UtcNow;
+
+        <span class="kw">return base</span>.<span class="fn">SaveChangesAsync</span>(ct);
+    }
+}</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Migrations — quản lý schema database</span><span class="cb-tag">terminal</span></div>
+        <pre><code><span class="cm"># Cài EF Core Tools (1 lần)</span>
+dotnet tool install --global dotnet-ef
+
+<span class="cm"># Program.cs — đăng ký DbContext</span>
+<span class="cm"># builder.Services.AddDbContext&lt;AppDbContext&gt;(opts =></span>
+<span class="cm">#     opts.UseSqlServer(builder.Configuration.GetConnectionString("Default")));</span>
+
+<span class="cm"># Tạo migration đầu tiên</span>
+dotnet ef migrations add InitialCreate
+
+<span class="cm"># Apply migration → tạo bảng trong database</span>
+dotnet ef database update
+
+<span class="cm"># Thêm migration mới (khi thay đổi model)</span>
+dotnet ef migrations add AddProductDescription
+
+<span class="cm"># Rollback về migration trước</span>
+dotnet ef database update PreviousMigrationName
+
+<span class="cm"># Xem danh sách migrations</span>
+dotnet ef migrations list
+
+<span class="cm"># Xóa migration cuối (chưa apply)</span>
+dotnet ef migrations remove
+
+<span class="cm"># Tạo SQL script (dùng cho production deploy)</span>
+dotnet ef migrations script --output ./migrations.sql
+
+<span class="cm"># Auto-migrate khi app khởi động (development)</span>
+<span class="cm"># using var scope = app.Services.CreateScope();</span>
+<span class="cm"># var db = scope.ServiceProvider.GetRequiredService&lt;AppDbContext&gt;();</span>
+<span class="cm"># await db.Database.MigrateAsync();</span></code></pre>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="sec" id="s2">
+      <div class="sec-hd"><div class="sn">02</div>
+        <div><div class="stitle">Relationships — Quan hệ giữa các bảng</div>
+        <div class="ssub">One-to-Many, Many-to-Many, One-to-One, Include (eager loading)</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Order — Many-to-Many với Product</span></div>
+        <pre><code><span class="cm">// ── One-to-Many: User có nhiều Orders ──</span>
+<span class="kw">public class</span> <span class="ty">Order</span>
+{
+    <span class="kw">public int</span>       Id         { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span>    Status     { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="sv">"Pending"</span>;
+    <span class="kw">public decimal</span>   Total      { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public DateTime</span>  CreatedAt  { <span class="kw">get</span>; <span class="kw">set</span>; } = DateTime.UtcNow;
+
+    <span class="cm">// FK → User (One-to-Many)</span>
+    <span class="kw">public int</span>    UserId { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="ty">User</span>?  User   { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="cm">// Many-to-Many → OrderItems (join table)</span>
+    <span class="kw">public</span> <span class="ty">ICollection</span>&lt;<span class="ty">OrderItem</span>&gt; Items { <span class="kw">get</span>; <span class="kw">set</span>; } = [];
+}
+
+<span class="cm">// Join table có thêm data (quantity, price)</span>
+<span class="kw">public class</span> <span class="ty">OrderItem</span>
+{
+    <span class="kw">public int</span>     Id        { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public int</span>     OrderId   { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="ty">Order</span>?  Order     { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public int</span>     ProductId { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="ty">Product</span>? Product  { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public int</span>     Quantity  { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public decimal</span> UnitPrice { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="cm">// ── Eager Loading — Include để tải related data ──</span>
+<span class="kw">var</span> orders = <span class="kw">await</span> db.Orders
+    .<span class="fn">Include</span>(o => o.User)                     <span class="cm">// JOIN users</span>
+    .<span class="fn">Include</span>(o => o.Items)
+        .<span class="fn">ThenInclude</span>(i => i.Product)           <span class="cm">// JOIN products</span>
+            .<span class="fn">ThenInclude</span>(p => p.Category)      <span class="cm">// JOIN categories</span>
+    .<span class="fn">Where</span>(o => o.UserId == userId)
+    .<span class="fn">OrderByDescending</span>(o => o.CreatedAt)
+    .<span class="fn">AsNoTracking</span>()                           <span class="cm">// chỉ đọc, nhanh hơn</span>
+    .<span class="fn">ToListAsync</span>();
+
+<span class="cm">// ── Tạo Order với Items ──</span>
+<span class="kw">var</span> order = <span class="kw">new</span> <span class="ty">Order</span>
+{
+    UserId = userId,
+    Items  =
+    [
+        <span class="kw">new</span>() { ProductId = <span class="nm">1</span>, Quantity = <span class="nm">2</span>, UnitPrice = <span class="nm">500_000m</span> },
+        <span class="kw">new</span>() { ProductId = <span class="nm">3</span>, Quantity = <span class="nm">1</span>, UnitPrice = <span class="nm">1_200_000m</span> }
+    ],
+    Total  = <span class="nm">2_200_000m</span>
+};
+db.Orders.<span class="fn">Add</span>(order);
+<span class="kw">await</span> db.<span class="fn">SaveChangesAsync</span>();
+
+<span class="cm">// ── Many-to-Many đơn giản (EF Core 5+) — Tag và Article ──</span>
+<span class="kw">public class</span> <span class="ty">Article</span>
+{
+    <span class="kw">public int</span>    Id   { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Title { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="sv">""</span>;
+    <span class="kw">public</span> <span class="ty">ICollection</span>&lt;<span class="ty">Tag</span>&gt; Tags { <span class="kw">get</span>; <span class="kw">set</span>; } = [];
+}
+
+<span class="kw">public class</span> <span class="ty">Tag</span>
+{
+    <span class="kw">public int</span>    Id   { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="sv">""</span>;
+    <span class="kw">public</span> <span class="ty">ICollection</span>&lt;<span class="ty">Article</span>&gt; Articles { <span class="kw">get</span>; <span class="kw">set</span>; } = [];
+}
+<span class="cm">// EF Core tự tạo join table ArticleTag — không cần viết thêm!</span></code></pre>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="sec" id="s3">
+      <div class="sec-hd"><div class="sn">03</div>
+        <div><div class="stitle">Querying với EF Core & LINQ</div>
+        <div class="ssub">CRUD operations, filtering, pagination, raw SQL, transactions</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">CRUD + Pagination + Transactions</span></div>
+        <pre><code><span class="cm">// ── CREATE ──</span>
+<span class="kw">var</span> product = <span class="kw">new</span> <span class="ty">Product</span> { Name = <span class="sv">"iPhone 16"</span>, Price = <span class="nm">25_000_000m</span>, CategoryId = <span class="nm">1</span> };
+db.Products.<span class="fn">Add</span>(product);
+<span class="kw">await</span> db.<span class="fn">SaveChangesAsync</span>();
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"ID mới: {product.Id}"</span>);  <span class="cm">// EF tự điền ID sau Save</span>
+
+<span class="cm">// Thêm nhiều</span>
+<span class="kw">await</span> db.Products.<span class="fn">AddRangeAsync</span>(product1, product2, product3);
+<span class="kw">await</span> db.<span class="fn">SaveChangesAsync</span>();
+
+<span class="cm">// ── READ ──</span>
+<span class="kw">var</span> byId    = <span class="kw">await</span> db.Products.<span class="fn">FindAsync</span>(<span class="nm">5</span>);     <span class="cm">// tìm theo PK</span>
+<span class="kw">var</span> first   = <span class="kw">await</span> db.Products.<span class="fn">FirstOrDefaultAsync</span>(p => p.Name == <span class="sv">"iPhone"</span>);
+<span class="kw">var</span> all     = <span class="kw">await</span> db.Products.<span class="fn">ToListAsync</span>();
+
+<span class="cm">// Lọc, sắp xếp, projection</span>
+<span class="kw">var</span> active = <span class="kw">await</span> db.Products
+    .<span class="fn">Where</span>(p => p.IsActive && p.Price < <span class="nm">10_000_000m</span>)
+    .<span class="fn">OrderBy</span>(p => p.Price)
+    .<span class="fn">Select</span>(p => <span class="kw">new</span> <span class="ty">ProductDto</span>(p.Id, p.Name, p.Price, <span class="sv">""</span>, p.Stock, p.IsActive))
+    .<span class="fn">AsNoTracking</span>()
+    .<span class="fn">ToListAsync</span>();
+
+<span class="cm">// ── Pagination ──</span>
+<span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">PagedResult</span>&lt;<span class="ty">Product</span>&gt;&gt; <span class="fn">GetPagedAsync</span>(<span class="kw">int</span> page, <span class="kw">int</span> size, <span class="kw">string</span>? search)
+{
+    <span class="kw">var</span> query = db.Products.<span class="fn">AsNoTracking</span>().<span class="fn">AsQueryable</span>();
+
+    <span class="kw">if</span> (!<span class="kw">string</span>.<span class="fn">IsNullOrEmpty</span>(search))
+        query = query.<span class="fn">Where</span>(p => p.Name.<span class="fn">Contains</span>(search));
+
+    <span class="kw">var</span> total = <span class="kw">await</span> query.<span class="fn">CountAsync</span>();
+    <span class="kw">var</span> items = <span class="kw">await</span> query
+        .<span class="fn">OrderByDescending</span>(p => p.CreatedAt)
+        .<span class="fn">Skip</span>((page - <span class="nm">1</span>) * size)
+        .<span class="fn">Take</span>(size)
+        .<span class="fn">ToListAsync</span>();
+
+    <span class="kw">return new</span> <span class="ty">PagedResult</span>&lt;<span class="ty">Product</span>&gt;(items, total, page, size);
+}
+
+<span class="cm">// ── UPDATE ──</span>
+<span class="kw">var</span> p = <span class="kw">await</span> db.Products.<span class="fn">FindAsync</span>(<span class="nm">5</span>);
+<span class="kw">if</span> (p != <span class="kw">null</span>)
+{
+    p.Price = <span class="nm">23_000_000m</span>;  <span class="cm">// chỉ cần thay đổi property</span>
+    <span class="kw">await</span> db.<span class="fn">SaveChangesAsync</span>();  <span class="cm">// EF tự detect change và UPDATE</span>
+}
+
+<span class="cm">// Bulk update không cần load entity (EF Core 7+)</span>
+<span class="kw">await</span> db.Products
+    .<span class="fn">Where</span>(p => p.CategoryId == <span class="nm">2</span>)
+    .<span class="fn">ExecuteUpdateAsync</span>(s => s
+        .<span class="fn">SetProperty</span>(p => p.IsActive, <span class="kw">false</span>));
+
+<span class="cm">// ── DELETE ──</span>
+<span class="kw">await</span> db.Products
+    .<span class="fn">Where</span>(p => p.Stock == <span class="nm">0</span>)
+    .<span class="fn">ExecuteDeleteAsync</span>();  <span class="cm">// Bulk delete, không cần load</span>
+
+<span class="cm">// ── Transaction — đảm bảo all-or-nothing ──</span>
+<span class="kw">using var</span> tx = <span class="kw">await</span> db.Database.<span class="fn">BeginTransactionAsync</span>();
+<span class="kw">try</span>
+{
+    <span class="cm">// Trừ stock</span>
+    <span class="kw">var</span> prod = <span class="kw">await</span> db.Products.<span class="fn">FindAsync</span>(productId);
+    prod!.Stock -= quantity;
+
+    <span class="cm">// Tạo order</span>
+    db.Orders.<span class="fn">Add</span>(order);
+
+    <span class="kw">await</span> db.<span class="fn">SaveChangesAsync</span>();
+    <span class="kw">await</span> tx.<span class="fn">CommitAsync</span>();
+}
+<span class="kw">catch</span>
+{
+    <span class="kw">await</span> tx.<span class="fn">RollbackAsync</span>();
+    <span class="kw">throw</span>;
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- S4 -->
+    <div class="sec" id="s4">
+      <div class="sec-hd"><div class="sn">04</div>
+        <div><div class="stitle">Repository Pattern</div>
+        <div class="ssub">Generic repository, Unit of Work, tại sao dùng, cách inject vào service</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Generic Repository + Unit of Work</span></div>
+        <pre><code><span class="cm">// ── Generic Repository Interface ──</span>
+<span class="kw">public interface</span> <span class="ty">IRepository</span>&lt;<span class="ty">T</span>&gt; <span class="kw">where</span> <span class="ty">T</span> : <span class="kw">class</span>
+{
+    <span class="ty">Task</span>&lt;<span class="ty">T</span>?&gt;          <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id);
+    <span class="ty">Task</span>&lt;<span class="ty">List</span>&lt;<span class="ty">T</span>&gt;&gt;    <span class="fn">GetAllAsync</span>();
+    <span class="ty">Task</span>&lt;<span class="kw">int</span>&gt;         <span class="fn">CountAsync</span>(<span class="ty">Expression</span>&lt;<span class="ty">Func</span>&lt;<span class="ty">T</span>, <span class="kw">bool</span>&gt;&gt;? pred = <span class="kw">null</span>);
+    <span class="ty">IQueryable</span>&lt;<span class="ty">T</span>&gt;    <span class="fn">Query</span>();  <span class="cm">// cho LINQ nâng cao</span>
+    <span class="kw">void</span>              <span class="fn">Add</span>(<span class="ty">T</span> entity);
+    <span class="kw">void</span>              <span class="fn">Update</span>(<span class="ty">T</span> entity);
+    <span class="kw">void</span>              <span class="fn">Delete</span>(<span class="ty">T</span> entity);
+}
+
+<span class="cm">// ── Implementation ──</span>
+<span class="kw">public class</span> <span class="ty">Repository</span>&lt;<span class="ty">T</span>&gt;(<span class="ty">AppDbContext</span> db) : <span class="ty">IRepository</span>&lt;<span class="ty">T</span>&gt; <span class="kw">where</span> <span class="ty">T</span> : <span class="kw">class</span>
+{
+    <span class="kw">protected readonly</span> <span class="ty">DbSet</span>&lt;<span class="ty">T</span>&gt; _set = db.<span class="fn">Set</span>&lt;<span class="ty">T</span>&gt;();
+
+    <span class="kw">public</span> <span class="ty">Task</span>&lt;<span class="ty">T</span>?&gt;       <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id) => _set.<span class="fn">FindAsync</span>(id).AsTask();
+    <span class="kw">public</span> <span class="ty">Task</span>&lt;<span class="ty">List</span>&lt;<span class="ty">T</span>&gt;&gt;  <span class="fn">GetAllAsync</span>()          => _set.<span class="fn">AsNoTracking</span>().<span class="fn">ToListAsync</span>();
+    <span class="kw">public</span> <span class="ty">IQueryable</span>&lt;<span class="ty">T</span>&gt;  <span class="fn">Query</span>()                => _set.<span class="fn">AsQueryable</span>();
+
+    <span class="kw">public</span> <span class="ty">Task</span>&lt;<span class="kw">int</span>&gt; <span class="fn">CountAsync</span>(<span class="ty">Expression</span>&lt;<span class="ty">Func</span>&lt;<span class="ty">T</span>, <span class="kw">bool</span>&gt;&gt;? pred = <span class="kw">null</span>)
+        => pred == <span class="kw">null</span> ? _set.<span class="fn">CountAsync</span>() : _set.<span class="fn">CountAsync</span>(pred);
+
+    <span class="kw">public void</span> <span class="fn">Add</span>(<span class="ty">T</span> e)    => _set.<span class="fn">Add</span>(e);
+    <span class="kw">public void</span> <span class="fn">Update</span>(<span class="ty">T</span> e) => _set.<span class="fn">Update</span>(e);
+    <span class="kw">public void</span> <span class="fn">Delete</span>(<span class="ty">T</span> e) => _set.<span class="fn">Remove</span>(e);
+}
+
+<span class="cm">// ── Unit of Work — một SaveChanges cho nhiều repos ──</span>
+<span class="kw">public interface</span> <span class="ty">IUnitOfWork</span>
+{
+    <span class="ty">IRepository</span>&lt;<span class="ty">Product</span>&gt;  Products  { <span class="kw">get</span>; }
+    <span class="ty">IRepository</span>&lt;<span class="ty">Order</span>&gt;    Orders    { <span class="kw">get</span>; }
+    <span class="ty">IRepository</span>&lt;<span class="ty">User</span>&gt;     Users     { <span class="kw">get</span>; }
+    <span class="ty">Task</span>&lt;<span class="kw">int</span>&gt; <span class="fn">SaveAsync</span>();
+}
+
+<span class="kw">public class</span> <span class="ty">UnitOfWork</span>(<span class="ty">AppDbContext</span> db) : <span class="ty">IUnitOfWork</span>
+{
+    <span class="kw">public</span> <span class="ty">IRepository</span>&lt;<span class="ty">Product</span>&gt; Products { <span class="kw">get</span>; } = <span class="kw">new</span> <span class="ty">Repository</span>&lt;<span class="ty">Product</span>&gt;(db);
+    <span class="kw">public</span> <span class="ty">IRepository</span>&lt;<span class="ty">Order</span>&gt;   Orders   { <span class="kw">get</span>; } = <span class="kw">new</span> <span class="ty">Repository</span>&lt;<span class="ty">Order</span>&gt;(db);
+    <span class="kw">public</span> <span class="ty">IRepository</span>&lt;<span class="ty">User</span>&gt;    Users    { <span class="kw">get</span>; } = <span class="kw">new</span> <span class="ty">Repository</span>&lt;<span class="ty">User</span>&gt;(db);
+    <span class="kw">public</span> <span class="ty">Task</span>&lt;<span class="kw">int</span>&gt; <span class="fn">SaveAsync</span>()         => db.<span class="fn">SaveChangesAsync</span>();
+}
+
+<span class="cm">// Đăng ký DI</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="ty">IUnitOfWork</span>, <span class="ty">UnitOfWork</span>&gt;();
+
+<span class="cm">// Service dùng UoW</span>
+<span class="kw">public class</span> <span class="ty">OrderService</span>(<span class="ty">IUnitOfWork</span> uow)
+{
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">Order</span>&gt; <span class="fn">PlaceOrderAsync</span>(<span class="kw">int</span> userId, <span class="ty">List</span>&lt;<span class="ty">OrderItemDto</span>&gt; items)
+    {
+        <span class="kw">foreach</span> (<span class="kw">var</span> item <span class="kw">in</span> items)
+        {
+            <span class="kw">var</span> product = <span class="kw">await</span> uow.Products.<span class="fn">GetByIdAsync</span>(item.ProductId)
+                ?? <span class="kw">throw new</span> <span class="fn">NotFoundException</span>(<span class="sv">$"Product {item.ProductId} không tồn tại"</span>);
+            <span class="kw">if</span> (product.Stock &lt; item.Quantity)
+                <span class="kw">throw new</span> <span class="fn">BusinessException</span>(<span class="sv">$"Không đủ hàng: {product.Name}"</span>);
+            product.Stock -= item.Quantity;
+            uow.Products.<span class="fn">Update</span>(product);
+        }
+
+        <span class="kw">var</span> order = <span class="kw">new</span> <span class="ty">Order</span> { UserId = userId, <span class="cm">/* ... */</span> };
+        uow.Orders.<span class="fn">Add</span>(order);
+        <span class="kw">await</span> uow.<span class="fn">SaveAsync</span>();  <span class="cm">// 1 lần SaveChanges cho cả products + order</span>
+        <span class="kw">return</span> order;
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- S5 -->
+    <div class="sec" id="s5">
+      <div class="sec-hd"><div class="sn">05</div>
+        <div><div class="stitle">Unit Testing với xUnit & Moq</div>
+        <div class="ssub">xUnit, Moq, test service layer, InMemory database, FluentAssertions</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">xUnit + Moq — Unit Test service</span></div>
+        <pre><code><span class="cm">// Cài packages test</span>
+<span class="cm">// dotnet add package xunit</span>
+<span class="cm">// dotnet add package Moq</span>
+<span class="cm">// dotnet add package FluentAssertions</span>
+<span class="cm">// dotnet add package Microsoft.EntityFrameworkCore.InMemory</span>
+
+<span class="kw">using</span> Xunit;
+<span class="kw">using</span> Moq;
+<span class="kw">using</span> FluentAssertions;
+
+<span class="cm">// ── Test với Mock (không cần database thật) ──</span>
+<span class="kw">public class</span> <span class="ty">ProductServiceTests</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">Mock</span>&lt;<span class="ty">IUnitOfWork</span>&gt;   _uowMock    = <span class="kw">new</span>();
+    <span class="kw">private readonly</span> <span class="ty">Mock</span>&lt;<span class="ty">ILogger</span>&lt;<span class="ty">ProductService</span>&gt;&gt; _logMock = <span class="kw">new</span>();
+    <span class="kw">private readonly</span> <span class="ty">ProductService</span>       _svc;
+
+    <span class="kw">public</span> <span class="fn">ProductServiceTests</span>()
+        => _svc = <span class="kw">new</span> <span class="ty">ProductService</span>(_uowMock.Object, _logMock.Object);
+
+    [<span class="at">Fact</span>]
+    <span class="kw">public async</span> <span class="ty">Task</span> <span class="fn">GetByIdAsync_ExistingId_ReturnsProduct</span>()
+    {
+        <span class="cm">// Arrange</span>
+        <span class="kw">var</span> product = <span class="kw">new</span> <span class="ty">Product</span> { Id = <span class="nm">1</span>, Name = <span class="sv">"Laptop"</span>, Price = <span class="nm">20_000_000m</span> };
+
+        _uowMock.<span class="fn">Setup</span>(u => u.Products.<span class="fn">GetByIdAsync</span>(<span class="nm">1</span>))
+                .<span class="fn">ReturnsAsync</span>(product);
+
+        <span class="cm">// Act</span>
+        <span class="kw">var</span> result = <span class="kw">await</span> _svc.<span class="fn">GetByIdAsync</span>(<span class="nm">1</span>);
+
+        <span class="cm">// Assert (FluentAssertions — dễ đọc)</span>
+        result.<span class="fn">Should</span>().<span class="fn">NotBeNull</span>();
+        result!.Name.<span class="fn">Should</span>().<span class="fn">Be</span>(<span class="sv">"Laptop"</span>);
+        result.Price.<span class="fn">Should</span>().<span class="fn">Be</span>(<span class="nm">20_000_000m</span>);
+    }
+
+    [<span class="at">Fact</span>]
+    <span class="kw">public async</span> <span class="ty">Task</span> <span class="fn">GetByIdAsync_NotFound_ThrowsNotFoundException</span>()
+    {
+        <span class="cm">// Arrange</span>
+        _uowMock.<span class="fn">Setup</span>(u => u.Products.<span class="fn">GetByIdAsync</span>(<span class="nm">999</span>))
+                .<span class="fn">ReturnsAsync</span>((<span class="ty">Product</span>?)<span class="kw">null</span>);
+
+        <span class="cm">// Act & Assert</span>
+        <span class="kw">await</span> _svc.<span class="fn">Invoking</span>(s => s.<span class="fn">GetByIdAsync</span>(<span class="nm">999</span>))
+            .<span class="fn">Should</span>()
+            .<span class="fn">ThrowAsync</span>&lt;<span class="ty">NotFoundException</span>&gt;()
+            .<span class="fn">WithMessage</span>(<span class="sv">"*999*"</span>);
+    }
+
+    [<span class="at">Theory</span>]
+    [<span class="at">InlineData</span>(-<span class="nm">1</span>)]
+    [<span class="at">InlineData</span>(<span class="nm">0</span>)]
+    <span class="kw">public async</span> <span class="ty">Task</span> <span class="fn">CreateAsync_InvalidPrice_ThrowsException</span>(<span class="kw">decimal</span> price)
+    {
+        <span class="kw">var</span> dto = <span class="kw">new</span> <span class="ty">CreateProductDto</span> { Name = <span class="sv">"Test"</span>, Price = price, Category = <span class="sv">"A"</span> };
+        <span class="kw">await</span> _svc.<span class="fn">Invoking</span>(s => s.<span class="fn">CreateAsync</span>(dto))
+            .<span class="fn">Should</span>().<span class="fn">ThrowAsync</span>&lt;<span class="ty">BusinessException</span>&gt;();
+    }
+
+    [<span class="at">Fact</span>]
+    <span class="kw">public async</span> <span class="ty">Task</span> <span class="fn">CreateAsync_Valid_SavesAndReturnsDto</span>()
+    {
+        <span class="cm">// Arrange</span>
+        <span class="kw">var</span> dto = <span class="kw">new</span> <span class="ty">CreateProductDto</span> { Name = <span class="sv">"Phone"</span>, Price = <span class="nm">10_000_000m</span>, Category = <span class="sv">"Electronics"</span> };
+
+        _uowMock.<span class="fn">Setup</span>(u => u.Products.<span class="fn">Add</span>(<span class="ty">It</span>.IsAny&lt;<span class="ty">Product</span>&gt;()));
+        _uowMock.<span class="fn">Setup</span>(u => u.<span class="fn">SaveAsync</span>()).<span class="fn">ReturnsAsync</span>(<span class="nm">1</span>);
+
+        <span class="cm">// Act</span>
+        <span class="kw">var</span> result = <span class="kw">await</span> _svc.<span class="fn">CreateAsync</span>(dto);
+
+        <span class="cm">// Assert</span>
+        result.Name.<span class="fn">Should</span>().<span class="fn">Be</span>(<span class="sv">"Phone"</span>);
+        _uowMock.<span class="fn">Verify</span>(u => u.Products.<span class="fn">Add</span>(<span class="ty">It</span>.IsAny&lt;<span class="ty">Product</span>&gt;()), Times.<span class="fn">Once</span>());
+        _uowMock.<span class="fn">Verify</span>(u => u.<span class="fn">SaveAsync</span>(), Times.<span class="fn">Once</span>());
+    }
+}
+
+<span class="cm">// ── Integration Test với InMemory DB ──</span>
+<span class="kw">public class</span> <span class="ty">ProductRepositoryTests</span> : <span class="ty">IDisposable</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">AppDbContext</span> _db;
+
+    <span class="kw">public</span> <span class="fn">ProductRepositoryTests</span>()
+    {
+        <span class="kw">var</span> opts = <span class="kw">new</span> <span class="ty">DbContextOptionsBuilder</span>&lt;<span class="ty">AppDbContext</span>&gt;()
+            .<span class="fn">UseInMemoryDatabase</span>(Guid.<span class="fn">NewGuid</span>().<span class="fn">ToString</span>())  <span class="cm">// DB riêng mỗi test</span>
+            .<span class="fn">Options</span>;
+        _db = <span class="kw">new</span> <span class="ty">AppDbContext</span>(opts);
+    }
+
+    [<span class="at">Fact</span>]
+    <span class="kw">public async</span> <span class="ty">Task</span> <span class="fn">Add_Product_PersistsToDb</span>()
+    {
+        <span class="kw">var</span> repo = <span class="kw">new</span> <span class="ty">Repository</span>&lt;<span class="ty">Product</span>&gt;(_db);
+        repo.<span class="fn">Add</span>(<span class="kw">new</span> <span class="ty">Product</span> { Name = <span class="sv">"Test"</span>, Price = <span class="nm">100m</span>, CategoryId = <span class="nm">1</span> });
+        <span class="kw">await</span> _db.<span class="fn">SaveChangesAsync</span>();
+
+        <span class="kw">var</span> saved = <span class="kw">await</span> _db.Products.<span class="fn">FirstAsync</span>();
+        saved.Name.<span class="fn">Should</span>().<span class="fn">Be</span>(<span class="sv">"Test"</span>);
+    }
+
+    <span class="kw">public void</span> <span class="fn">Dispose</span>() => _db.<span class="fn">Dispose</span>();
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- S6 -->
+    <div class="sec" id="s6">
+      <div class="sec-hd"><div class="sn">06</div>
+        <div><div class="stitle">Docker & Deploy</div>
+        <div class="ssub">Dockerfile, docker-compose, GitHub Actions CI/CD, publish sang Linux server</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Dockerfile — multi-stage build</span></div>
+        <pre><code><span class="cm"># ── Stage 1: Build ──</span>
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+<span class="cm"># Restore packages trước (layer cache)</span>
+COPY *.csproj ./
+RUN dotnet restore
+
+<span class="cm"># Copy source và build</span>
+COPY . .
+RUN dotnet publish -c Release -o /app/publish --no-restore
+
+<span class="cm"># ── Stage 2: Runtime (nhỏ hơn SDK image ~3x) ──</span>
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+WORKDIR /app
+
+<span class="cm"># Non-root user cho bảo mật</span>
+RUN adduser --disabled-password --gecos "" appuser
+USER appuser
+
+COPY --from=build /app/publish .
+
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_ENVIRONMENT=Production
+
+ENTRYPOINT ["dotnet", "MyApi.dll"]</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">docker-compose.yml — full stack</span></div>
+        <pre><code>services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - ConnectionStrings__Default=Server=db;Database=MyApiDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=true
+      - Jwt__Key=${JWT_KEY}
+      - Jwt__Issuer=https://myapi.com
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=${SA_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P ${SA_PASSWORD} -Q "SELECT 1"
+      interval: 10s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  sqldata:</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">.github/workflows/deploy.yml — CI/CD</span><span class="cb-tag">yaml</span></div>
+        <pre><code>name: Build and Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet restore
+      - run: dotnet build --no-restore
+      - run: dotnet test --no-build --verbosity normal
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build -t myapi:${{ github.sha }} .
+          docker tag  myapi:${{ github.sha }} myrepo/myapi:latest
+
+      - name: Push to Docker Hub
+        run: |
+          echo ${{ secrets.DOCKER_PASS }} | docker login -u ${{ secrets.DOCKER_USER }} --password-stdin
+          docker push myrepo/myapi:latest
+
+      - name: Deploy to server via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host:     ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key:      ${{ secrets.SSH_KEY }}
+          script: |
+            docker pull myrepo/myapi:latest
+            docker-compose -f /opt/myapi/docker-compose.yml up -d --no-deps api
+            docker image prune -f</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Publish trực tiếp (không Docker)</span><span class="cb-tag">terminal</span></div>
+        <pre><code><span class="cm"># Publish self-contained Linux binary</span>
+dotnet publish -c Release -r linux-x64 --self-contained true -o ./publish
+
+<span class="cm"># Publish framework-dependent (cần .NET runtime trên server)</span>
+dotnet publish -c Release -o ./publish
+
+<span class="cm"># Run trên Linux server</span>
+chmod +x ./publish/MyApi
+./publish/MyApi
+
+<span class="cm"># Hoặc chạy với systemd service</span>
+<span class="cm"># /etc/systemd/system/myapi.service</span>
+<span class="cm"># [Service]</span>
+<span class="cm"># ExecStart=/opt/myapi/MyApi</span>
+<span class="cm"># WorkingDirectory=/opt/myapi</span>
+<span class="cm"># Restart=always</span>
+<span class="cm"># Environment=ASPNETCORE_ENVIRONMENT=Production</span>
+
+<span class="cm"># Apply migrations trên production</span>
+dotnet ef database update --connection "Server=prod;..."</code></pre>
+      </div>
+    </div>
+
+    <!-- S7 -->
+    <div class="sec" id="s7">
+      <div class="sec-hd"><div class="sn">07</div>
+        <div><div class="stitle">Roadmap tiếp theo</div>
+        <div class="ssub">Sau khi hoàn thành 4 phần — con đường trở thành .NET developer chuyên nghiệp</div></div>
+      </div>
+
+      <div class="roadmap">
+        <div class="rm-card">
+          <div class="rm-icon">🏗️</div>
+          <div class="rm-title">Architecture</div>
+          <ul class="rm-list">
+            <li>Clean Architecture</li>
+            <li>CQRS + MediatR</li>
+            <li>Domain-Driven Design</li>
+            <li>Vertical Slice Architecture</li>
+            <li>Microservices với .NET Aspire</li>
+          </ul>
+        </div>
+        <div class="rm-card">
+          <div class="rm-icon">⚡</div>
+          <div class="rm-title">Advanced API</div>
+          <ul class="rm-list">
+            <li>SignalR (real-time)</li>
+            <li>gRPC services</li>
+            <li>GraphQL (HotChocolate)</li>
+            <li>Background Services & Hangfire</li>
+            <li>API Versioning</li>
+          </ul>
+        </div>
+        <div class="rm-card">
+          <div class="rm-icon">☁️</div>
+          <div class="rm-title">Cloud & Azure</div>
+          <ul class="rm-list">
+            <li>Azure App Service / AKS</li>
+            <li>Azure SQL & Cosmos DB</li>
+            <li>Azure Service Bus</li>
+            <li>Azure Key Vault</li>
+            <li>Application Insights</li>
+          </ul>
+        </div>
+        <div class="rm-card">
+          <div class="rm-icon">🔒</div>
+          <div class="rm-title">Security Nâng Cao</div>
+          <ul class="rm-list">
+            <li>OAuth 2.0 / OpenID Connect</li>
+            <li>IdentityServer / Duende</li>
+            <li>Refresh Token Rotation</li>
+            <li>Rate Limiting middleware</li>
+            <li>OWASP API Security</li>
+          </ul>
+        </div>
+        <div class="rm-card">
+          <div class="rm-icon">📊</div>
+          <div class="rm-title">Performance</div>
+          <ul class="rm-list">
+            <li>Redis Caching</li>
+            <li>Response Caching</li>
+            <li>Output Caching</li>
+            <li>BenchmarkDotNet</li>
+            <li>Dapper (micro-ORM)</li>
+          </ul>
+        </div>
+        <div class="rm-card">
+          <div class="rm-icon">🧪</div>
+          <div class="rm-title">Testing Nâng Cao</div>
+          <ul class="rm-list">
+            <li>Integration Tests với WebApplicationFactory</li>
+            <li>Testcontainers (DB thật trong test)</li>
+            <li>Bogus (fake data)</li>
+            <li>Architecture Tests</li>
+            <li>Performance Testing</li>
+          </ul>
+        </div>
+      </div>
+
+      <ul class="checklist">
+        <li><span class="ck">✓</span> <strong>P1 hoàn thành:</strong> C# syntax, OOP, kiểu dữ liệu, vòng lặp</li>
+        <li><span class="ck">✓</span> <strong>P2 hoàn thành:</strong> LINQ, async/await, exceptions, Generics</li>
+        <li><span class="ck">✓</span> <strong>P3 hoàn thành:</strong> ASP.NET Core Web API, DI, JWT Auth, Swagger</li>
+        <li><span class="ck">✓</span> <strong>P4 hoàn thành:</strong> EF Core, Relations, Repository, xUnit, Docker</li>
+        <li><span class="ck">→</span> <strong>Tiếp theo:</strong> Xây dựng 1 project thực tế (blog, shop, todo API) từ đầu đến deploy</li>
+        <li><span class="ck">→</span> <strong>Tham gia:</strong> GitHub, Stack Overflow, .NET Discord, học từ open-source</li>
+      </ul>
+
+      <div class="ca tip">
+        <span class="ca-ic">🎯</span>
+        <div><strong>Lời khuyên cho người mới:</strong> Đừng học quá nhiều lý thuyết. Hãy <strong>xây dựng một project thực tế nhỏ</strong> — ví dụ API quản lý sách hoặc danh sách công việc — áp dụng tất cả 4 phần này. Học qua làm luôn luôn hiệu quả hơn chỉ đọc.</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="logo">.NET P4 // EF Core + Deploy</div>
+  <div class="footer-nav">
+    <a href="dotnet-p3-aspnet-webapi.html">← P3 · ASP.NET Core</a>
+    <a href="dotnet-p1-csharp-co-ban.html">↑ Về đầu</a>
+  </div>
+</footer>
+
+<script>
+  const secs = document.querySelectorAll('.sec[id]');
+  const links = document.querySelectorAll('.sb nav a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`.sb nav a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-12% 0px -72% 0px' });
+  secs.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

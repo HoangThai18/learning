@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Học Java Từ Đầu</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,500;0,700;1,300&family=Fraunces:ital,wght@0,300;0,600;0,900;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e2a;
+    --border: #252b3b;
+    --accent: #f0a500;
+    --accent2: #e05c5c;
+    --accent3: #4fc1e9;
+    --accent4: #a8e6a3;
+    --text: #d4d8e8;
+    --text-dim: #6b7494;
+    --text-bright: #f0f2fa;
+    --keyword: #cc99ff;
+    --string: #a8e6a3;
+    --number: #f0a500;
+    --comment: #5a6480;
+    --type: #4fc1e9;
+    --func: #ffcc66;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0;
+    width: 260px;
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    padding: 0 0 2rem 0;
+  }
+
+  .sidebar-logo {
+    padding: 2rem 1.5rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+
+  .sidebar-logo .lang-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--accent);
+    color: #0d0f14;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.75rem;
+    border-radius: 2px;
+    margin-bottom: 0.75rem;
+  }
+
+  .sidebar-logo h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-bright);
+    line-height: 1.3;
+  }
+
+  .sidebar-logo p {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+  }
+
+  .sidebar nav ul {
+    list-style: none;
+    padding: 0 0.75rem;
+  }
+
+  .sidebar nav ul li {
+    margin: 0.1rem 0;
+  }
+
+  .sidebar nav ul li a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.82rem;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+
+  .sidebar nav ul li a:hover,
+  .sidebar nav ul li a.active {
+    background: var(--surface2);
+    color: var(--text-bright);
+  }
+
+  .sidebar nav ul li a .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    min-width: 1.4rem;
+  }
+
+  .sidebar-section-title {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    padding: 1rem 1.5rem 0.4rem;
+    opacity: 0.6;
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: 260px;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    background: rgba(13,15,20,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+  }
+
+  .topbar-breadcrumb {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  .topbar-breadcrumb span { color: var(--accent); }
+
+  .topbar-meta {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .topbar-meta .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent4);
+    margin-right: 0.4rem;
+    vertical-align: middle;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 5rem 3rem 3rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(240,165,0,0.03) 0%, transparent 50%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: 'JAVA';
+    position: absolute;
+    right: -1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Fraunces', serif;
+    font-size: 14rem;
+    font-weight: 900;
+    color: rgba(240,165,0,0.04);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-label::before {
+    content: '';
+    display: inline-block;
+    width: 2rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 3.8rem;
+    font-weight: 900;
+    color: var(--text-bright);
+    line-height: 1.05;
+    margin-bottom: 1.2rem;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    font-size: 1.05rem;
+    color: var(--text-dim);
+    max-width: 520px;
+    line-height: 1.65;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--text-bright);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* CONTENT */
+  .content {
+    padding: 0 3rem 5rem;
+  }
+
+  /* SECTION */
+  .section {
+    padding: 3.5rem 0 0;
+    scroll-margin-top: 5rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: rgba(240,165,0,0.1);
+    border: 1px solid rgba(240,165,0,0.2);
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    margin-top: 0.3rem;
+    white-space: nowrap;
+  }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.9rem;
+    font-weight: 600;
+    color: var(--text-bright);
+    line-height: 1.2;
+  }
+
+  .section-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+  }
+
+  /* PROSE */
+  p { margin-bottom: 1rem; color: var(--text); }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 1.5rem 0;
+    position: relative;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 1.2rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-dots {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .code-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+
+  .code-dots span:nth-child(1) { background: #ff6b6b; }
+  .code-dots span:nth-child(2) { background: #ffa500; }
+  .code-dots span:nth-child(3) { background: #a8e6a3; }
+
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .code-block pre {
+    padding: 1.4rem 1.5rem;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.835rem;
+    line-height: 1.75;
+    tab-size: 4;
+  }
+
+  .code-block code { font-family: inherit; }
+
+  /* SYNTAX COLORS */
+  .kw { color: var(--keyword); }
+  .ty { color: var(--type); }
+  .fn { color: var(--func); }
+  .st { color: var(--string); }
+  .nm { color: var(--number); }
+  .cm { color: var(--comment); font-style: italic; }
+  .op { color: var(--accent2); }
+  .cl { color: #ffb347; }
+
+  /* CALLOUT */
+  .callout {
+    border-radius: 8px;
+    padding: 1rem 1.3rem;
+    margin: 1.5rem 0;
+    font-size: 0.88rem;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .callout-icon { font-size: 1.1rem; line-height: 1.6; }
+
+  .callout.tip {
+    background: rgba(168,230,163,0.07);
+    border-left: 3px solid var(--accent4);
+    color: #b8e6b4;
+  }
+
+  .callout.note {
+    background: rgba(79,193,233,0.07);
+    border-left: 3px solid var(--accent3);
+    color: #9dd9ef;
+  }
+
+  .callout.warn {
+    background: rgba(240,165,0,0.07);
+    border-left: 3px solid var(--accent);
+    color: #ddb870;
+  }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; margin: 1.5rem 0; border-radius: 8px; border: 1px solid var(--border); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead tr { background: var(--surface2); }
+
+  th {
+    padding: 0.8rem 1.2rem;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 0.75rem 1.2rem;
+    border-bottom: 1px solid rgba(37,43,59,0.5);
+    font-size: 0.875rem;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.015); }
+
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+
+  .badge-orange { background: rgba(240,165,0,0.15); color: var(--accent); }
+  .badge-blue   { background: rgba(79,193,233,0.12); color: var(--accent3); }
+  .badge-green  { background: rgba(168,230,163,0.12); color: var(--accent4); }
+  .badge-red    { background: rgba(224,92,92,0.12); color: var(--accent2); }
+
+  /* GRID CARDS */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+  }
+
+  .card-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.6rem;
+  }
+
+  .card p { font-size: 0.83rem; margin: 0; color: var(--text-dim); }
+
+  /* ROADMAP */
+  .roadmap {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 2rem 0;
+    position: relative;
+  }
+
+  .roadmap::before {
+    content: '';
+    position: absolute;
+    left: 1.3rem;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .roadmap-item {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    padding: 1.2rem 0;
+    position: relative;
+  }
+
+  .roadmap-dot {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    border: 2px solid var(--border);
+    background: var(--bg);
+  }
+
+  .roadmap-dot.done { border-color: var(--accent4); background: rgba(168,230,163,0.1); }
+  .roadmap-dot.next { border-color: var(--accent); background: rgba(240,165,0,0.1); }
+  .roadmap-dot.later { border-color: var(--border); }
+
+  .roadmap-body { padding-top: 0.3rem; }
+
+  .roadmap-stage {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.2rem;
+  }
+
+  .roadmap-title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-bright);
+    margin-bottom: 0.3rem;
+  }
+
+  .roadmap-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.67rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 3px;
+    background: var(--surface2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    margin-left: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  .footer .logo-small {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+
+  /* INLINE CODE */
+  code:not(.code-block code) {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8em;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 0.1em 0.45em;
+    border-radius: 4px;
+    color: var(--accent3);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a4260; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section { animation: fadeUp 0.4s ease both; }
+
+  /* ACTIVE SIDEBAR TRACKING */
+  .sidebar nav ul li a.active {
+    background: rgba(240,165,0,0.1);
+    color: var(--accent);
+    border-left: 2px solid var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="lang-badge">☕ JAVA</div>
+    <h2>Syntax từ đầu</h2>
+    <p>Hướng dẫn toàn diện cho người mới</p>
+  </div>
+  <nav>
+    <div class="sidebar-section-title">Cơ Bản</div>
+    <ul>
+      <li><a href="#s1"><span class="num">01</span> Cấu trúc chương trình</a></li>
+      <li><a href="#s2"><span class="num">02</span> Biến & Kiểu dữ liệu</a></li>
+      <li><a href="#s3"><span class="num">03</span> Toán tử</a></li>
+      <li><a href="#s4"><span class="num">04</span> Điều kiện</a></li>
+      <li><a href="#s5"><span class="num">05</span> Vòng lặp</a></li>
+      <li><a href="#s6"><span class="num">06</span> Mảng (Array)</a></li>
+    </ul>
+    <div class="sidebar-section-title">Trung Cấp</div>
+    <ul>
+      <li><a href="#s7"><span class="num">07</span> Hàm (Method)</a></li>
+      <li><a href="#s8"><span class="num">08</span> OOP</a></li>
+      <li><a href="#s9"><span class="num">09</span> Interface & Abstract</a></li>
+      <li><a href="#s10"><span class="num">10</span> Exception Handling</a></li>
+      <li><a href="#s11"><span class="num">11</span> Collections</a></li>
+    </ul>
+    <div class="sidebar-section-title">Lộ Trình</div>
+    <ul>
+      <li><a href="#roadmap"><span class="num">→</span> Học tiếp gì?</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-breadcrumb">java / <span>syntax-guide.java</span></div>
+    <div class="topbar-meta">
+      <span><span class="dot"></span>11 chương</span>
+      <span>Beginner → Intermediate</span>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">Tài liệu học lập trình</div>
+    <h1>Học <em>Java</em><br>Từ Đầu</h1>
+    <p class="hero-desc">Tổng hợp toàn bộ syntax cơ bản của Java — từ Hello World đến OOP, Collections và Exception Handling. Viết một lần, chạy mọi nơi.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">11</div><div class="stat-label">Chủ đề</div></div>
+      <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Code mẫu</div></div>
+      <div class="stat"><div class="stat-num">1995</div><div class="stat-label">Năm ra đời</div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- SECTION 1 -->
+    <div class="section" id="s1">
+      <div class="section-header">
+        <div class="section-num">01</div>
+        <div>
+          <div class="section-title">Cấu trúc chương trình</div>
+          <div class="section-subtitle">Khung sườn cơ bản của mọi file Java</div>
+        </div>
+      </div>
+
+      <p>Mỗi chương trình Java đều bắt đầu bằng một <strong>class</strong>. Tên class phải trùng với tên file. Điểm vào của chương trình là phương thức <code>main</code>.</p>
+
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Java</span></div>
+        <pre><code><span class="kw">public class</span> <span class="cl">HelloWorld</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+        <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Hello, World!"</span>);  <span class="cm">// In ra + xuống dòng</span>
+        <span class="cl">System</span>.out.<span class="fn">print</span>(<span class="st">"Không xuống dòng"</span>);   <span class="cm">// In ra, không xuống dòng</span>
+    }
+}</code></pre>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-icon">💡</span>
+        <div><strong>Lưu ý quan trọng:</strong> File phải được đặt tên là <code>HelloWorld.java</code> — tên class và tên file phải khớp nhau chính xác, bao gồm cả viết hoa.</div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section" id="s2">
+      <div class="section-header">
+        <div class="section-num">02</div>
+        <div>
+          <div class="section-title">Biến & Kiểu dữ liệu</div>
+          <div class="section-subtitle">Primitive types và Reference types</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kiểu</th><th>Ví dụ</th><th>Kích thước</th><th>Phạm vi</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-blue">int</span></td><td><code>int age = 25;</code></td><td>4 bytes</td><td>-2,147,483,648 đến 2,147,483,647</td></tr>
+            <tr><td><span class="badge badge-blue">long</span></td><td><code>long x = 10L;</code></td><td>8 bytes</td><td>Rất lớn, cần hậu tố <code>L</code></td></tr>
+            <tr><td><span class="badge badge-blue">double</span></td><td><code>double d = 9.99;</code></td><td>8 bytes</td><td>Số thực độ chính xác cao</td></tr>
+            <tr><td><span class="badge badge-blue">float</span></td><td><code>float f = 3.14f;</code></td><td>4 bytes</td><td>Số thực, cần hậu tố <code>f</code></td></tr>
+            <tr><td><span class="badge badge-orange">boolean</span></td><td><code>boolean ok = true;</code></td><td>1 bit</td><td>true hoặc false</td></tr>
+            <tr><td><span class="badge badge-orange">char</span></td><td><code>char c = 'A';</code></td><td>2 bytes</td><td>Một ký tự Unicode</td></tr>
+            <tr><td><span class="badge badge-green">String</span></td><td><code>String s = "hi";</code></td><td>Tham chiếu</td><td>Chuỗi ký tự (không giới hạn)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Java</span></div>
+        <pre><code><span class="cm">// Kiểu nguyên thủy (Primitive)</span>
+<span class="ty">int</span> age = <span class="nm">25</span>;
+<span class="ty">double</span> price = <span class="nm">9.99</span>;
+<span class="ty">float</span> pi = <span class="nm">3.14f</span>;
+<span class="ty">long</span> bigNum = <span class="nm">10_000_000_000L</span>;  <span class="cm">// dấu _ cho dễ đọc</span>
+<span class="ty">boolean</span> isActive = <span class="kw">true</span>;
+<span class="ty">char</span> grade = <span class="st">'A'</span>;
+
+<span class="cm">// Kiểu tham chiếu (Reference)</span>
+<span class="ty">String</span> name = <span class="st">"Nguyen Van A"</span>;
+<span class="ty">int</span>[] numbers = {<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>};
+
+<span class="cm">// var (Java 10+) — tự suy ra kiểu</span>
+<span class="kw">var</span> message = <span class="st">"Xin chào"</span>;  <span class="cm">// Java tự hiểu là String</span>
+<span class="kw">var</span> count = <span class="nm">42</span>;            <span class="cm">// Java tự hiểu là int</span>
+
+<span class="cm">// Ép kiểu (Casting)</span>
+<span class="ty">int</span> x = (<span class="ty">int</span>) <span class="nm">9.7</span>;    <span class="cm">// x = 9 (mất phần thập phân)</span>
+<span class="ty">double</span> y = <span class="nm">5</span>;         <span class="cm">// y = 5.0 (tự động)</span></code></pre>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section" id="s3">
+      <div class="section-header">
+        <div class="section-num">03</div>
+        <div>
+          <div class="section-title">Toán tử</div>
+          <div class="section-subtitle">Arithmetic, Comparison, Logical, Assignment</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Java</span></div>
+        <pre><code><span class="ty">int</span> a = <span class="nm">10</span>, b = <span class="nm">3</span>;
+
+<span class="cm">// ─── Số học ───</span>
+a <span class="op">+</span> b    <span class="cm">// 13</span>
+a <span class="op">-</span> b    <span class="cm">// 7</span>
+a <span class="op">*</span> b    <span class="cm">// 30</span>
+a <span class="op">/</span> b    <span class="cm">// 3  (chia nguyên — phần thập phân bị bỏ)</span>
+a <span class="op">%</span> b    <span class="cm">// 1  (chia lấy dư)</span>
+(<span class="ty">double</span>) a <span class="op">/</span> b  <span class="cm">// 3.333...  (ép kiểu để chia thực)</span>
+
+<span class="cm">// ─── So sánh ───</span>
+a <span class="op">==</span> b   <span class="cm">// false</span>
+a <span class="op">!=</span> b   <span class="cm">// true</span>
+a <span class="op">></span> b    <span class="cm">// true</span>
+a <span class="op">>=</span> b   <span class="cm">// true</span>
+
+<span class="cm">// ─── Logic ───</span>
+<span class="kw">true</span> <span class="op">&&</span> <span class="kw">false</span>  <span class="cm">// false (AND)</span>
+<span class="kw">true</span> <span class="op">||</span> <span class="kw">false</span>  <span class="cm">// true  (OR)</span>
+<span class="op">!</span><span class="kw">true</span>          <span class="cm">// false (NOT)</span>
+
+<span class="cm">// ─── Tăng / Giảm ───</span>
+a<span class="op">++</span>;    <span class="cm">// a = 11  (sau khi dùng xong mới tăng)</span>
+<span class="op">++</span>a;    <span class="cm">// a = 12  (tăng trước khi dùng)</span>
+a <span class="op">+=</span> <span class="nm">5</span>; <span class="cm">// a = 17  (a = a + 5)</span>
+a <span class="op">*=</span> <span class="nm">2</span>; <span class="cm">// nhân đôi</span></code></pre>
+      </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section" id="s4">
+      <div class="section-header">
+        <div class="section-num">04</div>
+        <div>
+          <div class="section-title">Câu lệnh điều kiện</div>
+          <div class="section-subtitle">if / else if / else, Ternary, Switch</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Java</span></div>
+        <pre><code><span class="ty">int</span> score = <span class="nm">75</span>;
+
+<span class="cm">// ─── if - else if - else ───</span>
+<span class="kw">if</span> (score <span class="op">>=</span> <span class="nm">90</span>) {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Xuất sắc"</span>);
+} <span class="kw">else if</span> (score <span class="op">>=</span> <span class="nm">70</span>) {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Khá"</span>);
+} <span class="kw">else</span> {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Trung bình"</span>);
+}
+
+<span class="cm">// ─── Ternary operator ───</span>
+<span class="ty">String</span> result = (score <span class="op">>=</span> <span class="nm">50</span>) ? <span class="st">"Đậu"</span> : <span class="st">"Rớt"</span>;
+
+<span class="cm">// ─── Switch (classic) ───</span>
+<span class="ty">int</span> day = <span class="nm">2</span>;
+<span class="kw">switch</span> (day) {
+    <span class="kw">case</span> <span class="nm">1</span>: <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Thứ Hai"</span>); <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="nm">2</span>: <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Thứ Ba"</span>);  <span class="kw">break</span>;
+    <span class="kw">default</span>: <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Ngày khác"</span>);
+}
+
+<span class="cm">// ─── Switch Expression (Java 14+) ───</span>
+<span class="ty">String</span> dayName = <span class="kw">switch</span> (day) {
+    <span class="kw">case</span> <span class="nm">1</span> -> <span class="st">"Thứ Hai"</span>;
+    <span class="kw">case</span> <span class="nm">2</span> -> <span class="st">"Thứ Ba"</span>;
+    <span class="kw">default</span> -> <span class="st">"Ngày khác"</span>;
+};</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-icon">⚠️</span>
+        <div>Đừng quên <code>break</code> trong switch cổ điển! Nếu thiếu, Java sẽ chạy tiếp xuống các case bên dưới (<em>fall-through</em>).</div>
+      </div>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="section" id="s5">
+      <div class="section-header">
+        <div class="section-num">05</div>
+        <div>
+          <div class="section-title">Vòng lặp</div>
+          <div class="section-subtitle">for, while, do-while, for-each</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Java</span></div>
+        <pre><code><span class="cm">// ─── for ───</span>
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i <span class="op"><</span> <span class="nm">5</span>; i<span class="op">++</span>) {
+    <span class="cl">System</span>.out.<span class="fn">print</span>(i + <span class="st">" "</span>);  <span class="cm">// 0 1 2 3 4</span>
+}
+
+<span class="cm">// ─── while ───</span>
+<span class="ty">int</span> i = <span class="nm">0</span>;
+<span class="kw">while</span> (i <span class="op"><</span> <span class="nm">5</span>) {
+    <span class="cl">System</span>.out.<span class="fn">print</span>(i + <span class="st">" "</span>);
+    i<span class="op">++</span>;
+}
+
+<span class="cm">// ─── do-while (chạy ít nhất 1 lần) ───</span>
+<span class="ty">int</span> j = <span class="nm">10</span>;
+<span class="kw">do</span> {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Chạy 1 lần dù j = 10!"</span>);
+    j<span class="op">++</span>;
+} <span class="kw">while</span> (j <span class="op"><</span> <span class="nm">5</span>);
+
+<span class="cm">// ─── for-each (duyệt mảng / collection) ───</span>
+<span class="ty">int</span>[] arr = {<span class="nm">10</span>, <span class="nm">20</span>, <span class="nm">30</span>};
+<span class="kw">for</span> (<span class="ty">int</span> num : arr) {
+    <span class="cl">System</span>.out.<span class="fn">print</span>(num + <span class="st">" "</span>);  <span class="cm">// 10 20 30</span>
+}
+
+<span class="cm">// ─── break & continue ───</span>
+<span class="kw">for</span> (<span class="ty">int</span> k = <span class="nm">0</span>; k <span class="op"><</span> <span class="nm">10</span>; k<span class="op">++</span>) {
+    <span class="kw">if</span> (k <span class="op">==</span> <span class="nm">3</span>) <span class="kw">continue</span>;  <span class="cm">// bỏ qua số 3</span>
+    <span class="kw">if</span> (k <span class="op">==</span> <span class="nm">7</span>) <span class="kw">break</span>;     <span class="cm">// dừng tại 7</span>
+    <span class="cl">System</span>.out.<span class="fn">print</span>(k + <span class="st">" "</span>); <span class="cm">// 0 1 2 4 5 6</span>
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- SECTION 6 -->
+    <div class="section" id="s6">
+      <div class="section-header">
+        <div class="section-num">06</div>
+        <div>
+          <div class="section-title">Mảng (Array)</div>
+          <div class="section-subtitle">1D, 2D array và các thao tác cơ bản</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Java</span></div>
+        <pre><code><span class="cm">// ─── Khai báo ───</span>
+<span class="ty">int</span>[] nums = <span class="kw">new</span> <span class="ty">int</span>[<span class="nm">5</span>];           <span class="cm">// [0, 0, 0, 0, 0]</span>
+<span class="ty">int</span>[] arr  = {<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>};    <span class="cm">// khai báo trực tiếp</span>
+<span class="ty">String</span>[] fruits = {<span class="st">"Táo"</span>, <span class="st">"Xoài"</span>, <span class="st">"Cam"</span>};
+
+<span class="cm">// ─── Truy cập ───</span>
+<span class="cl">System</span>.out.<span class="fn">println</span>(arr[<span class="nm">0</span>]);       <span class="cm">// 1 (index bắt đầu từ 0)</span>
+arr[<span class="nm">2</span>] = <span class="nm">99</span>;                        <span class="cm">// sửa phần tử thứ 3</span>
+<span class="cl">System</span>.out.<span class="fn">println</span>(arr.length);   <span class="cm">// 5</span>
+
+<span class="cm">// ─── Sắp xếp & tìm kiếm ───</span>
+<span class="cl">Arrays</span>.<span class="fn">sort</span>(arr);                   <span class="cm">// sắp xếp tăng dần</span>
+<span class="ty">int</span> idx = <span class="cl">Arrays</span>.<span class="fn">binarySearch</span>(arr, <span class="nm">3</span>); <span class="cm">// tìm vị trí của 3</span>
+
+<span class="cm">// ─── Mảng 2 chiều ───</span>
+<span class="ty">int</span>[][] matrix = {
+    {<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>},
+    {<span class="nm">4</span>, <span class="nm">5</span>, <span class="nm">6</span>}
+};
+<span class="cl">System</span>.out.<span class="fn">println</span>(matrix[<span class="nm">1</span>][<span class="nm">2</span>]);  <span class="cm">// 6 (hàng 1, cột 2)</span>
+
+<span class="cm">// ─── Duyệt 2D ───</span>
+<span class="kw">for</span> (<span class="ty">int</span>[] row : matrix) {
+    <span class="kw">for</span> (<span class="ty">int</span> val : row) {
+        <span class="cl">System</span>.out.<span class="fn">print</span>(val + <span class="st">" "</span>);
+    }
+    <span class="cl">System</span>.out.<span class="fn">println</span>();
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- SECTION 7 -->
+    <div class="section" id="s7">
+      <div class="section-header">
+        <div class="section-num">07</div>
+        <div>
+          <div class="section-title">Hàm (Method)</div>
+          <div class="section-subtitle">Định nghĩa, gọi hàm, overloading, recursion</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Java</span></div>
+        <pre><code><span class="kw">public class</span> <span class="cl">Methods</span> {
+
+    <span class="cm">// Hàm không trả về (void)</span>
+    <span class="kw">public static void</span> <span class="fn">greet</span>(<span class="ty">String</span> name) {
+        <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Xin chào, "</span> + name);
+    }
+
+    <span class="cm">// Hàm trả về int</span>
+    <span class="kw">public static</span> <span class="ty">int</span> <span class="fn">add</span>(<span class="ty">int</span> a, <span class="ty">int</span> b) {
+        <span class="kw">return</span> a <span class="op">+</span> b;
+    }
+
+    <span class="cm">// Overloading — cùng tên, khác tham số</span>
+    <span class="kw">public static</span> <span class="ty">double</span> <span class="fn">add</span>(<span class="ty">double</span> a, <span class="ty">double</span> b) {
+        <span class="kw">return</span> a <span class="op">+</span> b;
+    }
+
+    <span class="cm">// Đệ quy (Recursion)</span>
+    <span class="kw">public static</span> <span class="ty">int</span> <span class="fn">factorial</span>(<span class="ty">int</span> n) {
+        <span class="kw">if</span> (n <span class="op"><=</span> <span class="nm">1</span>) <span class="kw">return</span> <span class="nm">1</span>;
+        <span class="kw">return</span> n <span class="op">*</span> <span class="fn">factorial</span>(n <span class="op">-</span> <span class="nm">1</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+        <span class="fn">greet</span>(<span class="st">"An"</span>);                          <span class="cm">// Xin chào, An</span>
+        <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="fn">add</span>(<span class="nm">3</span>, <span class="nm">4</span>));        <span class="cm">// 7</span>
+        <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="fn">add</span>(<span class="nm">1.5</span>, <span class="nm">2.5</span>));    <span class="cm">// 4.0</span>
+        <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="fn">factorial</span>(<span class="nm">5</span>));     <span class="cm">// 120</span>
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- SECTION 8 -->
+    <div class="section" id="s8">
+      <div class="section-header">
+        <div class="section-num">08</div>
+        <div>
+          <div class="section-title">OOP — Lập trình hướng đối tượng</div>
+          <div class="section-subtitle">Class, Object, Constructor, Inheritance, Encapsulation</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">4 Tính chất OOP</div>
+          <p><strong style="color:var(--accent)">Encapsulation</strong> — đóng gói dữ liệu<br>
+          <strong style="color:var(--accent3)">Inheritance</strong> — kế thừa<br>
+          <strong style="color:var(--accent4)">Polymorphism</strong> — đa hình<br>
+          <strong style="color:var(--accent2)">Abstraction</strong> — trừu tượng</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Class vs Object</div>
+          <p><strong style="color:var(--text-bright)">Class</strong> là bản thiết kế (blueprint)<br>
+          <strong style="color:var(--text-bright)">Object</strong> là thực thể cụ thể tạo ra từ class. Một class có thể tạo ra nhiều object.</p>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Java — Animal.java</span></div>
+        <pre><code><span class="kw">public class</span> <span class="cl">Animal</span> {
+    <span class="cm">// Thuộc tính (private = đóng gói)</span>
+    <span class="kw">private</span> <span class="ty">String</span> name;
+    <span class="kw">private</span> <span class="ty">int</span> age;
+
+    <span class="cm">// Constructor</span>
+    <span class="kw">public</span> <span class="fn">Animal</span>(<span class="ty">String</span> name, <span class="ty">int</span> age) {
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.age = age;
+    }
+
+    <span class="cm">// Getter / Setter</span>
+    <span class="kw">public</span> <span class="ty">String</span> <span class="fn">getName</span>()          { <span class="kw">return</span> name; }
+    <span class="kw">public void</span>   <span class="fn">setName</span>(<span class="ty">String</span> name) { <span class="kw">this</span>.name = name; }
+
+    <span class="cm">// Phương thức</span>
+    <span class="kw">public void</span> <span class="fn">speak</span>() {
+        <span class="cl">System</span>.out.<span class="fn">println</span>(name + <span class="st">" kêu..."</span>);
+    }
+}
+
+<span class="cm">// ─── Kế thừa ───</span>
+<span class="kw">public class</span> <span class="cl">Dog</span> <span class="kw">extends</span> <span class="cl">Animal</span> {
+    <span class="kw">private</span> <span class="ty">String</span> breed;
+
+    <span class="kw">public</span> <span class="fn">Dog</span>(<span class="ty">String</span> name, <span class="ty">int</span> age, <span class="ty">String</span> breed) {
+        <span class="kw">super</span>(name, age);      <span class="cm">// gọi constructor cha</span>
+        <span class="kw">this</span>.breed = breed;
+    }
+
+    <span class="cm">// Override phương thức cha</span>
+    @Override
+    <span class="kw">public void</span> <span class="fn">speak</span>() {
+        <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="fn">getName</span>() + <span class="st">" sủa: Gâu gâu!"</span>);
+    }
+}
+
+<span class="cm">// ─── Sử dụng ───</span>
+<span class="cl">Dog</span> dog = <span class="kw">new</span> <span class="cl">Dog</span>(<span class="st">"Lucky"</span>, <span class="nm">3</span>, <span class="st">"Husky"</span>);
+dog.<span class="fn">speak</span>();  <span class="cm">// Lucky sủa: Gâu gâu!</span>
+
+<span class="cm">// Polymorphism</span>
+<span class="cl">Animal</span> a = <span class="kw">new</span> <span class="cl">Dog</span>(<span class="st">"Rex"</span>, <span class="nm">2</span>, <span class="st">"Poodle"</span>);  <span class="cm">// Animal tham chiếu Dog</span>
+a.<span class="fn">speak</span>();  <span class="cm">// gọi speak() của Dog (late binding)</span></code></pre>
+      </div>
+    </div>
+
+    <!-- SECTION 9 -->
+    <div class="section" id="s9">
+      <div class="section-header">
+        <div class="section-num">09</div>
+        <div>
+          <div class="section-title">Interface & Abstract Class</div>
+          <div class="section-subtitle">Trừu tượng hóa và hợp đồng (contract)</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tiêu chí</th><th>Interface</th><th>Abstract Class</th></tr></thead>
+          <tbody>
+            <tr><td>Từ khóa</td><td><code>implements</code></td><td><code>extends</code></td></tr>
+            <tr><td>Đa kế thừa</td><td>✅ Có (nhiều interface)</td><td>❌ Không</td></tr>
+            <tr><td>Constructor</td><td>❌ Không có</td><td>✅ Có</td></tr>
+            <tr><td>Field</td><td>Chỉ <code>static final</code></td><td>Tùy ý</td></tr>
+            <tr><td>Khi dùng</td><td>Định nghĩa hành vi (contract)</td><td>Chia sẻ code chung</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Java</span></div>
+        <pre><code><span class="cm">// ─── Interface ───</span>
+<span class="kw">interface</span> <span class="cl">Shape</span> {
+    <span class="ty">double</span> <span class="fn">area</span>();          <span class="cm">// bắt buộc phải implement</span>
+    <span class="ty">double</span> <span class="fn">perimeter</span>();
+
+    <span class="kw">default void</span> <span class="fn">describe</span>() {  <span class="cm">// default method (Java 8+)</span>
+        <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Tôi là một hình học"</span>);
+    }
+}
+
+<span class="kw">class</span> <span class="cl">Circle</span> <span class="kw">implements</span> <span class="cl">Shape</span> {
+    <span class="kw">private</span> <span class="ty">double</span> radius;
+    <span class="cl">Circle</span>(<span class="ty">double</span> r) { <span class="kw">this</span>.radius = r; }
+
+    @Override <span class="kw">public</span> <span class="ty">double</span> <span class="fn">area</span>()      { <span class="kw">return</span> <span class="cl">Math</span>.PI <span class="op">*</span> radius <span class="op">*</span> radius; }
+    @Override <span class="kw">public</span> <span class="ty">double</span> <span class="fn">perimeter</span>() { <span class="kw">return</span> <span class="nm">2</span> <span class="op">*</span> <span class="cl">Math</span>.PI <span class="op">*</span> radius; }
+}
+
+<span class="cm">// ─── Abstract Class ───</span>
+<span class="kw">abstract class</span> <span class="cl">Vehicle</span> {
+    <span class="ty">String</span> brand;
+
+    <span class="cl">Vehicle</span>(<span class="ty">String</span> brand) { <span class="kw">this</span>.brand = brand; }
+
+    <span class="kw">abstract void</span> <span class="fn">move</span>();          <span class="cm">// bắt buộc override</span>
+    <span class="kw">void</span> <span class="fn">fuel</span>() { <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Đổ xăng"</span>); }  <span class="cm">// dùng được luôn</span>
+}
+
+<span class="kw">class</span> <span class="cl">Car</span> <span class="kw">extends</span> <span class="cl">Vehicle</span> {
+    <span class="cl">Car</span>(<span class="ty">String</span> brand) { <span class="kw">super</span>(brand); }
+    @Override <span class="kw">void</span> <span class="fn">move</span>() { <span class="cl">System</span>.out.<span class="fn">println</span>(brand + <span class="st">" đang chạy"</span>); }
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- SECTION 10 -->
+    <div class="section" id="s10">
+      <div class="section-header">
+        <div class="section-num">10</div>
+        <div>
+          <div class="section-title">Exception Handling</div>
+          <div class="section-subtitle">try / catch / finally, throw, throws</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Java</span></div>
+        <pre><code><span class="cm">// ─── try - catch - finally ───</span>
+<span class="kw">try</span> {
+    <span class="ty">int</span> result = <span class="nm">10</span> <span class="op">/</span> <span class="nm">0</span>;             <span class="cm">// ArithmeticException!</span>
+    <span class="ty">String</span> s = <span class="kw">null</span>;
+    s.<span class="fn">length</span>();                       <span class="cm">// NullPointerException!</span>
+} <span class="kw">catch</span> (<span class="cl">ArithmeticException</span> e) {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Lỗi toán học: "</span> + e.<span class="fn">getMessage</span>());
+} <span class="kw">catch</span> (<span class="cl">NullPointerException</span> e) {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Null pointer!"</span>);
+} <span class="kw">catch</span> (<span class="cl">Exception</span> e) {           <span class="cm">// bắt tất cả (đặt cuối)</span>
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Lỗi chung: "</span> + e.<span class="fn">getMessage</span>());
+} <span class="kw">finally</span> {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Luôn luôn chạy (dù có lỗi hay không)"</span>);
+}
+
+<span class="cm">// ─── throw / throws ───</span>
+<span class="kw">public static void</span> <span class="fn">checkAge</span>(<span class="ty">int</span> age) <span class="kw">throws</span> <span class="cl">IllegalArgumentException</span> {
+    <span class="kw">if</span> (age <span class="op"><</span> <span class="nm">0</span>) {
+        <span class="kw">throw new</span> <span class="cl">IllegalArgumentException</span>(<span class="st">"Tuổi không được âm!"</span>);
+    }
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Tuổi hợp lệ: "</span> + age);
+}
+
+<span class="cm">// ─── Custom Exception ───</span>
+<span class="kw">class</span> <span class="cl">InsufficientFundsException</span> <span class="kw">extends</span> <span class="cl">Exception</span> {
+    <span class="kw">public</span> <span class="fn">InsufficientFundsException</span>(<span class="ty">String</span> message) {
+        <span class="kw">super</span>(message);
+    }
+}</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon">✅</span>
+        <div>Luôn bắt exception cụ thể trước, <code>Exception</code> chung sau. Khối <code>finally</code> thường dùng để đóng file, kết nối DB.</div>
+      </div>
+    </div>
+
+    <!-- SECTION 11 -->
+    <div class="section" id="s11">
+      <div class="section-header">
+        <div class="section-num">11</div>
+        <div>
+          <div class="section-title">Collections</div>
+          <div class="section-subtitle">ArrayList, HashMap, HashSet và các cấu trúc dữ liệu</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Java</span></div>
+        <pre><code><span class="kw">import</span> java.util.*;
+
+<span class="cm">// ─── ArrayList (mảng động) ───</span>
+<span class="cl">List</span>&lt;<span class="ty">String</span>&gt; list = <span class="kw">new</span> <span class="cl">ArrayList</span>&lt;&gt;();
+list.<span class="fn">add</span>(<span class="st">"Java"</span>);
+list.<span class="fn">add</span>(<span class="st">"Python"</span>);
+list.<span class="fn">add</span>(<span class="nm">0</span>, <span class="st">"C++"</span>);          <span class="cm">// thêm vào vị trí 0</span>
+list.<span class="fn">remove</span>(<span class="st">"Python"</span>);      <span class="cm">// xóa theo giá trị</span>
+<span class="cl">System</span>.out.<span class="fn">println</span>(list.size());    <span class="cm">// 2</span>
+<span class="cl">System</span>.out.<span class="fn">println</span>(list.<span class="fn">get</span>(<span class="nm">0</span>));  <span class="cm">// "C++"</span>
+
+<span class="cm">// ─── HashMap (key → value) ───</span>
+<span class="cl">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; scores = <span class="kw">new</span> <span class="cl">HashMap</span>&lt;&gt;();
+scores.<span class="fn">put</span>(<span class="st">"An"</span>, <span class="nm">90</span>);
+scores.<span class="fn">put</span>(<span class="st">"Bình"</span>, <span class="nm">85</span>);
+scores.<span class="fn">put</span>(<span class="st">"An"</span>, <span class="nm">95</span>);       <span class="cm">// ghi đè giá trị cũ</span>
+<span class="cl">System</span>.out.<span class="fn">println</span>(scores.<span class="fn">get</span>(<span class="st">"An"</span>));           <span class="cm">// 95</span>
+<span class="cl">System</span>.out.<span class="fn">println</span>(scores.<span class="fn">containsKey</span>(<span class="st">"Bình"</span>)); <span class="cm">// true</span>
+
+<span class="cm">// Duyệt HashMap</span>
+<span class="kw">for</span> (<span class="cl">Map</span>.<span class="cl">Entry</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; entry : scores.<span class="fn">entrySet</span>()) {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(entry.<span class="fn">getKey</span>() + <span class="st">": "</span> + entry.<span class="fn">getValue</span>());
+}
+
+<span class="cm">// ─── HashSet (không trùng lặp) ───</span>
+<span class="cl">Set</span>&lt;<span class="ty">Integer</span>&gt; set = <span class="kw">new</span> <span class="cl">HashSet</span>&lt;&gt;();
+set.<span class="fn">add</span>(<span class="nm">1</span>); set.<span class="fn">add</span>(<span class="nm">2</span>); set.<span class="fn">add</span>(<span class="nm">1</span>);
+<span class="cl">System</span>.out.<span class="fn">println</span>(set);  <span class="cm">// [1, 2] — tự loại trùng</span>
+
+<span class="cm">// ─── LinkedList (queue / stack) ───</span>
+<span class="cl">Queue</span>&lt;<span class="ty">String</span>&gt; queue = <span class="kw">new</span> <span class="cl">LinkedList</span>&lt;&gt;();
+queue.<span class="fn">offer</span>(<span class="st">"First"</span>);
+queue.<span class="fn">offer</span>(<span class="st">"Second"</span>);
+<span class="cl">System</span>.out.<span class="fn">println</span>(queue.<span class="fn">poll</span>());  <span class="cm">// "First" (FIFO)</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ROADMAP -->
+    <div class="section" id="roadmap">
+      <div class="section-header">
+        <div class="section-num">→</div>
+        <div>
+          <div class="section-title">Lộ trình học tiếp</div>
+          <div class="section-subtitle">Từ beginner đến production-ready Java developer</div>
+        </div>
+      </div>
+
+      <div class="roadmap">
+        <div class="roadmap-item">
+          <div class="roadmap-dot done">✅</div>
+          <div class="roadmap-body">
+            <div class="roadmap-stage">Giai đoạn 1 — Hoàn thành</div>
+            <div class="roadmap-title">Syntax & OOP Cơ Bản</div>
+            <div class="roadmap-tags">
+              <span class="tag">Variables</span><span class="tag">Loops</span><span class="tag">Arrays</span>
+              <span class="tag">Classes</span><span class="tag">Inheritance</span><span class="tag">Collections</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="roadmap-item">
+          <div class="roadmap-dot next">🔜</div>
+          <div class="roadmap-body">
+            <div class="roadmap-stage">Giai đoạn 2 — Tiếp theo</div>
+            <div class="roadmap-title">Java Trung Cấp</div>
+            <div class="roadmap-tags">
+              <span class="tag">Generics</span><span class="tag">Lambda</span><span class="tag">Stream API</span>
+              <span class="tag">Optional</span><span class="tag">Functional Interfaces</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="roadmap-item">
+          <div class="roadmap-dot next">🔜</div>
+          <div class="roadmap-body">
+            <div class="roadmap-stage">Giai đoạn 3</div>
+            <div class="roadmap-title">Java Nâng Cao</div>
+            <div class="roadmap-tags">
+              <span class="tag">Multithreading</span><span class="tag">Design Patterns</span>
+              <span class="tag">I/O & NIO</span><span class="tag">Reflection</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="roadmap-item">
+          <div class="roadmap-dot later">🚀</div>
+          <div class="roadmap-body">
+            <div class="roadmap-stage">Giai đoạn 4 — Thực chiến</div>
+            <div class="roadmap-title">Ecosystem & Frameworks</div>
+            <div class="roadmap-tags">
+              <span class="tag">Spring Boot</span><span class="tag">Maven / Gradle</span>
+              <span class="tag">JUnit & Testing</span><span class="tag">Hibernate / JPA</span><span class="tag">REST API</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<footer class="footer">
+  <div class="logo-small">JAVA // syntax-guide</div>
+  <div>11 chủ đề · Beginner → Intermediate · ☕ Happy Coding!</div>
+</footer>
+
+<script>
+  // Active sidebar link based on scroll
+  const sections = document.querySelectorAll('.section[id]');
+  const links = document.querySelectorAll('.sidebar nav a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.sidebar nav a[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Node.js — Phần 2: Web Server</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090f;--s1:#0a0d16;--s2:#0d1220;--bd:#1a2040;--bd2:#243060;
+--sky:#38bdf8;--indigo:#818cf8;--teal:#2dd4bf;--lime:#a3e635;
+--rose:#fb7185;--amber:#fbbf24;--purple:#c084fc;
+--text:#b0bcd0;--dim:#3a4a60;--bright:#e0eaf8;
+--kw:#c084fc;--ty:#67e8f9;--fn:#fde68a;--st:#86efac;
+--nm:#fb923c;--cm:#1e2a40;--cl:#fbbf24;--re:#f87171;--pr:#38bdf8;}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:15px;line-height:1.72;
+  background-image:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(56,189,248,.04) 0%,transparent 55%)}
+
+.sb{position:fixed;left:0;top:0;width:268px;height:100vh;background:var(--s1);border-right:1px solid var(--bd);overflow-y:auto;z-index:100}
+.sb::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--sky),var(--indigo))}
+.sb-head{padding:1.8rem 1.5rem 1.3rem;border-bottom:1px solid var(--bd);margin-bottom:.5rem}
+.sb-logo{display:flex;align-items:center;gap:.75rem;margin-bottom:.9rem}
+.sb-icon{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#1a2a4a,#0f1830);border:1px solid rgba(56,189,248,.25);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.sb-brand{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;color:var(--bright);line-height:1.2}
+.sb-brand span{display:block;font-size:.63rem;font-weight:400;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:.1rem}
+.sb-nav-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);padding:.85rem 1.4rem .28rem;opacity:.5}
+.sb nav ul{list-style:none;padding:0 .5rem}
+.sb nav li{margin:.04rem 0}
+.sb nav a{display:flex;align-items:center;gap:.55rem;padding:.44rem .75rem;color:var(--dim);text-decoration:none;font-size:.79rem;border-radius:6px;transition:all .16s;border-left:2px solid transparent}
+.sb nav a:hover{background:var(--s2);color:var(--bright)}
+.sb nav a.active{background:rgba(56,189,248,.07);color:var(--sky);border-left-color:var(--sky)}
+.sb nav a .ic{font-size:.82rem;width:1.2rem;text-align:center;flex-shrink:0}
+.part-nav{padding:.8rem 1rem;margin:.5rem .5rem 0;background:var(--s2);border:1px solid var(--bd);border-radius:8px}
+.part-nav p{font-size:.65rem;color:var(--dim);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.1em}
+.part-links{display:flex;flex-direction:column;gap:.25rem}
+.part-links a{font-size:.73rem;color:var(--dim);text-decoration:none;padding:.28rem .6rem;border-radius:4px;transition:all .15s;font-family:'JetBrains Mono',monospace}
+.part-links a:hover{color:var(--sky)}
+.part-links a.cur{color:var(--sky);font-weight:700}
+
+.main{margin-left:268px;min-height:100vh}
+.topbar{position:sticky;top:0;background:rgba(7,9,15,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);padding:.78rem 3rem;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.tb-bc{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--dim)}
+.tb-bc em{color:var(--sky);font-style:normal}
+.pills{display:flex;gap:.5rem}
+.pill{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.17rem .6rem;border-radius:99px;background:var(--s2);border:1px solid var(--bd);color:var(--sky)}
+.pill-i{color:var(--indigo);border-color:rgba(129,140,248,.25)}
+
+.hero{padding:4.5rem 3rem 3rem;border-bottom:1px solid var(--bd);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 70% at 90% 50%,rgba(56,189,248,.055) 0%,transparent 60%)}
+.hero-bg{position:absolute;right:-1rem;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:13rem;font-weight:800;color:rgba(56,189,248,.025);line-height:1;pointer-events:none;user-select:none;letter-spacing:-.04em}
+.h-label{display:inline-flex;align-items:center;gap:.65rem;font-family:'JetBrains Mono',monospace;font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem}
+.h-label::before{content:'';width:1.8rem;height:1px;background:var(--sky)}
+.hero h1{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;color:var(--bright);line-height:1.05;letter-spacing:-.025em;margin-bottom:.9rem}
+.hero h1 mark{background:none;-webkit-text-stroke:.5px var(--sky);color:transparent}
+.hero-desc{font-size:.97rem;color:var(--dim);max-width:520px;line-height:1.72}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:1.8rem}
+.htag{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.27rem .75rem;border-radius:4px;border:1px solid var(--bd);color:var(--dim);background:var(--s1);transition:all .2s;cursor:default}
+.htag:hover{border-color:var(--sky);color:var(--sky)}
+
+.content{padding:0 3rem 5rem}
+.sec{padding:3.5rem 0 0;scroll-margin-top:4.5rem}
+.sec-hd{display:flex;align-items:flex-start;gap:1.1rem;margin-bottom:1.8rem;padding-bottom:1.2rem;border-bottom:1px solid var(--bd)}
+.sn{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--sky);background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);padding:.27rem .52rem;border-radius:4px;margin-top:.38rem;white-space:nowrap}
+.stitle{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:700;color:var(--bright);line-height:1.18}
+.ssub{font-size:.82rem;color:var(--dim);margin-top:.28rem}
+p{margin-bottom:.9rem;color:var(--text)}
+strong{color:var(--bright)}
+
+.cb{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin:1.4rem 0}
+.cb-hd{display:flex;align-items:center;justify-content:space-between;padding:.56rem 1.1rem;background:var(--s2);border-bottom:1px solid var(--bd)}
+.dots{display:flex;gap:.35rem}
+.dots span{width:10px;height:10px;border-radius:50%}
+.d1{background:#ff5f57}.d2{background:#febc2e}.d3{background:#28c840}
+.cb-lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.cb-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.12rem .5rem;border-radius:3px;background:rgba(56,189,248,.08);color:var(--sky);border:1px solid rgba(56,189,248,.15)}
+.cb pre{padding:1.35rem 1.5rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;tab-size:2}
+
+.kw{color:var(--kw)}.ty{color:var(--ty)}.fn{color:var(--fn)}.sv{color:var(--st)}
+.nm{color:var(--nm)}.cm{color:var(--cm);font-style:italic}.cl{color:var(--cl)}
+.op{color:#fb7185}.re{color:#f87171}.pr{color:var(--sky)}.sh{color:var(--lime)}.sa{color:var(--st)}
+
+.ca{border-radius:8px;padding:.9rem 1.15rem;margin:1.3rem 0;font-size:.87rem;display:flex;gap:.8rem;align-items:flex-start}
+.ca-ic{font-size:1rem;line-height:1.65;flex-shrink:0}
+.ca.tip{background:rgba(163,230,53,.06);border-left:3px solid var(--lime);color:#c8e87a}
+.ca.note{background:rgba(56,189,248,.07);border-left:3px solid var(--sky);color:#7dd3fc}
+.ca.warn{background:rgba(251,191,36,.07);border-left:3px solid var(--amber);color:#fcd34d}
+.ca.danger{background:rgba(251,113,133,.07);border-left:3px solid var(--rose);color:#fda4af}
+.ca.info{background:rgba(45,212,191,.06);border-left:3px solid var(--teal);color:#5eead4}
+
+.tw{overflow-x:auto;margin:1.3rem 0;border-radius:8px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--s2)}
+th{padding:.7rem 1.05rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);border-bottom:1px solid var(--bd)}
+td{padding:.66rem 1.05rem;border-bottom:1px solid rgba(26,32,64,.8);font-size:.855rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(56,189,248,.02)}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:1.3rem 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.3rem 0}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:1.1rem;transition:border-color .2s}
+.card:hover{border-color:var(--bd2)}
+.ct{font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--sky);margin-bottom:.5rem}
+.card p{font-size:.81rem;margin:0;color:var(--dim)}
+
+code:not(.cb code){font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--s2);border:1px solid var(--bd);padding:.1em .42em;border-radius:4px;color:var(--teal)}
+
+/* flow diagram */
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;margin:1.4rem 0;padding:1rem 1.2rem;background:var(--s1);border:1px solid var(--bd);border-radius:10px}
+.fb{background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:.5rem .85rem;text-align:center}
+.fb .ft{font-family:'JetBrains Mono',monospace;font-size:.57rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.15rem;color:var(--dim)}
+.fb .fv{font-size:.78rem;font-weight:500;color:var(--bright)}
+.fa{color:var(--sky);font-size:.9rem;flex-shrink:0}
+
+.footer{border-top:1px solid var(--bd);padding:1.7rem 3rem;margin-left:268px;display:flex;align-items:center;justify-content:space-between;font-size:.74rem;color:var(--dim)}
+.footer .logo{font-family:'Syne',sans-serif;font-weight:800;color:var(--sky);font-size:.9rem}
+.footer-nav a{color:var(--dim);text-decoration:none;font-size:.78rem;font-family:'JetBrains Mono',monospace;transition:color .15s}
+.footer-nav a:hover{color:var(--sky)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+</style>
+</head>
+<body>
+
+<aside class="sb">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="sb-icon">🚂</div>
+      <div class="sb-brand">Node.js<span>Phần 2 — Web Server</span></div>
+    </div>
+    <div class="part-nav">
+      <p>Tất cả phần</p>
+      <div class="part-links">
+        <a href="nodejs-p1-nen-tang.html">P1 · Nền Tảng</a>
+        <a href="nodejs-p2-web-server.html" class="cur">P2 · Web Server</a>
+        <a href="nodejs-p3-database.html">P3 · Database</a>
+        <a href="nodejs-p4-production.html">P4 · Production</a>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <div class="sb-nav-label">Chương</div>
+    <ul>
+      <li><a href="#s1"><span class="ic">🌐</span>01 · HTTP Module thuần</a></li>
+      <li><a href="#s2"><span class="ic">🚂</span>02 · Express Setup</a></li>
+      <li><a href="#s3"><span class="ic">🛣️</span>03 · Routing nâng cao</a></li>
+      <li><a href="#s4"><span class="ic">⚙️</span>04 · Middleware</a></li>
+      <li><a href="#s5"><span class="ic">🔧</span>05 · REST API hoàn chỉnh</a></li>
+      <li><a href="#s6"><span class="ic">📁</span>06 · Upload File</a></li>
+      <li><a href="#s7"><span class="ic">⚡</span>07 · WebSocket & SSE</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tb-bc">nodejs / <em>p2-web-server.js</em></div>
+    <div class="pills">
+      <span class="pill">P2/4</span>
+      <span class="pill pill-i">Express 4.x</span>
+      <span class="pill" style="color:var(--teal);border-color:rgba(45,212,191,.25)">7 chương</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-bg">P2</div>
+    <div class="h-label">Phần 2 — Web Server</div>
+    <h1>Express<mark>.js</mark><br>& REST API</h1>
+    <p class="hero-desc">Xây dựng web server từ HTTP module thuần, đến Express framework đầy đủ — routing, middleware, error handling, file upload, WebSocket real-time.</p>
+    <div class="hero-tags">
+      <span class="htag">HTTP Module</span><span class="htag">Express.js</span>
+      <span class="htag">Router</span><span class="htag">Middleware Chain</span>
+      <span class="htag">REST API</span><span class="htag">CRUD</span>
+      <span class="htag">Multer</span><span class="htag">WebSocket</span><span class="htag">SSE</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- S1 -->
+    <div class="sec" id="s1">
+      <div class="sec-hd"><div class="sn">01</div>
+        <div><div class="stitle">HTTP Module thuần</div>
+        <div class="ssub">createServer, request/response, routing thủ công, URL parsing</div></div>
+      </div>
+
+      <p>Trước khi dùng Express, hãy hiểu Node.js xây dựng HTTP server như thế nào. Express chỉ là wrapper trên module <code>node:http</code> này.</p>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">HTTP Server từ đầu — đủ tính năng</span></div>
+        <pre><code><span class="kw">import</span> http <span class="kw">from</span> <span class="sv">'node:http'</span>;
+<span class="kw">import</span> { URL } <span class="kw">from</span> <span class="sv">'node:url'</span>;
+
+<span class="kw">const</span> PORT = process.env.PORT || <span class="nm">3000</span>;
+
+<span class="cm">// helper: đọc request body</span>
+<span class="kw">function</span> <span class="fn">readBody</span>(req) {
+  <span class="kw">return new</span> <span class="cl">Promise</span>((resolve, reject) => {
+    <span class="kw">let</span> body = <span class="sv">''</span>;
+    req.<span class="fn">on</span>(<span class="sv">'data'</span>, chunk => body += chunk);
+    req.<span class="fn">on</span>(<span class="sv">'end'</span>,  () => <span class="fn">resolve</span>(body));
+    req.<span class="fn">on</span>(<span class="sv">'error'</span>, reject);
+  });
+}
+
+<span class="cm">// helper: gửi JSON</span>
+<span class="kw">function</span> <span class="fn">json</span>(res, status, data) {
+  res.<span class="fn">writeHead</span>(status, {
+    <span class="sv">'Content-Type'</span>: <span class="sv">'application/json'</span>,
+    <span class="sv">'Access-Control-Allow-Origin'</span>: <span class="sv">'*'</span>
+  });
+  res.<span class="fn">end</span>(<span class="cl">JSON</span>.<span class="fn">stringify</span>(data));
+}
+
+<span class="cm">// in-memory "database"</span>
+<span class="kw">const</span> users = [
+  { id: <span class="nm">1</span>, name: <span class="sv">'Alice'</span> },
+  { id: <span class="nm">2</span>, name: <span class="sv">'Bob'</span> }
+];
+
+<span class="kw">const</span> server = http.<span class="fn">createServer</span>(<span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> url      = <span class="kw">new</span> <span class="cl">URL</span>(req.url, <span class="sv">`http://<span class="kw">${</span>req.headers.host<span class="kw">}</span>`</span>);
+  <span class="kw">const</span> path     = url.pathname;
+  <span class="kw">const</span> method   = req.method;
+
+  <span class="cm">// Regex routing để lấy :id</span>
+  <span class="kw">const</span> userById = path.<span class="fn">match</span>(<span class="re">/^\/api\/users\/(\d+)$/</span>);
+
+  <span class="kw">try</span> {
+    <span class="kw">if</span> (path === <span class="sv">'/'</span>) {
+      <span class="fn">json</span>(res, <span class="nm">200</span>, { message: <span class="sv">'Node HTTP Server'</span>, version: <span class="sv">'1.0.0'</span> });
+
+    } <span class="kw">else if</span> (path === <span class="sv">'/api/users'</span> && method === <span class="sv">'GET'</span>) {
+      <span class="kw">const</span> q = url.searchParams.<span class="fn">get</span>(<span class="sv">'name'</span>);
+      <span class="kw">const</span> filtered = q ? users.<span class="fn">filter</span>(u => u.name.<span class="fn">includes</span>(q)) : users;
+      <span class="fn">json</span>(res, <span class="nm">200</span>, filtered);
+
+    } <span class="kw">else if</span> (path === <span class="sv">'/api/users'</span> && method === <span class="sv">'POST'</span>) {
+      <span class="kw">const</span> body = <span class="kw">await</span> <span class="fn">readBody</span>(req);
+      <span class="kw">const</span> data = <span class="cl">JSON</span>.<span class="fn">parse</span>(body);
+      <span class="kw">const</span> newUser = { id: Date.<span class="fn">now</span>(), ...data };
+      users.<span class="fn">push</span>(newUser);
+      <span class="fn">json</span>(res, <span class="nm">201</span>, newUser);
+
+    } <span class="kw">else if</span> (userById && method === <span class="sv">'GET'</span>) {
+      <span class="kw">const</span> user = users.<span class="fn">find</span>(u => u.id === +userById[<span class="nm">1</span>]);
+      user ? <span class="fn">json</span>(res, <span class="nm">200</span>, user) : <span class="fn">json</span>(res, <span class="nm">404</span>, { error: <span class="sv">'Not found'</span> });
+
+    } <span class="kw">else if</span> (userById && method === <span class="sv">'DELETE'</span>) {
+      <span class="kw">const</span> idx = users.<span class="fn">findIndex</span>(u => u.id === +userById[<span class="nm">1</span>]);
+      <span class="kw">if</span> (idx === -<span class="nm">1</span>) <span class="kw">return</span> <span class="fn">json</span>(res, <span class="nm">404</span>, { error: <span class="sv">'Not found'</span> });
+      users.<span class="fn">splice</span>(idx, <span class="nm">1</span>);
+      res.<span class="fn">writeHead</span>(<span class="nm">204</span>); res.<span class="fn">end</span>();
+
+    } <span class="kw">else</span> {
+      <span class="fn">json</span>(res, <span class="nm">404</span>, { error: <span class="sv">'Route not found'</span> });
+    }
+  } <span class="kw">catch</span> (err) {
+    <span class="fn">json</span>(res, <span class="nm">500</span>, { error: err.message });
+  }
+});
+
+server.<span class="fn">listen</span>(PORT, () => console.<span class="fn">log</span>(<span class="sv">`🚀 http://localhost:<span class="kw">${</span>PORT<span class="kw">}</span>`</span>));
+
+<span class="cm">// Graceful shutdown</span>
+<span class="kw">const</span> <span class="fn">shutdown</span> = () => server.<span class="fn">close</span>(() => process.<span class="fn">exit</span>(<span class="nm">0</span>));
+process.<span class="fn">on</span>(<span class="sv">'SIGTERM'</span>, shutdown);
+process.<span class="fn">on</span>(<span class="sv">'SIGINT'</span>,  shutdown);</code></pre>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="sec" id="s2">
+      <div class="sec-hd"><div class="sn">02</div>
+        <div><div class="stitle">Express.js Setup</div>
+        <div class="ssub">Cài đặt, cấu hình, middleware cơ bản, app.js + index.js tách biệt</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Cài đặt & cấu trúc project</span><span class="cb-tag">shell</span></div>
+        <pre><code><span class="sh">npm init -y</span>
+<span class="sh">npm install express cors helmet morgan express-rate-limit dotenv</span>
+<span class="sh">npm install -D nodemon</span>
+
+<span class="cm"># Cấu trúc project chuẩn</span>
+<span class="sh">src/
+  index.js          </span><span class="cm"># entry point, khởi động server</span>
+<span class="sh">  app.js            </span><span class="cm"># express app config (export để test)</span>
+<span class="sh">  routes/           </span><span class="cm"># router files</span>
+<span class="sh">  controllers/      </span><span class="cm"># business logic</span>
+<span class="sh">  middleware/       </span><span class="cm"># custom middleware</span>
+<span class="sh">  models/           </span><span class="cm"># database models</span>
+<span class="sh">  services/         </span><span class="cm"># external services</span>
+<span class="sh">  utils/            </span><span class="cm"># helpers</span>
+<span class="sh">  config/           </span><span class="cm"># configuration</span></code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">src/app.js — Express config đầy đủ</span></div>
+        <pre><code><span class="kw">import</span> express    <span class="kw">from</span> <span class="sv">'express'</span>;
+<span class="kw">import</span> cors       <span class="kw">from</span> <span class="sv">'cors'</span>;
+<span class="kw">import</span> helmet     <span class="kw">from</span> <span class="sv">'helmet'</span>;
+<span class="kw">import</span> morgan     <span class="kw">from</span> <span class="sv">'morgan'</span>;
+<span class="kw">import</span> rateLimit  <span class="kw">from</span> <span class="sv">'express-rate-limit'</span>;
+<span class="kw">import</span> cookieParser <span class="kw">from</span> <span class="sv">'cookie-parser'</span>;
+
+<span class="kw">import</span> userRoutes    <span class="kw">from</span> <span class="sv">'./routes/user.routes.js'</span>;
+<span class="kw">import</span> productRoutes <span class="kw">from</span> <span class="sv">'./routes/product.routes.js'</span>;
+<span class="kw">import</span> authRoutes    <span class="kw">from</span> <span class="sv">'./routes/auth.routes.js'</span>;
+<span class="kw">import</span> { errorHandler } <span class="kw">from</span> <span class="sv">'./middleware/errorHandler.js'</span>;
+<span class="kw">import</span> { notFound }    <span class="kw">from</span> <span class="sv">'./middleware/notFound.js'</span>;
+
+<span class="kw">const</span> app = <span class="fn">express</span>();
+
+<span class="cm">// ── Security ──</span>
+app.<span class="fn">use</span>(<span class="fn">helmet</span>());
+app.<span class="fn">use</span>(<span class="fn">cors</span>({
+  origin: process.env.CORS_ORIGINS?.<span class="fn">split</span>(<span class="sv">','</span>) || <span class="sv">'http://localhost:5173'</span>,
+  credentials: <span class="kw">true</span>,
+  methods: [<span class="sv">'GET'</span>, <span class="sv">'POST'</span>, <span class="sv">'PUT'</span>, <span class="sv">'PATCH'</span>, <span class="sv">'DELETE'</span>],
+  allowedHeaders: [<span class="sv">'Content-Type'</span>, <span class="sv">'Authorization'</span>]
+}));
+
+<span class="cm">// ── Rate Limiting ──</span>
+<span class="kw">const</span> limiter = <span class="fn">rateLimit</span>({
+  windowMs: <span class="nm">15</span> * <span class="nm">60</span> * <span class="nm">1000</span>,  <span class="cm">// 15 phút</span>
+  max: <span class="nm">100</span>,
+  standardHeaders: <span class="kw">true</span>,
+  legacyHeaders: <span class="kw">false</span>,
+  message: { error: <span class="sv">'Too many requests, please try again later.'</span> }
+});
+app.<span class="fn">use</span>(<span class="sv">'/api'</span>, limiter);
+
+<span class="kw">const</span> authLimiter = <span class="fn">rateLimit</span>({
+  windowMs: <span class="nm">15</span> * <span class="nm">60</span> * <span class="nm">1000</span>,
+  max: <span class="nm">10</span>,   <span class="cm">// strict hơn cho login/register</span>
+  message: { error: <span class="sv">'Too many auth attempts'</span> }
+});
+
+<span class="cm">// ── Parsing ──</span>
+app.<span class="fn">use</span>(express.<span class="fn">json</span>({ limit: <span class="sv">'10mb'</span> }));
+app.<span class="fn">use</span>(express.<span class="fn">urlencoded</span>({ extended: <span class="kw">true</span> }));
+app.<span class="fn">use</span>(<span class="fn">cookieParser</span>());
+
+<span class="cm">// ── Logging ──</span>
+<span class="kw">if</span> (process.env.NODE_ENV !== <span class="sv">'test'</span>) {
+  app.<span class="fn">use</span>(<span class="fn">morgan</span>(<span class="sv">'dev'</span>));
+}
+
+<span class="cm">// ── Static files ──</span>
+app.<span class="fn">use</span>(<span class="sv">'/uploads'</span>, express.<span class="fn">static</span>(<span class="sv">'uploads'</span>));
+app.<span class="fn">use</span>(<span class="sv">'/public'</span>,  express.<span class="fn">static</span>(<span class="sv">'public'</span>));
+
+<span class="cm">// ── Health check ──</span>
+app.<span class="fn">get</span>(<span class="sv">'/health'</span>, (req, res) =>
+  res.<span class="fn">json</span>({ status: <span class="sv">'ok'</span>, uptime: process.<span class="fn">uptime</span>(), timestamp: <span class="kw">new</span> <span class="cl">Date</span>() }));
+
+<span class="cm">// ── Routes ──</span>
+app.<span class="fn">use</span>(<span class="sv">'/api/auth'</span>,     authLimiter, authRoutes);
+app.<span class="fn">use</span>(<span class="sv">'/api/users'</span>,    userRoutes);
+app.<span class="fn">use</span>(<span class="sv">'/api/products'</span>, productRoutes);
+
+<span class="cm">// ── 404 & Error handlers (phải ở cuối!) ──</span>
+app.<span class="fn">use</span>(notFound);
+app.<span class="fn">use</span>(errorHandler);
+
+<span class="kw">export default</span> app;</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">src/index.js — server entry point</span></div>
+        <pre><code><span class="kw">import</span> <span class="sv">'dotenv/config'</span>;
+<span class="kw">import</span> app <span class="kw">from</span> <span class="sv">'./app.js'</span>;
+<span class="kw">import</span> { connectDB } <span class="kw">from</span> <span class="sv">'./config/database.js'</span>;
+
+<span class="kw">const</span> PORT = process.env.PORT || <span class="nm">4000</span>;
+
+<span class="kw">async function</span> <span class="fn">bootstrap</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">await</span> <span class="fn">connectDB</span>();
+    <span class="kw">const</span> server = app.<span class="fn">listen</span>(PORT, () => {
+      console.<span class="fn">log</span>(<span class="sv">`
+  🟢 Server running
+  📍 http://localhost:<span class="kw">${</span>PORT<span class="kw">}</span>
+  🌍 ENV: <span class="kw">${</span>process.env.NODE_ENV || <span class="sv">'development'</span><span class="kw">}</span>
+      `</span>);
+    });
+
+    <span class="kw">const</span> <span class="fn">shutdown</span> = (signal) => {
+      console.<span class="fn">log</span>(<span class="sv">`\n<span class="kw">${</span>signal<span class="kw">}</span> — shutting down...`</span>);
+      server.<span class="fn">close</span>(() => process.<span class="fn">exit</span>(<span class="nm">0</span>));
+    };
+    process.<span class="fn">on</span>(<span class="sv">'SIGTERM'</span>, () => <span class="fn">shutdown</span>(<span class="sv">'SIGTERM'</span>));
+    process.<span class="fn">on</span>(<span class="sv">'SIGINT'</span>,  () => <span class="fn">shutdown</span>(<span class="sv">'SIGINT'</span>));
+    process.<span class="fn">on</span>(<span class="sv">'unhandledRejection'</span>, (reason) => {
+      console.<span class="fn">error</span>(<span class="sv">'Unhandled Rejection:'</span>, reason);
+      process.<span class="fn">exit</span>(<span class="nm">1</span>);
+    });
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(<span class="sv">'❌ Bootstrap failed:'</span>, err);
+    process.<span class="fn">exit</span>(<span class="nm">1</span>);
+  }
+}
+
+<span class="fn">bootstrap</span>();</code></pre>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="sec" id="s3">
+      <div class="sec-hd"><div class="sn">03</div>
+        <div><div class="stitle">Routing Nâng Cao</div>
+        <div class="ssub">Router, params, query, chaining, route groups, dynamic segments</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Express Router — đầy đủ</span></div>
+        <pre><code><span class="kw">import</span> { Router } <span class="kw">from</span> <span class="sv">'express'</span>;
+<span class="kw">import</span> { authenticate, authorize } <span class="kw">from</span> <span class="sv">'../middleware/auth.js'</span>;
+<span class="kw">import</span> * <span class="kw">as</span> ctrl <span class="kw">from</span> <span class="sv">'../controllers/product.controller.js'</span>;
+
+<span class="kw">const</span> router = <span class="fn">Router</span>();
+
+<span class="cm">// ── Route params ──</span>
+router.<span class="fn">get</span>(<span class="sv">'/:id'</span>, ctrl.getById);
+router.<span class="fn">get</span>(<span class="sv">'/:id/reviews'</span>, ctrl.getReviews);      <span class="cm">// nested</span>
+router.<span class="fn">get</span>(<span class="sv">'/:year(\\d{4})/:month(\\d{2})'</span>, ctrl.getByDate); <span class="cm">// regex pattern</span>
+
+<span class="cm">// ── router.param — tiền xử lý param ──</span>
+router.<span class="fn">param</span>(<span class="sv">'id'</span>, <span class="kw">async</span> (req, res, next, id) => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> product = <span class="kw">await</span> Product.<span class="fn">findById</span>(id);
+    <span class="kw">if</span> (!product) <span class="kw">return</span> res.<span class="fn">status</span>(<span class="nm">404</span>).<span class="fn">json</span>({ error: <span class="sv">'Product not found'</span> });
+    req.product = product;  <span class="cm">// gắn vào req để controller dùng</span>
+    <span class="fn">next</span>();
+  } <span class="kw">catch</span> (err) { <span class="fn">next</span>(err); }
+});
+
+<span class="cm">// ── Route chaining ──</span>
+router.<span class="fn">route</span>(<span class="sv">'/'</span>)
+  .<span class="fn">get</span>(ctrl.getAll)
+  .<span class="fn">post</span>(authenticate, ctrl.create);
+
+router.<span class="fn">route</span>(<span class="sv">'/:id'</span>)
+  .<span class="fn">get</span>(ctrl.getById)
+  .<span class="fn">put</span>(authenticate, ctrl.update)
+  .<span class="fn">patch</span>(authenticate, ctrl.partialUpdate)
+  .<span class="fn">delete</span>(authenticate, <span class="fn">authorize</span>(<span class="sv">'admin'</span>), ctrl.remove);
+
+<span class="kw">export default</span> router;
+
+<span class="cm">// ── Query string ──</span>
+<span class="cm">// GET /api/products?page=2&limit=10&sort=-price&category=phone&minPrice=100</span>
+app.<span class="fn">get</span>(<span class="sv">'/api/products'</span>, (req, res) => {
+  <span class="kw">const</span> {
+    page = <span class="nm">1</span>, limit = <span class="nm">10</span>,
+    sort = <span class="sv">'createdAt'</span>,
+    category,
+    minPrice, maxPrice,
+    q   <span class="cm">// search query</span>
+  } = req.query;
+
+  console.<span class="fn">log</span>({ page, limit, sort, category, minPrice, maxPrice, q });
+  res.<span class="fn">json</span>({ page: +page, limit: +limit });
+});
+
+<span class="cm">// ── Nhiều middleware trên 1 route ──</span>
+router.<span class="fn">post</span>(<span class="sv">'/admin/products'</span>,
+  authenticate,
+  <span class="fn">authorize</span>(<span class="sv">'admin'</span>, <span class="sv">'manager'</span>),
+  <span class="fn">validate</span>(createProductSchema),
+  <span class="fn">checkDuplicateSku</span>,
+  ctrl.create
+);</code></pre>
+      </div>
+    </div>
+
+    <!-- S4 -->
+    <div class="sec" id="s4">
+      <div class="sec-hd"><div class="sn">04</div>
+        <div><div class="stitle">Middleware Chain</div>
+        <div class="ssub">Custom middleware, auth, logging, error handling, async wrapper</div></div>
+      </div>
+
+      <div class="flow">
+        <div class="fb"><div class="ft">HTTP In</div><div class="fv">Request</div></div>
+        <span class="fa">→</span>
+        <div class="fb"><div class="ft" style="color:var(--lime)">Global MW</div><div class="fv">cors/helmet</div></div>
+        <span class="fa">→</span>
+        <div class="fb"><div class="ft" style="color:var(--lime)">Auth MW</div><div class="fv">verifyJWT</div></div>
+        <span class="fa">→</span>
+        <div class="fb"><div class="ft" style="color:var(--lime)">Validate MW</div><div class="fv">Zod/Joi</div></div>
+        <span class="fa">→</span>
+        <div class="fb"><div class="ft" style="color:var(--sky)">Controller</div><div class="fv">Business logic</div></div>
+        <span class="fa">→</span>
+        <div class="fb"><div class="ft" style="color:var(--rose)">Error MW</div><div class="fv">4 params</div></div>
+        <span class="fa">→</span>
+        <div class="fb"><div class="ft">HTTP Out</div><div class="fv">Response</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">middleware/auth.js</span></div>
+        <pre><code><span class="kw">import</span> jwt <span class="kw">from</span> <span class="sv">'jsonwebtoken'</span>;
+<span class="kw">import</span> User <span class="kw">from</span> <span class="sv">'../models/User.js'</span>;
+
+<span class="cm">// ── authenticate ──</span>
+<span class="kw">export const</span> <span class="fn">authenticate</span> = <span class="kw">async</span> (req, res, next) => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> token = req.headers.authorization?.<span class="fn">replace</span>(<span class="sv">'Bearer '</span>, <span class="sv">''</span>)
+                  || req.cookies?.accessToken;
+
+    <span class="kw">if</span> (!token) <span class="kw">return</span> res.<span class="fn">status</span>(<span class="nm">401</span>).<span class="fn">json</span>({ error: <span class="sv">'No token provided'</span> });
+
+    <span class="kw">const</span> decoded = jwt.<span class="fn">verify</span>(token, process.env.JWT_SECRET);
+
+    <span class="cm">// Optional: kiểm tra user còn tồn tại không</span>
+    <span class="kw">const</span> user = <span class="kw">await</span> User.<span class="fn">findById</span>(decoded.id).<span class="fn">select</span>(<span class="sv">'-password'</span>);
+    <span class="kw">if</span> (!user) <span class="kw">return</span> res.<span class="fn">status</span>(<span class="nm">401</span>).<span class="fn">json</span>({ error: <span class="sv">'User no longer exists'</span> });
+
+    req.user = user;
+    <span class="fn">next</span>();
+  } <span class="kw">catch</span> (err) {
+    <span class="kw">if</span> (err.name === <span class="sv">'TokenExpiredError'</span>)
+      <span class="kw">return</span> res.<span class="fn">status</span>(<span class="nm">401</span>).<span class="fn">json</span>({ error: <span class="sv">'Token expired'</span>, code: <span class="sv">'TOKEN_EXPIRED'</span> });
+    res.<span class="fn">status</span>(<span class="nm">401</span>).<span class="fn">json</span>({ error: <span class="sv">'Invalid token'</span> });
+  }
+};
+
+<span class="cm">// ── authorize (role-based) ──</span>
+<span class="kw">export const</span> <span class="fn">authorize</span> = (...roles) => (req, res, next) => {
+  <span class="kw">if</span> (!roles.<span class="fn">includes</span>(req.user?.role))
+    <span class="kw">return</span> res.<span class="fn">status</span>(<span class="nm">403</span>).<span class="fn">json</span>({
+      error: <span class="sv">'Forbidden'</span>,
+      required: roles,
+      current: req.user?.role
+    });
+  <span class="fn">next</span>();
+};
+
+<span class="cm">// ── optional auth (public routes với user info nếu có) ──</span>
+<span class="kw">export const</span> <span class="fn">optionalAuth</span> = (req, res, next) => {
+  <span class="kw">const</span> token = req.headers.authorization?.<span class="fn">replace</span>(<span class="sv">'Bearer '</span>, <span class="sv">''</span>);
+  <span class="kw">if</span> (!token) <span class="kw">return</span> <span class="fn">next</span>();
+  <span class="kw">try</span> { req.user = jwt.<span class="fn">verify</span>(token, process.env.JWT_SECRET); } <span class="kw">catch</span> {}
+  <span class="fn">next</span>();
+};</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">middleware/errorHandler.js & asyncHandler</span></div>
+        <pre><code><span class="cm">// ── AppError class ──</span>
+<span class="kw">export class</span> <span class="cl">AppError</span> <span class="kw">extends</span> <span class="cl">Error</span> {
+  <span class="fn">constructor</span>(message, statusCode = <span class="nm">500</span>, code) {
+    <span class="kw">super</span>(message);
+    this.statusCode = statusCode;
+    this.code = code;
+    this.isOperational = <span class="kw">true</span>;
+    <span class="cl">Error</span>.<span class="fn">captureStackTrace</span>(<span class="kw">this</span>, this.constructor);
+  }
+}
+
+<span class="cm">// ── asyncHandler — bọc async controller, auto catch error ──</span>
+<span class="kw">export const</span> asyncHandler = (fn) => (req, res, next) =>
+  <span class="cl">Promise</span>.<span class="fn">resolve</span>(<span class="fn">fn</span>(req, res, next)).<span class="fn">catch</span>(next);
+
+<span class="cm">// ── notFound middleware ──</span>
+<span class="kw">export const</span> <span class="fn">notFound</span> = (req, res) =>
+  res.<span class="fn">status</span>(<span class="nm">404</span>).<span class="fn">json</span>({ error: <span class="sv">`Cannot <span class="kw">${</span>req.method<span class="kw">}</span> <span class="kw">${</span>req.path<span class="kw">}</span>`</span> });
+
+<span class="cm">// ── Global error handler (PHẢI CÓ 4 THAM SỐ!) ──</span>
+<span class="kw">export const</span> <span class="fn">errorHandler</span> = (err, req, res, next) => {
+  <span class="kw">let</span> { statusCode = <span class="nm">500</span>, message, code } = err;
+
+  <span class="cm">// Mongoose validation error</span>
+  <span class="kw">if</span> (err.name === <span class="sv">'ValidationError'</span>) {
+    statusCode = <span class="nm">400</span>;
+    message = <span class="cl">Object</span>.<span class="fn">values</span>(err.errors).<span class="fn">map</span>(e => e.message).<span class="fn">join</span>(<span class="sv">', '</span>);
+  }
+  <span class="cm">// Mongoose duplicate key</span>
+  <span class="kw">if</span> (err.code === <span class="nm">11000</span>) {
+    statusCode = <span class="nm">409</span>;
+    <span class="kw">const</span> field = <span class="cl">Object</span>.<span class="fn">keys</span>(err.keyValue)[<span class="nm">0</span>];
+    message = <span class="sv">`<span class="kw">${</span>field<span class="kw">}</span> already exists`</span>;
+  }
+  <span class="cm">// Mongoose cast error (invalid ObjectId)</span>
+  <span class="kw">if</span> (err.name === <span class="sv">'CastError'</span>) { statusCode = <span class="nm">400</span>; message = <span class="sv">'Invalid ID format'</span>; }
+  <span class="cm">// JWT errors</span>
+  <span class="kw">if</span> (err.name === <span class="sv">'JsonWebTokenError'</span>)  { statusCode = <span class="nm">401</span>; message = <span class="sv">'Invalid token'</span>; }
+  <span class="kw">if</span> (err.name === <span class="sv">'TokenExpiredError'</span>)  { statusCode = <span class="nm">401</span>; message = <span class="sv">'Token expired'</span>; }
+
+  <span class="kw">if</span> (process.env.NODE_ENV !== <span class="sv">'test'</span>) console.<span class="fn">error</span>(err);
+
+  res.<span class="fn">status</span>(statusCode).<span class="fn">json</span>({
+    error: message || <span class="sv">'Internal Server Error'</span>,
+    ...(code && { code }),
+    ...(process.env.NODE_ENV === <span class="sv">'development'</span> && {
+      stack: err.stack,
+      originalError: err.message
+    })
+  });
+};</code></pre>
+      </div>
+    </div>
+
+    <!-- S5 -->
+    <div class="sec" id="s5">
+      <div class="sec-hd"><div class="sn">05</div>
+        <div><div class="stitle">REST API Hoàn Chỉnh</div>
+        <div class="ssub">Controller pattern, CRUD, pagination, filtering, sorting, response format chuẩn</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">controllers/product.controller.js</span></div>
+        <pre><code><span class="kw">import</span> Product <span class="kw">from</span> <span class="sv">'../models/Product.js'</span>;
+<span class="kw">import</span> { asyncHandler, AppError } <span class="kw">from</span> <span class="sv">'../middleware/errorHandler.js'</span>;
+
+<span class="cm">// ── GET /api/products — có pagination + filtering + sorting ──</span>
+<span class="kw">export const</span> getAll = <span class="fn">asyncHandler</span>(<span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> {
+    page = <span class="nm">1</span>, limit = <span class="nm">10</span>,
+    sort = <span class="sv">'-createdAt'</span>,
+    name, category, minPrice, maxPrice,
+    inStock
+  } = req.query;
+
+  <span class="cm">// Build filter</span>
+  <span class="kw">const</span> filter = {};
+  <span class="kw">if</span> (name)     filter.name     = <span class="kw">new</span> <span class="cl">RegExp</span>(name, <span class="sv">'i'</span>);
+  <span class="kw">if</span> (category) filter.category = category;
+  <span class="kw">if</span> (inStock !== <span class="kw">undefined</span>) filter.inStock = inStock === <span class="sv">'true'</span>;
+  <span class="kw">if</span> (minPrice || maxPrice) {
+    filter.price = {};
+    <span class="kw">if</span> (minPrice) filter.price.$gte = +minPrice;
+    <span class="kw">if</span> (maxPrice) filter.price.$lte = +maxPrice;
+  }
+
+  <span class="kw">const</span> pageNum  = <span class="cl">Math</span>.<span class="fn">max</span>(<span class="nm">1</span>, +page);
+  <span class="kw">const</span> limitNum = <span class="cl">Math</span>.<span class="fn">min</span>(<span class="nm">100</span>, <span class="cl">Math</span>.<span class="fn">max</span>(<span class="nm">1</span>, +limit));
+  <span class="kw">const</span> skip     = (pageNum - <span class="nm">1</span>) * limitNum;
+
+  <span class="kw">const</span> [products, total] = <span class="kw">await</span> <span class="cl">Promise</span>.<span class="fn">all</span>([
+    Product.<span class="fn">find</span>(filter)
+      .<span class="fn">sort</span>(sort).<span class="fn">skip</span>(skip).<span class="fn">limit</span>(limitNum)
+      .<span class="fn">populate</span>(<span class="sv">'category'</span>, <span class="sv">'name slug'</span>)
+      .<span class="fn">lean</span>(),
+    Product.<span class="fn">countDocuments</span>(filter)
+  ]);
+
+  res.<span class="fn">json</span>({
+    success: <span class="kw">true</span>,
+    data: products,
+    pagination: {
+      page: pageNum, limit: limitNum, total,
+      totalPages: <span class="cl">Math</span>.<span class="fn">ceil</span>(total / limitNum),
+      hasNext: skip + limitNum < total,
+      hasPrev: pageNum > <span class="nm">1</span>
+    }
+  });
+});
+
+<span class="cm">// ── GET /api/products/:id ──</span>
+<span class="kw">export const</span> getById = <span class="fn">asyncHandler</span>(<span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> product = <span class="kw">await</span> Product.<span class="fn">findById</span>(req.params.id)
+    .<span class="fn">populate</span>(<span class="sv">'reviews'</span>);
+  <span class="kw">if</span> (!product) <span class="kw">throw new</span> <span class="fn">AppError</span>(<span class="sv">'Product not found'</span>, <span class="nm">404</span>);
+  res.<span class="fn">json</span>({ success: <span class="kw">true</span>, data: product });
+});
+
+<span class="cm">// ── POST /api/products ──</span>
+<span class="kw">export const</span> create = <span class="fn">asyncHandler</span>(<span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> product = <span class="kw">await</span> Product.<span class="fn">create</span>({
+    ...req.body,
+    createdBy: req.user._id
+  });
+  res.<span class="fn">status</span>(<span class="nm">201</span>).<span class="fn">json</span>({ success: <span class="kw">true</span>, data: product });
+});
+
+<span class="cm">// ── PATCH /api/products/:id — partial update ──</span>
+<span class="kw">export const</span> update = <span class="fn">asyncHandler</span>(<span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> product = <span class="kw">await</span> Product.<span class="fn">findByIdAndUpdate</span>(
+    req.params.id,
+    { $set: req.body },
+    { <span class="kw">new</span>: <span class="kw">true</span>, runValidators: <span class="kw">true</span> }
+  );
+  <span class="kw">if</span> (!product) <span class="kw">throw new</span> <span class="fn">AppError</span>(<span class="sv">'Product not found'</span>, <span class="nm">404</span>);
+  res.<span class="fn">json</span>({ success: <span class="kw">true</span>, data: product });
+});
+
+<span class="cm">// ── DELETE /api/products/:id ──</span>
+<span class="kw">export const</span> remove = <span class="fn">asyncHandler</span>(<span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> product = <span class="kw">await</span> Product.<span class="fn">findByIdAndDelete</span>(req.params.id);
+  <span class="kw">if</span> (!product) <span class="kw">throw new</span> <span class="fn">AppError</span>(<span class="sv">'Product not found'</span>, <span class="nm">404</span>);
+  res.<span class="fn">status</span>(<span class="nm">204</span>).<span class="fn">end</span>();
+});</code></pre>
+      </div>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>Method</th><th>Route</th><th>Action</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET</code></td><td><code>/api/products</code></td><td>Lấy danh sách (có filter/page)</td><td>200</td></tr>
+            <tr><td><code>GET</code></td><td><code>/api/products/:id</code></td><td>Lấy 1 item theo ID</td><td>200 / 404</td></tr>
+            <tr><td><code>POST</code></td><td><code>/api/products</code></td><td>Tạo mới</td><td>201</td></tr>
+            <tr><td><code>PUT</code></td><td><code>/api/products/:id</code></td><td>Replace hoàn toàn</td><td>200 / 404</td></tr>
+            <tr><td><code>PATCH</code></td><td><code>/api/products/:id</code></td><td>Cập nhật một phần</td><td>200 / 404</td></tr>
+            <tr><td><code>DELETE</code></td><td><code>/api/products/:id</code></td><td>Xóa</td><td>204 / 404</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- S6 -->
+    <div class="sec" id="s6">
+      <div class="sec-hd"><div class="sn">06</div>
+        <div><div class="stitle">Upload File với Multer</div>
+        <div class="ssub">Disk storage, memory storage, filter type, resize ảnh với Sharp</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">middleware/upload.js — Multer config</span></div>
+        <pre><code><span class="kw">import</span> multer <span class="kw">from</span> <span class="sv">'multer'</span>;
+<span class="kw">import</span> sharp  <span class="kw">from</span> <span class="sv">'sharp'</span>;
+<span class="kw">import</span> path   <span class="kw">from</span> <span class="sv">'node:path'</span>;
+<span class="kw">import</span> { mkdir } <span class="kw">from</span> <span class="sv">'node:fs/promises'</span>;
+<span class="kw">import</span> { randomUUID } <span class="kw">from</span> <span class="sv">'node:crypto'</span>;
+
+<span class="cm">// ── Disk Storage (lưu file trực tiếp) ──</span>
+<span class="kw">const</span> diskStorage = multer.<span class="fn">diskStorage</span>({
+  destination: <span class="kw">async</span> (req, file, cb) => {
+    <span class="kw">const</span> dir = <span class="sv">`uploads/<span class="kw">${</span><span class="kw">new</span> <span class="cl">Date</span>().<span class="fn">getFullYear</span>()<span class="kw">}</span>/<span class="kw">${</span>String(<span class="kw">new</span> <span class="cl">Date</span>().<span class="fn">getMonth</span>() + <span class="nm">1</span>).<span class="fn">padStart</span>(<span class="nm">2</span>,<span class="sv">'0'</span>)<span class="kw">}</span>`</span>;
+    <span class="kw">await</span> <span class="fn">mkdir</span>(dir, { recursive: <span class="kw">true</span> });
+    <span class="fn">cb</span>(<span class="kw">null</span>, dir);
+  },
+  filename: (req, file, cb) => {
+    <span class="kw">const</span> ext = path.<span class="fn">extname</span>(file.originalname).<span class="fn">toLowerCase</span>();
+    <span class="fn">cb</span>(<span class="kw">null</span>, <span class="sv">`<span class="kw">${</span><span class="fn">randomUUID</span>()<span class="kw">}</span><span class="kw">${</span>ext<span class="kw">}</span>`</span>);
+  }
+});
+
+<span class="cm">// ── Memory Storage (xử lý trong bộ nhớ, dùng với Sharp) ──</span>
+<span class="kw">const</span> memoryStorage = multer.<span class="fn">memoryStorage</span>();
+
+<span class="cm">// ── File filter ──</span>
+<span class="kw">const</span> imageFilter = (req, file, cb) => {
+  <span class="kw">const</span> allowed = [<span class="sv">'image/jpeg'</span>, <span class="sv">'image/png'</span>, <span class="sv">'image/webp'</span>, <span class="sv">'image/gif'</span>];
+  <span class="kw">if</span> (allowed.<span class="fn">includes</span>(file.mimetype)) <span class="fn">cb</span>(<span class="kw">null</span>, <span class="kw">true</span>);
+  <span class="kw">else</span> <span class="fn">cb</span>(<span class="kw">new</span> <span class="fn">AppError</span>(<span class="sv">'Only images are allowed'</span>, <span class="nm">400</span>));
+};
+
+<span class="kw">const</span> docFilter = (req, file, cb) => {
+  <span class="kw">const</span> allowed = [<span class="sv">'application/pdf'</span>, <span class="sv">'application/msword'</span>,
+    <span class="sv">'application/vnd.openxmlformats-officedocument.wordprocessingml.document'</span>];
+  allowed.<span class="fn">includes</span>(file.mimetype) ? <span class="fn">cb</span>(<span class="kw">null</span>, <span class="kw">true</span>) : <span class="fn">cb</span>(<span class="kw">new</span> <span class="fn">AppError</span>(<span class="sv">'Only docs'</span>, <span class="nm">400</span>));
+};
+
+<span class="cm">// ── Exports ──</span>
+<span class="kw">export const</span> uploadImage = <span class="fn">multer</span>({
+  storage: memoryStorage, fileFilter: imageFilter,
+  limits: { fileSize: <span class="nm">5</span> * <span class="nm">1024</span> * <span class="nm">1024</span> }  <span class="cm">// 5MB</span>
+});
+
+<span class="kw">export const</span> uploadDoc = <span class="fn">multer</span>({
+  storage: diskStorage, fileFilter: docFilter,
+  limits: { fileSize: <span class="nm">20</span> * <span class="nm">1024</span> * <span class="nm">1024</span> }  <span class="cm">// 20MB</span>
+});
+
+<span class="cm">// ── Middleware xử lý ảnh với Sharp ──</span>
+<span class="kw">export const</span> <span class="fn">processImage</span> = <span class="kw">async</span> (req, res, next) => {
+  <span class="kw">if</span> (!req.file) <span class="kw">return</span> <span class="fn">next</span>();
+  <span class="kw">try</span> {
+    <span class="kw">const</span> filename = <span class="sv">`<span class="kw">${</span><span class="fn">randomUUID</span>()<span class="kw">}</span>.webp`</span>;
+    <span class="kw">const</span> dir = <span class="sv">'uploads/images'</span>;
+    <span class="kw">await</span> <span class="fn">mkdir</span>(dir, { recursive: <span class="kw">true</span> });
+
+    <span class="kw">await</span> sharp(req.file.buffer)
+      .<span class="fn">resize</span>(<span class="nm">800</span>, <span class="nm">800</span>, { fit: <span class="sv">'inside'</span>, withoutEnlargement: <span class="kw">true</span> })
+      .<span class="fn">webp</span>({ quality: <span class="nm">85</span> })
+      .<span class="fn">toFile</span>(<span class="sv">`<span class="kw">${</span>dir<span class="kw">}</span>/<span class="kw">${</span>filename<span class="kw">}</span>`</span>);
+
+    req.file.savedPath = <span class="sv">`<span class="kw">${</span>dir<span class="kw">}</span>/<span class="kw">${</span>filename<span class="kw">}</span>`</span>;
+    req.file.url = <span class="sv">`/uploads/images/<span class="kw">${</span>filename<span class="kw">}</span>`</span>;
+    <span class="fn">next</span>();
+  } <span class="kw">catch</span> (err) { <span class="fn">next</span>(err); }
+};
+
+<span class="cm">// ── Routes dùng upload ──</span>
+<span class="cm">// router.post('/avatar', uploadImage.single('avatar'), processImage, updateAvatar)</span>
+<span class="cm">// router.post('/gallery', uploadImage.array('photos', 10), processImages, saveGallery)</span>
+<span class="cm">// router.post('/docs', uploadDoc.fields([{name:'cv'},{name:'transcript'}]), saveDocs)</span></code></pre>
+      </div>
+    </div>
+
+    <!-- S7 -->
+    <div class="sec" id="s7">
+      <div class="sec-hd"><div class="sn">07</div>
+        <div><div class="stitle">WebSocket & Server-Sent Events</div>
+        <div class="ssub">Socket.io, ws, SSE — real-time communication</div></div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ct">WebSocket (2 chiều)</div>
+          <p>Client ↔ Server. Dùng cho chat, game real-time, collaborative editing, notifications 2 chiều.</p>
+        </div>
+        <div class="card">
+          <div class="ct">SSE — Server-Sent Events (1 chiều)</div>
+          <p>Server → Client. Dùng cho live feed, progress tracking, notifications 1 chiều. Đơn giản hơn WebSocket.</p>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Socket.io — Chat real-time</span></div>
+        <pre><code><span class="kw">import</span> { createServer } <span class="kw">from</span> <span class="sv">'node:http'</span>;
+<span class="kw">import</span> { Server }       <span class="kw">from</span> <span class="sv">'socket.io'</span>;
+<span class="kw">import</span> app              <span class="kw">from</span> <span class="sv">'./app.js'</span>;
+<span class="kw">import</span> jwt              <span class="kw">from</span> <span class="sv">'jsonwebtoken'</span>;
+
+<span class="kw">const</span> httpServer = <span class="fn">createServer</span>(app);
+<span class="kw">const</span> io = <span class="kw">new</span> <span class="fn">Server</span>(httpServer, {
+  cors: { origin: process.env.CLIENT_URL, credentials: <span class="kw">true</span> }
+});
+
+<span class="cm">// ── Middleware xác thực socket ──</span>
+io.<span class="fn">use</span>((socket, next) => {
+  <span class="kw">const</span> token = socket.handshake.auth?.token;
+  <span class="kw">if</span> (!token) <span class="kw">return</span> <span class="fn">next</span>(<span class="kw">new</span> <span class="cl">Error</span>(<span class="sv">'Unauthorized'</span>));
+  <span class="kw">try</span> {
+    socket.user = jwt.<span class="fn">verify</span>(token, process.env.JWT_SECRET);
+    <span class="fn">next</span>();
+  } <span class="kw">catch</span> { <span class="fn">next</span>(<span class="kw">new</span> <span class="cl">Error</span>(<span class="sv">'Invalid token'</span>)); }
+});
+
+<span class="kw">const</span> onlineUsers = <span class="kw">new</span> <span class="cl">Map</span>(); <span class="cm">// userId → socketId</span>
+
+io.<span class="fn">on</span>(<span class="sv">'connection'</span>, (socket) => {
+  <span class="kw">const</span> userId = socket.user.id;
+  onlineUsers.<span class="fn">set</span>(userId, socket.id);
+  socket.<span class="fn">broadcast</span>.<span class="fn">emit</span>(<span class="sv">'user:online'</span>, { userId });
+
+  <span class="cm">// Tham gia room (phòng chat)</span>
+  socket.<span class="fn">on</span>(<span class="sv">'room:join'</span>, (roomId) => {
+    socket.<span class="fn">join</span>(roomId);
+    socket.<span class="fn">to</span>(roomId).<span class="fn">emit</span>(<span class="sv">'room:userJoined'</span>, { userId });
+  });
+
+  <span class="cm">// Gửi tin nhắn</span>
+  socket.<span class="fn">on</span>(<span class="sv">'message:send'</span>, <span class="kw">async</span> ({ roomId, content }) => {
+    <span class="kw">const</span> message = <span class="kw">await</span> Message.<span class="fn">create</span>({ sender: userId, room: roomId, content });
+    <span class="cm">// Gửi đến tất cả trong room (kể cả người gửi)</span>
+    io.<span class="fn">to</span>(roomId).<span class="fn">emit</span>(<span class="sv">'message:new'</span>, message);
+  });
+
+  <span class="cm">// Typing indicator</span>
+  socket.<span class="fn">on</span>(<span class="sv">'typing:start'</span>, ({ roomId }) =>
+    socket.<span class="fn">to</span>(roomId).<span class="fn">emit</span>(<span class="sv">'typing:user'</span>, { userId, typing: <span class="kw">true</span> }));
+  socket.<span class="fn">on</span>(<span class="sv">'typing:stop'</span>,  ({ roomId }) =>
+    socket.<span class="fn">to</span>(roomId).<span class="fn">emit</span>(<span class="sv">'typing:user'</span>, { userId, typing: <span class="kw">false</span> }));
+
+  <span class="cm">// Ngắt kết nối</span>
+  socket.<span class="fn">on</span>(<span class="sv">'disconnect'</span>, () => {
+    onlineUsers.<span class="fn">delete</span>(userId);
+    socket.<span class="fn">broadcast</span>.<span class="fn">emit</span>(<span class="sv">'user:offline'</span>, { userId });
+  });
+});
+
+<span class="cm">// ── SSE — Server-Sent Events ──</span>
+app.<span class="fn">get</span>(<span class="sv">'/api/notifications/stream'</span>, authenticate, (req, res) => {
+  res.<span class="fn">writeHead</span>(<span class="nm">200</span>, {
+    <span class="sv">'Content-Type'</span>: <span class="sv">'text/event-stream'</span>,
+    <span class="sv">'Cache-Control'</span>: <span class="sv">'no-cache'</span>,
+    <span class="sv">'Connection'</span>: <span class="sv">'keep-alive'</span>,
+    <span class="sv">'X-Accel-Buffering'</span>: <span class="sv">'no'</span>   <span class="cm">// tắt nginx buffering</span>
+  });
+
+  <span class="cm">// Gửi event</span>
+  <span class="kw">const</span> <span class="fn">sendEvent</span> = (event, data) =>
+    res.<span class="fn">write</span>(<span class="sv">`event: <span class="kw">${</span>event<span class="kw">}</span>\ndata: <span class="kw">${</span><span class="cl">JSON</span>.<span class="fn">stringify</span>(data)<span class="kw">}</span>\n\n`</span>);
+
+  <span class="fn">sendEvent</span>(<span class="sv">'connected'</span>, { userId: req.user.id });
+
+  <span class="cm">// Heartbeat mỗi 30 giây</span>
+  <span class="kw">const</span> hb = <span class="fn">setInterval</span>(() => res.<span class="fn">write</span>(<span class="sv">': heartbeat\n\n'</span>), <span class="nm">30000</span>);
+
+  <span class="cm">// Client lắng nghe event từ EventEmitter/Redis pub/sub</span>
+  notificationEmitter.<span class="fn">on</span>(<span class="sv">`notif:${req.user.id}`</span>, (data) => <span class="fn">sendEvent</span>(<span class="sv">'notification'</span>, data));
+
+  req.<span class="fn">on</span>(<span class="sv">'close'</span>, () => {
+    <span class="fn">clearInterval</span>(hb);
+    notificationEmitter.<span class="fn">removeAllListeners</span>(<span class="sv">`notif:${req.user.id}`</span>);
+  });
+});
+
+httpServer.<span class="fn">listen</span>(PORT);</code></pre>
+      </div>
+
+      <div class="ca tip">
+        <span class="ca-ic">💡</span>
+        <div><strong>Khi nào dùng gì?</strong> SSE đơn giản hơn, tự reconnect, dùng HTTP thường — tốt cho notifications/live feed. WebSocket dùng khi cần giao tiếp 2 chiều như chat, game. Socket.io có room, namespace, fallback — dùng cho production.</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="logo">Node.js P2 // Web Server</div>
+  <div class="footer-nav" style="display:flex;gap:1.5rem">
+    <a href="nodejs-p1-nen-tang.html">← P1 · Nền Tảng</a>
+    <a href="nodejs-p3-database.html">P3 · Database →</a>
+  </div>
+</footer>
+
+<script>
+  const secs = document.querySelectorAll('.sec[id]');
+  const links = document.querySelectorAll('.sb nav a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`.sb nav a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-12% 0px -72% 0px' });
+  secs.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

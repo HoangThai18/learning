@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Node.js — Phần 3: Database</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090c;--s1:#0b0d12;--s2:#0f1118;--bd:#1e2030;--bd2:#2a2d45;
+--violet:#818cf8;--purple:#c084fc;--teal:#2dd4bf;--lime:#a3e635;
+--rose:#fb7185;--amber:#fbbf24;--sky:#38bdf8;
+--text:#b0b8d0;--dim:#3a3e58;--bright:#e0e4f8;
+--kw:#c084fc;--ty:#67e8f9;--fn:#fde68a;--st:#86efac;
+--nm:#fb923c;--cm:#1e2030;--cl:#fbbf24;--re:#f87171;--pr:#818cf8;}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:15px;line-height:1.72;
+background-image:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(129,140,248,.04) 0%,transparent 55%)}
+
+.sb{position:fixed;left:0;top:0;width:268px;height:100vh;background:var(--s1);border-right:1px solid var(--bd);overflow-y:auto;z-index:100}
+.sb::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--violet),var(--purple))}
+.sb-head{padding:1.8rem 1.5rem 1.3rem;border-bottom:1px solid var(--bd);margin-bottom:.5rem}
+.sb-logo{display:flex;align-items:center;gap:.75rem;margin-bottom:.9rem}
+.sb-icon{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#1a1a3a,#0f0f28);border:1px solid rgba(129,140,248,.25);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.sb-brand{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;color:var(--bright);line-height:1.2}
+.sb-brand span{display:block;font-size:.63rem;font-weight:400;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:.1rem}
+.sb-nav-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);padding:.85rem 1.4rem .28rem;opacity:.5}
+.sb nav ul{list-style:none;padding:0 .5rem}
+.sb nav li{margin:.04rem 0}
+.sb nav a{display:flex;align-items:center;gap:.55rem;padding:.44rem .75rem;color:var(--dim);text-decoration:none;font-size:.79rem;border-radius:6px;transition:all .16s;border-left:2px solid transparent}
+.sb nav a:hover{background:var(--s2);color:var(--bright)}
+.sb nav a.active{background:rgba(129,140,248,.07);color:var(--violet);border-left-color:var(--violet)}
+.sb nav a .ic{font-size:.82rem;width:1.2rem;text-align:center;flex-shrink:0}
+.part-nav{padding:.8rem 1rem;margin:.5rem .5rem 0;background:var(--s2);border:1px solid var(--bd);border-radius:8px}
+.part-nav p{font-size:.65rem;color:var(--dim);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.1em}
+.part-links{display:flex;flex-direction:column;gap:.25rem}
+.part-links a{font-size:.73rem;color:var(--dim);text-decoration:none;padding:.28rem .6rem;border-radius:4px;transition:all .15s;font-family:'JetBrains Mono',monospace}
+.part-links a:hover{color:var(--violet)}
+.part-links a.cur{color:var(--violet);font-weight:700}
+
+.main{margin-left:268px;min-height:100vh}
+.topbar{position:sticky;top:0;background:rgba(8,9,12,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);padding:.78rem 3rem;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.tb-bc{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--dim)}
+.tb-bc em{color:var(--violet);font-style:normal}
+.pills{display:flex;gap:.5rem}
+.pill{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.17rem .6rem;border-radius:99px;background:var(--s2);border:1px solid var(--bd);color:var(--violet)}
+.pill-t{color:var(--teal);border-color:rgba(45,212,191,.25)}
+
+.hero{padding:4.5rem 3rem 3rem;border-bottom:1px solid var(--bd);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 70% at 90% 50%,rgba(129,140,248,.055) 0%,transparent 60%)}
+.hero-bg{position:absolute;right:-1rem;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:13rem;font-weight:800;color:rgba(129,140,248,.025);line-height:1;pointer-events:none;user-select:none;letter-spacing:-.04em}
+.h-label{display:inline-flex;align-items:center;gap:.65rem;font-family:'JetBrains Mono',monospace;font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:var(--violet);margin-bottom:1rem}
+.h-label::before{content:'';width:1.8rem;height:1px;background:var(--violet)}
+.hero h1{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;color:var(--bright);line-height:1.05;letter-spacing:-.025em;margin-bottom:.9rem}
+.hero h1 mark{background:none;-webkit-text-stroke:.5px var(--violet);color:transparent}
+.hero-desc{font-size:.97rem;color:var(--dim);max-width:520px;line-height:1.72}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:1.8rem}
+.htag{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.27rem .75rem;border-radius:4px;border:1px solid var(--bd);color:var(--dim);background:var(--s1);transition:all .2s;cursor:default}
+.htag:hover{border-color:var(--violet);color:var(--violet)}
+
+.content{padding:0 3rem 5rem}
+.sec{padding:3.5rem 0 0;scroll-margin-top:4.5rem}
+.sec-hd{display:flex;align-items:flex-start;gap:1.1rem;margin-bottom:1.8rem;padding-bottom:1.2rem;border-bottom:1px solid var(--bd)}
+.sn{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--violet);background:rgba(129,140,248,.08);border:1px solid rgba(129,140,248,.2);padding:.27rem .52rem;border-radius:4px;margin-top:.38rem;white-space:nowrap}
+.stitle{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:700;color:var(--bright);line-height:1.18}
+.ssub{font-size:.82rem;color:var(--dim);margin-top:.28rem}
+p{margin-bottom:.9rem;color:var(--text)}
+strong{color:var(--bright)}
+
+.cb{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin:1.4rem 0}
+.cb-hd{display:flex;align-items:center;justify-content:space-between;padding:.56rem 1.1rem;background:var(--s2);border-bottom:1px solid var(--bd)}
+.dots{display:flex;gap:.35rem}
+.dots span{width:10px;height:10px;border-radius:50%}
+.d1{background:#ff5f57}.d2{background:#febc2e}.d3{background:#28c840}
+.cb-lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.cb-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.12rem .5rem;border-radius:3px;background:rgba(129,140,248,.08);color:var(--violet);border:1px solid rgba(129,140,248,.15)}
+.cb pre{padding:1.35rem 1.5rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;tab-size:2}
+
+.kw{color:var(--kw)}.ty{color:var(--ty)}.fn{color:var(--fn)}.sv{color:var(--st)}
+.nm{color:var(--nm)}.cm{color:var(--cm);font-style:italic}.cl{color:var(--cl)}
+.op{color:#fb7185}.re{color:#f87171}.pr{color:var(--violet)}.sh{color:var(--lime)}.sa{color:var(--st)}
+
+.ca{border-radius:8px;padding:.9rem 1.15rem;margin:1.3rem 0;font-size:.87rem;display:flex;gap:.8rem;align-items:flex-start}
+.ca-ic{font-size:1rem;line-height:1.65;flex-shrink:0}
+.ca.tip{background:rgba(163,230,53,.06);border-left:3px solid var(--lime);color:#c8e87a}
+.ca.note{background:rgba(56,189,248,.07);border-left:3px solid var(--sky);color:#7dd3fc}
+.ca.warn{background:rgba(251,191,36,.07);border-left:3px solid var(--amber);color:#fcd34d}
+.ca.danger{background:rgba(251,113,133,.07);border-left:3px solid var(--rose);color:#fda4af}
+.ca.info{background:rgba(45,212,191,.06);border-left:3px solid var(--teal);color:#5eead4}
+
+.tw{overflow-x:auto;margin:1.3rem 0;border-radius:8px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--s2)}
+th{padding:.7rem 1.05rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);border-bottom:1px solid var(--bd)}
+td{padding:.66rem 1.05rem;border-bottom:1px solid rgba(30,32,48,.8);font-size:.855rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(129,140,248,.02)}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:1.3rem 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.3rem 0}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:1.1rem;transition:border-color .2s}
+.card:hover{border-color:var(--bd2)}
+.ct{font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--violet);margin-bottom:.5rem}
+.card p{font-size:.81rem;margin:0;color:var(--dim)}
+
+code:not(.cb code){font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--s2);border:1px solid var(--bd);padding:.1em .42em;border-radius:4px;color:var(--teal)}
+
+.footer{border-top:1px solid var(--bd);padding:1.7rem 3rem;margin-left:268px;display:flex;align-items:center;justify-content:space-between;font-size:.74rem;color:var(--dim)}
+.footer .logo{font-family:'Syne',sans-serif;font-weight:800;color:var(--violet);font-size:.9rem}
+.footer-nav{display:flex;gap:1.5rem}
+.footer-nav a{color:var(--dim);text-decoration:none;font-size:.78rem;font-family:'JetBrains Mono',monospace;transition:color .15s}
+.footer-nav a:hover{color:var(--violet)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+</style>
+</head>
+<body>
+
+<aside class="sb">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="sb-icon">🗄️</div>
+      <div class="sb-brand">Node.js<span>Phần 3 — Database</span></div>
+    </div>
+    <div class="part-nav">
+      <p>Tất cả phần</p>
+      <div class="part-links">
+        <a href="nodejs-p1-nen-tang.html">P1 · Nền Tảng</a>
+        <a href="nodejs-p2-web-server.html">P2 · Web Server</a>
+        <a href="nodejs-p3-database.html" class="cur">P3 · Database</a>
+        <a href="nodejs-p4-production.html">P4 · Production</a>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <div class="sb-nav-label">Chương</div>
+    <ul>
+      <li><a href="#s1"><span class="ic">🍃</span>01 · MongoDB cơ bản</a></li>
+      <li><a href="#s2"><span class="ic">📐</span>02 · Mongoose Schema</a></li>
+      <li><a href="#s3"><span class="ic">🔍</span>03 · Mongoose CRUD & Aggregation</a></li>
+      <li><a href="#s4"><span class="ic">🐘</span>04 · PostgreSQL & Prisma</a></li>
+      <li><a href="#s5"><span class="ic">🔗</span>05 · Prisma Relations & Transactions</a></li>
+      <li><a href="#s6"><span class="ic">⚡</span>06 · Redis Caching</a></li>
+      <li><a href="#s7"><span class="ic">📡</span>07 · Redis Pub/Sub & Queue</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tb-bc">nodejs / <em>p3-database.js</em></div>
+    <div class="pills">
+      <span class="pill">P3/4</span>
+      <span class="pill pill-t">MongoDB · Prisma · Redis</span>
+      <span class="pill" style="color:var(--purple);border-color:rgba(192,132,252,.25)">7 chương</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-bg">P3</div>
+    <div class="h-label">Phần 3 — Database</div>
+    <h1>Data<mark>base</mark><br>Layer</h1>
+    <p class="hero-desc">MongoDB với Mongoose ORM, PostgreSQL với Prisma type-safe ORM, Redis cho caching và pub/sub. Lựa chọn đúng tool cho đúng bài toán.</p>
+    <div class="hero-tags">
+      <span class="htag">MongoDB</span><span class="htag">Mongoose</span>
+      <span class="htag">Aggregation Pipeline</span><span class="htag">PostgreSQL</span>
+      <span class="htag">Prisma ORM</span><span class="htag">Migrations</span>
+      <span class="htag">Redis</span><span class="htag">Caching</span><span class="htag">Pub/Sub</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- S1 -->
+    <div class="sec" id="s1">
+      <div class="sec-hd"><div class="sn">01</div>
+        <div><div class="stitle">MongoDB Cơ Bản</div>
+        <div class="ssub">Kết nối, cấu trúc, so sánh SQL vs NoSQL, khi nào dùng gì</div></div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ct">✅ Dùng MongoDB khi</div>
+          <p>Schema thay đổi nhiều, nested documents, horizontal scaling, JSON-heavy data, flexible queries, startup/MVP cần phát triển nhanh.</p>
+        </div>
+        <div class="card">
+          <div class="ct">✅ Dùng PostgreSQL khi</div>
+          <p>Cần ACID transactions, relations phức tạp, financial data, cần type safety, JOIN queries nhiều, data integrity là ưu tiên.</p>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">config/database.js — Kết nối MongoDB</span></div>
+        <pre><code><span class="kw">import</span> mongoose <span class="kw">from</span> <span class="sv">'mongoose'</span>;
+
+<span class="kw">export async function</span> <span class="fn">connectDB</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> conn = <span class="kw">await</span> mongoose.<span class="fn">connect</span>(process.env.MONGODB_URI, {
+      maxPoolSize:        <span class="nm">10</span>,   <span class="cm">// connection pool</span>
+      serverSelectionTimeoutMS: <span class="nm">5000</span>,
+      socketTimeoutMS:   <span class="nm">45000</span>,
+      family:            <span class="nm">4</span>     <span class="cm">// IPv4</span>
+    });
+    console.<span class="fn">log</span>(<span class="sv">`✅ MongoDB: <span class="kw">${</span>conn.connection.host<span class="kw">}</span>`</span>);
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(<span class="sv">'❌ MongoDB connection failed:'</span>, err.message);
+    process.<span class="fn">exit</span>(<span class="nm">1</span>);
+  }
+}
+
+<span class="cm">// Connection events</span>
+mongoose.connection.<span class="fn">on</span>(<span class="sv">'disconnected'</span>, () => console.<span class="fn">log</span>(<span class="sv">'MongoDB disconnected'</span>));
+mongoose.connection.<span class="fn">on</span>(<span class="sv">'reconnected'</span>,  () => console.<span class="fn">log</span>(<span class="sv">'MongoDB reconnected'</span>));
+
+<span class="cm">// Graceful shutdown</span>
+process.<span class="fn">on</span>(<span class="sv">'SIGINT'</span>, <span class="kw">async</span> () => {
+  <span class="kw">await</span> mongoose.connection.<span class="fn">close</span>();
+  console.<span class="fn">log</span>(<span class="sv">'MongoDB connection closed'</span>);
+  process.<span class="fn">exit</span>(<span class="nm">0</span>);
+});
+
+<span class="cm">// URI format:
+// mongodb://username:password@host:27017/dbname
+// mongodb+srv://user:pass@cluster.mongodb.net/dbname (Atlas)</span></code></pre>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="sec" id="s2">
+      <div class="sec-hd"><div class="sn">02</div>
+        <div><div class="stitle">Mongoose Schema Nâng Cao</div>
+        <div class="ssub">Schema types, validators, virtuals, hooks, methods, statics, indexes</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">models/User.js — Schema đầy đủ</span></div>
+        <pre><code><span class="kw">import</span> mongoose <span class="kw">from</span> <span class="sv">'mongoose'</span>;
+<span class="kw">import</span> bcrypt   <span class="kw">from</span> <span class="sv">'bcryptjs'</span>;
+
+<span class="kw">const</span> userSchema = <span class="kw">new</span> mongoose.<span class="fn">Schema</span>({
+  name: {
+    type: <span class="cl">String</span>,
+    required: [<span class="kw">true</span>, <span class="sv">'Tên là bắt buộc'</span>],
+    trim: <span class="kw">true</span>,
+    minlength: [<span class="nm">2</span>, <span class="sv">'Tên tối thiểu 2 ký tự'</span>],
+    maxlength: [<span class="nm">50</span>, <span class="sv">'Tên tối đa 50 ký tự'</span>]
+  },
+  email: {
+    type: <span class="cl">String</span>,
+    required: <span class="kw">true</span>, unique: <span class="kw">true</span>, lowercase: <span class="kw">true</span>, trim: <span class="kw">true</span>,
+    <span class="fn">match</span>: [<span class="re">/^\S+@\S+\.\S+$/</span>, <span class="sv">'Email không hợp lệ'</span>]
+  },
+  password: {
+    type: <span class="cl">String</span>,
+    required: <span class="kw">true</span>,
+    minlength: [<span class="nm">8</span>, <span class="sv">'Password tối thiểu 8 ký tự'</span>],
+    select: <span class="kw">false</span>     <span class="cm">// không trả ra khi query mặc định</span>
+  },
+  role: {
+    type: <span class="cl">String</span>,
+    <span class="kw">enum</span>: { values: [<span class="sv">'user'</span>, <span class="sv">'admin'</span>, <span class="sv">'moderator'</span>], message: <span class="sv">'Role không hợp lệ'</span> },
+    default: <span class="sv">'user'</span>
+  },
+  avatar:    { type: <span class="cl">String</span>, default: <span class="sv">''</span> },
+  isActive:  { type: <span class="cl">Boolean</span>, default: <span class="kw">true</span> },
+  isEmailVerified: { type: <span class="cl">Boolean</span>, default: <span class="kw">false</span> },
+  lastLogin: { type: <span class="cl">Date</span> },
+  loginCount:{ type: <span class="cl">Number</span>, default: <span class="nm">0</span>, min: <span class="nm">0</span> },
+
+  <span class="cm">// Nested object</span>
+  address: {
+    street:  <span class="cl">String</span>,
+    city:    { type: <span class="cl">String</span>, trim: <span class="kw">true</span> },
+    country: { type: <span class="cl">String</span>, default: <span class="sv">'VN'</span> },
+    zipCode: <span class="cl">String</span>
+  },
+
+  <span class="cm">// Array of strings</span>
+  tags: [{ type: <span class="cl">String</span>, trim: <span class="kw">true</span>, lowercase: <span class="kw">true</span> }],
+
+  <span class="cm">// Reference đến model khác</span>
+  orders: [{ type: mongoose.<span class="cl">Schema</span>.<span class="cl">Types</span>.ObjectId, ref: <span class="sv">'Order'</span> }],
+
+  <span class="cm">// Password reset</span>
+  resetPasswordToken:   <span class="cl">String</span>,
+  resetPasswordExpire:  <span class="cl">Date</span>,
+
+  <span class="cm">// Custom validator</span>
+  age: {
+    type: <span class="cl">Number</span>,
+    <span class="fn">validate</span>: {
+      <span class="fn">validator</span>: v => v >= <span class="nm">0</span> && v <= <span class="nm">150</span>,
+      message: props => <span class="sv">`<span class="kw">${</span>props.value<span class="kw">}</span> không phải tuổi hợp lệ`</span>
+    }
+  }
+}, {
+  timestamps: <span class="kw">true</span>,   <span class="cm">// tự thêm createdAt, updatedAt</span>
+  versionKey: <span class="kw">false</span>,  <span class="cm">// bỏ __v</span>
+  toJSON:   { virtuals: <span class="kw">true</span> },
+  toObject: { virtuals: <span class="kw">true</span> }
+});
+
+<span class="cm">// ── Indexes ──</span>
+userSchema.<span class="fn">index</span>({ email: <span class="nm">1</span> });                         <span class="cm">// unique index</span>
+userSchema.<span class="fn">index</span>({ name: <span class="sv">'text'</span>, email: <span class="sv">'text'</span> });      <span class="cm">// full-text</span>
+userSchema.<span class="fn">index</span>({ role: <span class="nm">1</span>, isActive: <span class="nm">1</span> });            <span class="cm">// compound</span>
+userSchema.<span class="fn">index</span>({ createdAt: <span class="nm">-1</span> });                    <span class="cm">// sort</span>
+userSchema.<span class="fn">index</span>({ resetPasswordToken: <span class="nm">1</span> }, { sparse: <span class="kw">true</span> }); <span class="cm">// sparse (null ignored)</span>
+
+<span class="cm">// ── Virtual (tính toán, không lưu DB) ──</span>
+userSchema.<span class="fn">virtual</span>(<span class="sv">'avatarUrl'</span>).<span class="fn">get</span>(<span class="kw">function</span>() {
+  <span class="kw">if</span> (this.avatar) <span class="kw">return</span> <span class="sv">`<span class="kw">${</span>process.env.BASE_URL<span class="kw">}</span>/uploads/<span class="kw">${</span>this.avatar<span class="kw">}</span>`</span>;
+  <span class="kw">return</span> <span class="sv">`https://ui-avatars.com/api/?name=<span class="kw">${</span>this.name<span class="kw">}</span>`</span>;
+});
+
+<span class="cm">// ── Pre-save Hook ──</span>
+userSchema.<span class="fn">pre</span>(<span class="sv">'save'</span>, <span class="kw">async function</span>(next) {
+  <span class="kw">if</span> (!this.<span class="fn">isModified</span>(<span class="sv">'password'</span>)) <span class="kw">return</span> <span class="fn">next</span>();
+  this.password = <span class="kw">await</span> bcrypt.<span class="fn">hash</span>(this.password, <span class="nm">12</span>);
+  <span class="fn">next</span>();
+});
+
+<span class="cm">// Pre-find Hook — chỉ lấy user đang active</span>
+userSchema.<span class="fn">pre</span>(<span class="re">/^find/</span>, <span class="kw">function</span>(next) {
+  <span class="kw">if</span> (!this.getOptions().includeInactive) {
+    this.<span class="fn">find</span>({ isActive: { $ne: <span class="kw">false</span> } });
+  }
+  <span class="fn">next</span>();
+});
+
+<span class="cm">// Post Hook</span>
+userSchema.<span class="fn">post</span>(<span class="sv">'save'</span>, <span class="kw">function</span>(doc) {
+  console.<span class="fn">log</span>(<span class="sv">`User saved: <span class="kw">${</span>doc.email<span class="kw">}</span>`</span>);
+});
+
+<span class="cm">// ── Instance Methods ──</span>
+userSchema.methods.<span class="fn">comparePassword</span> = <span class="kw">async function</span>(candidate) {
+  <span class="kw">return</span> bcrypt.<span class="fn">compare</span>(candidate, this.password);
+};
+userSchema.methods.<span class="fn">toSafeObject</span> = <span class="kw">function</span>() {
+  <span class="kw">const</span> obj = this.<span class="fn">toObject</span>();
+  <span class="kw">delete</span> obj.password;
+  <span class="kw">return</span> obj;
+};
+
+<span class="cm">// ── Static Methods ──</span>
+userSchema.statics.<span class="fn">findByEmail</span> = <span class="kw">function</span>(email) {
+  <span class="kw">return</span> this.<span class="fn">findOne</span>({ email }).<span class="fn">select</span>(<span class="sv">'+password'</span>);
+};
+userSchema.statics.<span class="fn">findAdmins</span> = <span class="kw">function</span>() {
+  <span class="kw">return</span> this.<span class="fn">find</span>({ role: <span class="sv">'admin'</span>, isActive: <span class="kw">true</span> });
+};
+
+<span class="kw">const</span> User = mongoose.<span class="fn">model</span>(<span class="sv">'User'</span>, userSchema);
+<span class="kw">export default</span> User;</code></pre>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="sec" id="s3">
+      <div class="sec-hd"><div class="sn">03</div>
+        <div><div class="stitle">Mongoose CRUD & Aggregation</div>
+        <div class="ssub">Query builders, populate, aggregation pipeline, transactions</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">CRUD, Query Builders, Populate</span></div>
+        <pre><code><span class="cm">// ── Create ──</span>
+<span class="kw">const</span> user  = <span class="kw">await</span> User.<span class="fn">create</span>({ name: <span class="sv">'Alice'</span>, email: <span class="sv">'a@test.com'</span>, password: <span class="sv">'Pass123!'</span> });
+<span class="kw">const</span> users = <span class="kw">await</span> User.<span class="fn">insertMany</span>([...], { ordered: <span class="kw">false</span> }); <span class="cm">// bulk insert</span>
+
+<span class="cm">// ── Read ──</span>
+<span class="kw">await</span> User.<span class="fn">findById</span>(id);
+<span class="kw">await</span> User.<span class="fn">findOne</span>({ email: <span class="sv">'a@test.com'</span> });
+<span class="kw">await</span> User.<span class="fn">find</span>({ role: <span class="sv">'admin'</span> })
+  .<span class="fn">select</span>(<span class="sv">'name email role -_id'</span>)  <span class="cm">// lấy/loại fields</span>
+  .<span class="fn">sort</span>({ createdAt: <span class="nm">-1</span> })
+  .<span class="fn">skip</span>(<span class="nm">20</span>).<span class="fn">limit</span>(<span class="nm">10</span>)
+  .<span class="fn">lean</span>();                          <span class="cm">// trả plain JS object, nhanh hơn</span>
+
+<span class="cm">// ── Update ──</span>
+<span class="kw">await</span> User.<span class="fn">findByIdAndUpdate</span>(id, { name: <span class="sv">'Bob'</span> }, { <span class="kw">new</span>: <span class="kw">true</span>, runValidators: <span class="kw">true</span> });
+<span class="kw">await</span> User.<span class="fn">updateMany</span>({ role: <span class="sv">'user'</span> }, { $inc: { loginCount: <span class="nm">1</span> } });
+<span class="kw">await</span> User.<span class="fn">findOneAndUpdate</span>(
+  { email: <span class="sv">'a@test.com'</span> },
+  { $set: { lastLogin: <span class="kw">new</span> <span class="cl">Date</span>() }, $push: { tags: <span class="sv">'vip'</span> } },
+  { upsert: <span class="kw">true</span>, <span class="kw">new</span>: <span class="kw">true</span> }   <span class="cm">// upsert: tạo nếu không tìm thấy</span>
+);
+
+<span class="cm">// ── Delete ──</span>
+<span class="kw">await</span> User.<span class="fn">findByIdAndDelete</span>(id);
+<span class="kw">await</span> User.<span class="fn">deleteMany</span>({ isActive: <span class="kw">false</span> });
+
+<span class="cm">// ── Populate (JOIN) ──</span>
+<span class="kw">const</span> userWithOrders = <span class="kw">await</span> User.<span class="fn">findById</span>(id)
+  .<span class="fn">populate</span>({
+    path: <span class="sv">'orders'</span>,
+    select: <span class="sv">'total status createdAt'</span>,
+    match: { status: <span class="sv">'completed'</span> },
+    options: { sort: { createdAt: <span class="nm">-1</span> }, limit: <span class="nm">5</span> },
+    <span class="fn">populate</span>: { path: <span class="sv">'items.product'</span>, select: <span class="sv">'name price'</span> }  <span class="cm">// nested populate</span>
+  });
+
+<span class="cm">// ── Count & Exists ──</span>
+<span class="kw">await</span> User.<span class="fn">countDocuments</span>({ role: <span class="sv">'admin'</span> });
+<span class="kw">await</span> User.<span class="fn">exists</span>({ email: <span class="sv">'a@test.com'</span> }); <span class="cm">// trả {_id} hoặc null</span>
+
+<span class="cm">// ── Query operators ──</span>
+User.<span class="fn">find</span>({
+  age:    { $gte: <span class="nm">18</span>, $lte: <span class="nm">65</span> },       <span class="cm">// range</span>
+  role:   { $in: [<span class="sv">'admin'</span>, <span class="sv">'moderator'</span>] },  <span class="cm">// in array</span>
+  name:   { $regex: <span class="re">/alice/i</span> },           <span class="cm">// regex</span>
+  avatar: { $exists: <span class="kw">true</span>, $ne: <span class="sv">''</span> },     <span class="cm">// exists & not null</span>
+  tags:   { $all: [<span class="sv">'vip'</span>, <span class="sv">'premium'</span>] },   <span class="cm">// array contains all</span>
+  $or: [{ city: <span class="sv">'HCM'</span> }, { city: <span class="sv">'HN'</span> }]  <span class="cm">// OR</span>
+});</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Aggregation Pipeline — phân tích dữ liệu</span></div>
+        <pre><code><span class="cm">// ── Aggregation Pipeline ──</span>
+<span class="cm">// Top 10 khách hàng theo doanh thu</span>
+<span class="kw">const</span> topCustomers = <span class="kw">await</span> Order.<span class="fn">aggregate</span>([
+  <span class="cm">// 1. Filter</span>
+  { $<span class="fn">match</span>: {
+    status: <span class="sv">'completed'</span>,
+    createdAt: { $gte: <span class="kw">new</span> <span class="cl">Date</span>(<span class="sv">'2024-01-01'</span>) }
+  }},
+
+  <span class="cm">// 2. Group by user</span>
+  { $<span class="fn">group</span>: {
+    _id: <span class="sv">'$user'</span>,
+    totalSpent:  { $sum: <span class="sv">'$total'</span> },
+    orderCount:  { $sum: <span class="nm">1</span> },
+    avgOrder:    { $avg: <span class="sv">'$total'</span> },
+    lastOrder:   { $max: <span class="sv">'$createdAt'</span> },
+    products:    { $addToSet: <span class="sv">'$items.product'</span> }
+  }},
+
+  <span class="cm">// 3. Sort</span>
+  { $<span class="fn">sort</span>: { totalSpent: <span class="nm">-1</span> } },
+
+  <span class="cm">// 4. Limit top 10</span>
+  { $<span class="fn">limit</span>: <span class="nm">10</span> },
+
+  <span class="cm">// 5. JOIN với Users</span>
+  { $<span class="fn">lookup</span>: {
+    from: <span class="sv">'users'</span>,
+    localField: <span class="sv">'_id'</span>,
+    foreignField: <span class="sv">'_id'</span>,
+    as: <span class="sv">'userInfo'</span>
+  }},
+  { $<span class="fn">unwind</span>: <span class="sv">'$userInfo'</span> },
+
+  <span class="cm">// 6. Shape output</span>
+  { $<span class="fn">project</span>: {
+    _id: <span class="nm">0</span>,
+    name:       <span class="sv">'$userInfo.name'</span>,
+    email:      <span class="sv">'$userInfo.email'</span>,
+    totalSpent: { $<span class="fn">round</span>: [<span class="sv">'$totalSpent'</span>, <span class="nm">2</span>] },
+    orderCount: <span class="nm">1</span>,
+    avgOrder:   { $<span class="fn">round</span>: [<span class="sv">'$avgOrder'</span>, <span class="nm">2</span>] },
+    lastOrder:  <span class="nm">1</span>
+  }}
+]);
+
+<span class="cm">// ── Monthly Revenue Report ──</span>
+<span class="kw">const</span> monthlyRevenue = <span class="kw">await</span> Order.<span class="fn">aggregate</span>([
+  { $<span class="fn">match</span>: { status: <span class="sv">'completed'</span> } },
+  { $<span class="fn">group</span>: {
+    _id: {
+      year:  { $year:  <span class="sv">'$createdAt'</span> },
+      month: { $month: <span class="sv">'$createdAt'</span> }
+    },
+    revenue: { $sum: <span class="sv">'$total'</span> },
+    orders:  { $sum: <span class="nm">1</span> }
+  }},
+  { $<span class="fn">sort</span>: { <span class="sv">'_id.year'</span>: <span class="nm">1</span>, <span class="sv">'_id.month'</span>: <span class="nm">1</span> }},
+  { $<span class="fn">project</span>: {
+    period: { $<span class="fn">concat</span>: [
+      { $<span class="fn">toString</span>: <span class="sv">'$_id.year'</span> }, <span class="sv">'-'</span>,
+      { $<span class="fn">dateToString</span>: { format: <span class="sv">'%m'</span>, date: { $<span class="fn">dateFromParts</span>: <span class="sv">'$_id'</span> } } }
+    ]},
+    revenue: { $<span class="fn">round</span>: [<span class="sv">'$revenue'</span>, <span class="nm">2</span>] },
+    orders: <span class="nm">1</span>
+  }}
+]);
+
+<span class="cm">// ── Mongoose Transaction (replica set cần thiết) ──</span>
+<span class="kw">const</span> session = <span class="kw">await</span> mongoose.<span class="fn">startSession</span>();
+<span class="kw">try</span> {
+  <span class="kw">await</span> session.<span class="fn">withTransaction</span>(<span class="kw">async</span> () => {
+    <span class="kw">const</span> order = <span class="kw">await</span> Order.<span class="fn">create</span>([orderData], { session });
+    <span class="kw">await</span> Product.<span class="fn">updateMany</span>(
+      { _id: { $in: productIds } },
+      { $inc: { stock: <span class="nm">-1</span> } },
+      { session }
+    );
+    <span class="kw">await</span> User.<span class="fn">findByIdAndUpdate</span>(userId,
+      { $push: { orders: order[<span class="nm">0</span>]._id } },
+      { session }
+    );
+  });
+} <span class="kw">finally</span> {
+  session.<span class="fn">endSession</span>();
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- S4 -->
+    <div class="sec" id="s4">
+      <div class="sec-hd"><div class="sn">04</div>
+        <div><div class="stitle">PostgreSQL & Prisma ORM</div>
+        <div class="ssub">Schema definition, migrations, Prisma Client, type-safe queries</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">prisma/schema.prisma — Schema đầy đủ</span><span class="cb-tag">prisma</span></div>
+        <pre><code>generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String
+  password  String
+  role      Role     @default(USER)
+  avatar    String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile   Profile?
+  posts     Post[]
+  orders    Order[]
+  sessions  Session[]
+
+  @@index([email])
+  @@index([role, isActive])
+}
+
+model Profile {
+  id      Int    @id @default(autoincrement())
+  bio     String?
+  phone   String?
+  city    String?
+  userId  Int    @unique
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Post {
+  id          Int       @id @default(autoincrement())
+  title       String
+  slug        String    @unique
+  content     String?
+  published   Boolean   @default(false)
+  viewCount   Int       @default(0)
+  authorId    Int
+  author      User      @relation(fields: [authorId], references: [id])
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id])
+  tags        Tag[]     @relation("PostTags")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([authorId, published])
+  @@index([slug])
+}
+
+model Category {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  slug  String @unique
+  posts Post[]
+}
+
+model Tag {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  posts Post[] @relation("PostTags")
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  total     Decimal     @db.Decimal(10, 2)
+  status    OrderStatus @default(PENDING)
+  userId    Int
+  user      User        @relation(fields: [userId], references: [id])
+  items     OrderItem[]
+  createdAt DateTime    @default(now())
+
+  @@index([userId, status])
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  quantity  Int
+  price     Decimal @db.Decimal(10, 2)
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  slug        String      @unique
+  price       Decimal     @db.Decimal(10, 2)
+  stock       Int         @default(0)
+  isActive    Boolean     @default(true)
+  orderItems  OrderItem[]
+  createdAt   DateTime    @default(now())
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  refreshToken String   @unique
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+}
+
+enum Role {
+  USER
+  ADMIN
+  MODERATOR
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Prisma CLI + singleton client</span><span class="cb-tag">shell</span></div>
+        <pre><code><span class="sh">npx prisma init</span>                      <span class="cm"># khởi tạo</span>
+<span class="sh">npx prisma migrate dev --name init</span>    <span class="cm"># tạo migration</span>
+<span class="sh">npx prisma migrate deploy</span>             <span class="cm"># apply migration (production)</span>
+<span class="sh">npx prisma generate</span>                   <span class="cm"># generate Prisma Client</span>
+<span class="sh">npx prisma studio</span>                     <span class="cm"># GUI quản lý DB</span>
+<span class="sh">npx prisma db seed</span>                    <span class="cm"># seed data</span>
+<span class="sh">npx prisma db push</span>                    <span class="cm"># sync schema (dev only)</span></code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">lib/prisma.js — Singleton Prisma Client</span></div>
+        <pre><code><span class="kw">import</span> { PrismaClient } <span class="kw">from</span> <span class="sv">'@prisma/client'</span>;
+
+<span class="cm">// Tránh tạo nhiều instance khi hot-reload (dev)</span>
+<span class="kw">const</span> globalForPrisma = globalThis;
+
+<span class="kw">export const</span> prisma = globalForPrisma.prisma ?? <span class="kw">new</span> <span class="fn">PrismaClient</span>({
+  log: process.env.NODE_ENV === <span class="sv">'development'</span>
+    ? [<span class="sv">'query'</span>, <span class="sv">'info'</span>, <span class="sv">'warn'</span>, <span class="sv">'error'</span>]
+    : [<span class="sv">'error'</span>]
+});
+
+<span class="kw">if</span> (process.env.NODE_ENV !== <span class="sv">'production'</span>)
+  globalForPrisma.prisma = prisma;
+
+<span class="cm">// Shutdown hook</span>
+process.<span class="fn">on</span>(<span class="sv">'beforeExit'</span>, <span class="kw">async</span> () => <span class="kw">await</span> prisma.$<span class="fn">disconnect</span>());</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Prisma CRUD — đầy đủ</span></div>
+        <pre><code><span class="kw">import</span> { prisma } <span class="kw">from</span> <span class="sv">'../lib/prisma.js'</span>;
+
+<span class="cm">// ── Create ──</span>
+<span class="kw">const</span> user = <span class="kw">await</span> prisma.user.<span class="fn">create</span>({
+  data: { name: <span class="sv">'Alice'</span>, email: <span class="sv">'alice@test.com'</span>, password: hashedPwd,
+    profile: { create: { bio: <span class="sv">'Developer'</span>, city: <span class="sv">'HCM'</span> } }   <span class="cm">// nested create</span>
+  },
+  select: { id: <span class="kw">true</span>, name: <span class="kw">true</span>, email: <span class="kw">true</span> }
+});
+
+<span class="cm">// ── Read ──</span>
+<span class="kw">const</span> user2 = <span class="kw">await</span> prisma.user.<span class="fn">findUnique</span>({ where: { email: <span class="sv">'alice@test.com'</span> } });
+<span class="kw">const</span> user3 = <span class="kw">await</span> prisma.user.<span class="fn">findFirstOrThrow</span>({ where: { role: <span class="sv">'ADMIN'</span> } });
+
+<span class="kw">const</span> users = <span class="kw">await</span> prisma.user.<span class="fn">findMany</span>({
+  where: {
+    role: <span class="sv">'USER'</span>,
+    isActive: <span class="kw">true</span>,
+    name: { contains: <span class="sv">'ali'</span>, mode: <span class="sv">'insensitive'</span> },
+    createdAt: { gte: <span class="kw">new</span> <span class="cl">Date</span>(<span class="sv">'2024-01-01'</span>) }
+  },
+  include: {
+    profile: <span class="kw">true</span>,
+    posts: { where: { published: <span class="kw">true</span> }, take: <span class="nm">3</span> },
+    _count: { select: { orders: <span class="kw">true</span> } }   <span class="cm">// count relations</span>
+  },
+  orderBy: { createdAt: <span class="sv">'desc'</span> },
+  skip: <span class="nm">0</span>, take: <span class="nm">10</span>
+});
+
+<span class="cm">// ── Pagination ──</span>
+<span class="kw">const</span> [users2, total] = <span class="kw">await</span> prisma.$<span class="fn">transaction</span>([
+  prisma.user.<span class="fn">findMany</span>({ skip: (page-<span class="nm">1</span>)*limit, take: limit }),
+  prisma.user.<span class="fn">count</span>({ where: { isActive: <span class="kw">true</span> } })
+]);
+
+<span class="cm">// ── Update ──</span>
+<span class="kw">await</span> prisma.user.<span class="fn">update</span>({
+  where: { id: userId },
+  data: { name: <span class="sv">'Updated'</span>, updatedAt: <span class="kw">new</span> <span class="cl">Date</span>() }
+});
+<span class="kw">await</span> prisma.post.<span class="fn">update</span>({
+  where: { id: postId },
+  data: { viewCount: { increment: <span class="nm">1</span> } }  <span class="cm">// atomic increment</span>
+});
+
+<span class="cm">// ── Upsert ──</span>
+<span class="kw">const</span> tag = <span class="kw">await</span> prisma.tag.<span class="fn">upsert</span>({
+  where: { name: <span class="sv">'nodejs'</span> },
+  update: {},
+  create: { name: <span class="sv">'nodejs'</span> }
+});
+
+<span class="cm">// ── Delete ──</span>
+<span class="kw">await</span> prisma.user.<span class="fn">delete</span>({ where: { id: userId } });
+<span class="kw">await</span> prisma.post.<span class="fn">deleteMany</span>({ where: { published: <span class="kw">false</span>, authorId: userId } });</code></pre>
+      </div>
+    </div>
+
+    <!-- S5 -->
+    <div class="sec" id="s5">
+      <div class="sec-hd"><div class="sn">05</div>
+        <div><div class="stitle">Prisma Relations & Transactions</div>
+        <div class="ssub">Connect/disconnect/create relations, interactive transactions, raw SQL</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Relations, Transactions, Raw SQL</span></div>
+        <pre><code><span class="cm">// ── Create Post với Tags (many-to-many) ──</span>
+<span class="kw">const</span> post = <span class="kw">await</span> prisma.post.<span class="fn">create</span>({
+  data: {
+    title: <span class="sv">'Node.js Tips'</span>,
+    slug:  <span class="sv">'nodejs-tips'</span>,
+    authorId: userId,
+    tags: {
+      connectOrCreate: [
+        { where: { name: <span class="sv">'nodejs'</span> }, create: { name: <span class="sv">'nodejs'</span> } },
+        { where: { name: <span class="sv">'backend'</span> }, create: { name: <span class="sv">'backend'</span> } }
+      ]
+    }
+  },
+  include: { tags: <span class="kw">true</span>, author: { select: { name: <span class="kw">true</span> } } }
+});
+
+<span class="cm">// ── Update relations ──</span>
+<span class="kw">await</span> prisma.post.<span class="fn">update</span>({
+  where: { id: postId },
+  data: {
+    tags: {
+      set: [],                          <span class="cm">// xóa tất cả relations</span>
+      connect: [{ id: tagId }],         <span class="cm">// thêm relation</span>
+      disconnect: [{ id: oldTagId }],   <span class="cm">// xóa relation cụ thể</span>
+    }
+  }
+});
+
+<span class="cm">// ── Interactive Transaction (có thể throw để rollback) ──</span>
+<span class="kw">async function</span> <span class="fn">createOrder</span>(userId, items) {
+  <span class="kw">return</span> prisma.$<span class="fn">transaction</span>(<span class="kw">async</span> (tx) => {
+    <span class="cm">// Kiểm tra stock</span>
+    <span class="kw">for</span> (<span class="kw">const</span> item <span class="kw">of</span> items) {
+      <span class="kw">const</span> product = <span class="kw">await</span> tx.product.<span class="fn">findUnique</span>({ where: { id: item.productId } });
+      <span class="kw">if</span> (!product || product.stock < item.quantity)
+        <span class="kw">throw new</span> <span class="cl">Error</span>(<span class="sv">`Hết hàng: <span class="kw">${</span>product?.name<span class="kw">}</span>`</span>);
+    }
+
+    <span class="cm">// Tính tổng tiền</span>
+    <span class="kw">const</span> total = items.<span class="fn">reduce</span>((sum, i) => sum + i.price * i.quantity, <span class="nm">0</span>);
+
+    <span class="cm">// Tạo order</span>
+    <span class="kw">const</span> order = <span class="kw">await</span> tx.order.<span class="fn">create</span>({
+      data: {
+        userId, total,
+        items: {
+          create: items.<span class="fn">map</span>(i => ({
+            productId: i.productId, quantity: i.quantity, price: i.price
+          }))
+        }
+      },
+      include: { items: { include: { product: <span class="kw">true</span> } } }
+    });
+
+    <span class="cm">// Giảm stock</span>
+    <span class="kw">await</span> <span class="cl">Promise</span>.<span class="fn">all</span>(items.<span class="fn">map</span>(item =>
+      tx.product.<span class="fn">update</span>({
+        where: { id: item.productId },
+        data: { stock: { decrement: item.quantity } }
+      })
+    ));
+
+    <span class="kw">return</span> order;
+  }, {
+    maxWait: <span class="nm">5000</span>,   <span class="cm">// ms chờ connection</span>
+    timeout: <span class="nm">10000</span>,  <span class="cm">// ms timeout transaction</span>
+    isolationLevel: <span class="sv">'Serializable'</span>
+  });
+}
+
+<span class="cm">// ── Raw SQL (khi Prisma không đủ) ──</span>
+<span class="kw">const</span> stats = <span class="kw">await</span> prisma.$<span class="fn">queryRaw</span><span class="fn">`
+  SELECT
+    DATE_TRUNC('month', o.created_at) as month,
+    COUNT(o.id)::int                  as order_count,
+    SUM(o.total)::float               as revenue,
+    AVG(o.total)::float               as avg_order
+  FROM orders o
+  WHERE o.status = 'DELIVERED'
+    AND o.created_at >= ${<span class="kw">new</span> <span class="cl">Date</span>(<span class="sv">'2024-01-01'</span>)}
+  GROUP BY DATE_TRUNC('month', o.created_at)
+  ORDER BY month DESC
+  LIMIT ${<span class="nm">12</span>}
+`</span>;
+
+<span class="cm">// Execute raw (UPDATE/DELETE)</span>
+<span class="kw">await</span> prisma.$<span class="fn">executeRaw</span><span class="fn">`
+  UPDATE products SET stock = 0 WHERE expiry_date < NOW()
+`</span>;</code></pre>
+      </div>
+    </div>
+
+    <!-- S6 -->
+    <div class="sec" id="s6">
+      <div class="sec-hd"><div class="sn">06</div>
+        <div><div class="stitle">Redis Caching</div>
+        <div class="ssub">ioredis, cache patterns, TTL, cache invalidation, rate limiting</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">lib/redis.js + Cache utilities</span></div>
+        <pre><code><span class="kw">import</span> Redis <span class="kw">from</span> <span class="sv">'ioredis'</span>;
+
+<span class="kw">export const</span> redis = <span class="kw">new</span> <span class="fn">Redis</span>({
+  host:     process.env.REDIS_HOST || <span class="sv">'localhost'</span>,
+  port:     +process.env.REDIS_PORT || <span class="nm">6379</span>,
+  password: process.env.REDIS_PASSWORD || <span class="kw">undefined</span>,
+  db:       <span class="nm">0</span>,
+  enableReadyCheck:   <span class="kw">true</span>,
+  maxRetriesPerRequest: <span class="nm">3</span>,
+  retryStrategy: (times) => <span class="cl">Math</span>.<span class="fn">min</span>(times * <span class="nm">50</span>, <span class="nm">2000</span>)
+});
+
+redis.<span class="fn">on</span>(<span class="sv">'connect'</span>,  () => console.<span class="fn">log</span>(<span class="sv">'✅ Redis connected'</span>));
+redis.<span class="fn">on</span>(<span class="sv">'error'</span>,    (e) => console.<span class="fn">error</span>(<span class="sv">'Redis error:'</span>, e.message));
+redis.<span class="fn">on</span>(<span class="sv">'reconnecting'</span>, () => console.<span class="fn">log</span>(<span class="sv">'Redis reconnecting...'</span>));
+
+<span class="cm">// ── Cache helper — cache-aside pattern ──</span>
+<span class="kw">export async function</span> <span class="fn">withCache</span>(key, ttl, fetchFn, options = {}) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> cached = <span class="kw">await</span> redis.<span class="fn">get</span>(key);
+    <span class="kw">if</span> (cached) {
+      <span class="kw">if</span> (options.staleWhileRevalidate) {
+        <span class="cm">// Background revalidate</span>
+        <span class="fn">fetchFn</span>().<span class="fn">then</span>(data => redis.<span class="fn">setex</span>(key, ttl, <span class="cl">JSON</span>.<span class="fn">stringify</span>(data))).<span class="fn">catch</span>(() => {});
+      }
+      <span class="kw">return</span> <span class="cl">JSON</span>.<span class="fn">parse</span>(cached);
+    }
+  } <span class="kw">catch</span> {}  <span class="cm">// Redis down → fallback to DB</span>
+
+  <span class="kw">const</span> data = <span class="kw">await</span> <span class="fn">fetchFn</span>();
+  <span class="kw">try</span> {
+    <span class="kw">await</span> redis.<span class="fn">setex</span>(key, ttl, <span class="cl">JSON</span>.<span class="fn">stringify</span>(data));
+  } <span class="kw">catch</span> {}
+  <span class="kw">return</span> data;
+}
+
+<span class="cm">// ── Dùng trong controller ──</span>
+<span class="kw">const</span> products = <span class="kw">await</span> <span class="fn">withCache</span>(
+  <span class="sv">`products:list:page:<span class="kw">${</span>page<span class="kw">}</span>:limit:<span class="kw">${</span>limit<span class="kw">}</span>`</span>,
+  <span class="nm">300</span>,  <span class="cm">// 5 phút</span>
+  () => Product.<span class="fn">find</span>().<span class="fn">lean</span>()
+);
+
+<span class="cm">// ── Cache invalidation ──</span>
+<span class="kw">export async function</span> <span class="fn">invalidatePattern</span>(pattern) {
+  <span class="kw">const</span> keys = <span class="kw">await</span> redis.<span class="fn">keys</span>(pattern);
+  <span class="kw">if</span> (keys.length > <span class="nm">0</span>) <span class="kw">await</span> redis.<span class="fn">del</span>(...keys);
+  <span class="kw">return</span> keys.length;
+}
+<span class="cm">// Sau khi create/update product:</span>
+<span class="kw">await</span> <span class="fn">invalidatePattern</span>(<span class="sv">'products:*'</span>);
+
+<span class="cm">// ── Redis Rate Limiter ──</span>
+<span class="kw">export async function</span> <span class="fn">rateLimit</span>(identifier, limit = <span class="nm">100</span>, windowSec = <span class="nm">60</span>) {
+  <span class="kw">const</span> key    = <span class="sv">`rl:<span class="kw">${</span>identifier<span class="kw">}</span>`</span>;
+  <span class="kw">const</span> count  = <span class="kw">await</span> redis.<span class="fn">incr</span>(key);
+  <span class="kw">if</span> (count === <span class="nm">1</span>) <span class="kw">await</span> redis.<span class="fn">expire</span>(key, windowSec);
+  <span class="kw">const</span> ttl    = <span class="kw">await</span> redis.<span class="fn">ttl</span>(key);
+  <span class="kw">return</span> { allowed: count <= limit, count, remaining: <span class="cl">Math</span>.<span class="fn">max</span>(<span class="nm">0</span>, limit - count), resetIn: ttl };
+}
+
+<span class="cm">// ── Distributed Lock (Redlock pattern) ──</span>
+<span class="kw">export async function</span> <span class="fn">acquireLock</span>(resource, ttl = <span class="nm">30</span>) {
+  <span class="kw">const</span> lockKey   = <span class="sv">`lock:<span class="kw">${</span>resource<span class="kw">}</span>`</span>;
+  <span class="kw">const</span> lockValue = <span class="fn">randomUUID</span>();
+  <span class="kw">const</span> acquired  = <span class="kw">await</span> redis.<span class="fn">set</span>(lockKey, lockValue, <span class="sv">'EX'</span>, ttl, <span class="sv">'NX'</span>);
+  <span class="kw">if</span> (!acquired) <span class="kw">return null</span>;
+
+  <span class="kw">return</span> {
+    <span class="fn">release</span>: <span class="kw">async</span> () => {
+      <span class="cm">// Chỉ release lock của mình (Lua script đảm bảo atomic)</span>
+      <span class="kw">const</span> script = <span class="sv">`
+        if redis.call("get",KEYS[1]) == ARGV[1] then
+          return redis.call("del",KEYS[1])
+        else return 0 end`</span>;
+      <span class="kw">await</span> redis.<span class="fn">eval</span>(script, <span class="nm">1</span>, lockKey, lockValue);
+    }
+  };
+}
+
+<span class="cm">// Dùng lock</span>
+<span class="kw">const</span> lock = <span class="kw">await</span> <span class="fn">acquireLock</span>(<span class="sv">'payment:process'</span>);
+<span class="kw">if</span> (!lock) <span class="kw">throw new</span> <span class="cl">Error</span>(<span class="sv">'Service đang bận, thử lại'</span>);
+<span class="kw">try</span> {
+  <span class="kw">await</span> <span class="fn">processPayment</span>();
+} <span class="kw">finally</span> {
+  <span class="kw">await</span> lock.<span class="fn">release</span>();
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- S7 -->
+    <div class="sec" id="s7">
+      <div class="sec-hd"><div class="sn">07</div>
+        <div><div class="stitle">Redis Pub/Sub & Job Queue</div>
+        <div class="ssub">Pub/Sub messaging, BullMQ job queue, worker pattern</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Pub/Sub & BullMQ Job Queue</span></div>
+        <pre><code><span class="kw">import</span> Redis <span class="kw">from</span> <span class="sv">'ioredis'</span>;
+<span class="kw">import</span> { Queue, Worker, QueueEvents } <span class="kw">from</span> <span class="sv">'bullmq'</span>;
+
+<span class="cm">// ── Pub/Sub (cần 2 connection riêng: pub và sub) ──</span>
+<span class="kw">const</span> pub = <span class="kw">new</span> <span class="fn">Redis</span>(process.env.REDIS_URL);
+<span class="kw">const</span> sub = <span class="kw">new</span> <span class="fn">Redis</span>(process.env.REDIS_URL);
+
+<span class="cm">// Publisher</span>
+<span class="kw">export async function</span> <span class="fn">publish</span>(channel, data) {
+  <span class="kw">await</span> pub.<span class="fn">publish</span>(channel, <span class="cl">JSON</span>.<span class="fn">stringify</span>(data));
+}
+
+<span class="cm">// Subscriber</span>
+<span class="kw">await</span> sub.<span class="fn">subscribe</span>(<span class="sv">'order:created'</span>, <span class="sv">'order:shipped'</span>, <span class="sv">'user:registered'</span>);
+sub.<span class="fn">on</span>(<span class="sv">'message'</span>, (channel, message) => {
+  <span class="kw">const</span> data = <span class="cl">JSON</span>.<span class="fn">parse</span>(message);
+  console.<span class="fn">log</span>(<span class="sv">`[<span class="kw">${</span>channel<span class="kw">}</span>]`</span>, data);
+
+  <span class="kw">switch</span> (channel) {
+    <span class="kw">case</span> <span class="sv">'order:created'</span>:
+      <span class="fn">sendOrderConfirmationEmail</span>(data);
+      <span class="fn">notifyWarehouse</span>(data);
+      <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="sv">'user:registered'</span>:
+      <span class="fn">sendWelcomeEmail</span>(data);
+      <span class="kw">break</span>;
+  }
+});
+
+<span class="cm">// ── BullMQ Job Queue ──</span>
+<span class="kw">const</span> connection = { host: process.env.REDIS_HOST, port: +process.env.REDIS_PORT };
+
+<span class="cm">// Tạo queues</span>
+<span class="kw">export const</span> emailQueue   = <span class="kw">new</span> <span class="fn">Queue</span>(<span class="sv">'email'</span>,   { connection });
+<span class="kw">export const</span> imageQueue   = <span class="kw">new</span> <span class="fn">Queue</span>(<span class="sv">'image'</span>,   { connection });
+<span class="kw">export const</span> reportQueue  = <span class="kw">new</span> <span class="fn">Queue</span>(<span class="sv">'report'</span>,  { connection });
+
+<span class="cm">// Thêm job vào queue</span>
+<span class="kw">await</span> emailQueue.<span class="fn">add</span>(<span class="sv">'welcome-email'</span>, {
+  to: <span class="sv">'alice@test.com'</span>, name: <span class="sv">'Alice'</span>
+}, {
+  delay:    <span class="nm">5000</span>,     <span class="cm">// delay 5 giây</span>
+  attempts: <span class="nm">3</span>,       <span class="cm">// retry 3 lần</span>
+  backoff: { type: <span class="sv">'exponential'</span>, delay: <span class="nm">2000</span> }
+});
+
+<span class="cm">// Scheduled job (cron)</span>
+<span class="kw">await</span> reportQueue.<span class="fn">add</span>(<span class="sv">'daily-report'</span>, {},
+  { repeat: { cron: <span class="sv">'0 8 * * *'</span> } }  <span class="cm">// mỗi ngày 8 giờ sáng</span>
+);
+
+<span class="cm">// ── Worker — xử lý job ──</span>
+<span class="kw">const</span> emailWorker = <span class="kw">new</span> <span class="fn">Worker</span>(<span class="sv">'email'</span>, <span class="kw">async</span> (job) => {
+  console.<span class="fn">log</span>(<span class="sv">`Processing job <span class="kw">${</span>job.id<span class="kw">}</span>: <span class="kw">${</span>job.name<span class="kw">}</span>`</span>);
+
+  <span class="kw">switch</span> (job.name) {
+    <span class="kw">case</span> <span class="sv">'welcome-email'</span>:
+      <span class="kw">await</span> <span class="fn">sendEmail</span>({ to: job.data.to, subject: <span class="sv">'Welcome!'</span> });
+      <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="sv">'order-confirm'</span>:
+      <span class="kw">await</span> <span class="fn">sendOrderEmail</span>(job.data);
+      <span class="kw">break</span>;
+  }
+
+  <span class="kw">return</span> { sent: <span class="kw">true</span>, at: <span class="kw">new</span> <span class="cl">Date</span>() };
+}, {
+  connection,
+  concurrency: <span class="nm">5</span>  <span class="cm">// xử lý 5 jobs đồng thời</span>
+});
+
+emailWorker.<span class="fn">on</span>(<span class="sv">'completed'</span>, job => console.<span class="fn">log</span>(<span class="sv">`Job <span class="kw">${</span>job.id<span class="kw">}</span> done`</span>));
+emailWorker.<span class="fn">on</span>(<span class="sv">'failed'</span>,    (job, err) => console.<span class="fn">error</span>(<span class="sv">`Job failed:`</span>, err));</code></pre>
+      </div>
+
+      <div class="ca tip">
+        <span class="ca-ic">💡</span>
+        <div><strong>BullMQ</strong> là lựa chọn tốt nhất cho job queue với Node.js + Redis. Hỗ trợ retry, delay, cron, priority, và rate limiting built-in. Dùng cho background tasks như gửi email, resize ảnh, generate report.</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="logo">Node.js P3 // Database</div>
+  <div class="footer-nav">
+    <a href="nodejs-p2-web-server.html">← P2 · Web Server</a>
+    <a href="nodejs-p4-production.html">P4 · Production →</a>
+  </div>
+</footer>
+
+<script>
+  const secs = document.querySelectorAll('.sec[id]');
+  const links = document.querySelectorAll('.sb nav a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`.sb nav a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-12% 0px -72% 0px' });
+  secs.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

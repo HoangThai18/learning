@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.NET — Phần 1: C# Cơ Bản</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#030f14;--s1:#051520;--s2:#071d2a;--bd:#0d3040;--bd2:#1a4a60;
+  --cyan:#22d3ee;--teal:#2dd4bf;--sky:#38bdf8;--lime:#a3e635;
+  --rose:#fb7185;--amber:#fbbf24;--purple:#c084fc;
+  --text:#a0c8d8;--dim:#2a5060;--bright:#e0f4f8;
+  --kw:#c084fc;--ty:#22d3ee;--fn:#fde68a;--st:#86efac;
+  --nm:#fb923c;--cm:#0d2535;--cl:#fbbf24;--re:#f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:15px;line-height:1.72;
+  background-image:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(34,211,238,.05) 0%,transparent 55%)}
+
+.sb{position:fixed;left:0;top:0;width:268px;height:100vh;background:var(--s1);border-right:1px solid var(--bd);overflow-y:auto;z-index:100}
+.sb::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--teal))}
+.sb-head{padding:1.8rem 1.5rem 1.3rem;border-bottom:1px solid var(--bd);margin-bottom:.5rem}
+.sb-logo{display:flex;align-items:center;gap:.75rem;margin-bottom:.9rem}
+.sb-icon{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#0a2a38,#051820);border:1px solid rgba(34,211,238,.25);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.sb-brand{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;color:var(--bright);line-height:1.2}
+.sb-brand span{display:block;font-size:.63rem;font-weight:400;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:.1rem}
+.sb-nav-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);padding:.85rem 1.4rem .28rem;opacity:.7}
+.sb nav ul{list-style:none;padding:0 .5rem}
+.sb nav li{margin:.04rem 0}
+.sb nav a{display:flex;align-items:center;gap:.55rem;padding:.44rem .75rem;color:var(--dim);text-decoration:none;font-size:.79rem;border-radius:6px;transition:all .16s;border-left:2px solid transparent}
+.sb nav a:hover{background:var(--s2);color:var(--bright)}
+.sb nav a.active{background:rgba(34,211,238,.07);color:var(--cyan);border-left-color:var(--cyan)}
+.sb nav a .ic{font-size:.82rem;width:1.2rem;text-align:center;flex-shrink:0}
+.part-nav{padding:.8rem 1rem;margin:.5rem .5rem 0;background:var(--s2);border:1px solid var(--bd);border-radius:8px}
+.part-nav p{font-size:.65rem;color:var(--dim);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.1em}
+.part-links{display:flex;flex-direction:column;gap:.25rem}
+.part-links a{font-size:.73rem;color:var(--dim);text-decoration:none;padding:.28rem .6rem;border-radius:4px;transition:all .15s;font-family:'JetBrains Mono',monospace}
+.part-links a:hover{color:var(--cyan)}
+.part-links a.cur{color:var(--cyan);font-weight:700}
+
+.main{margin-left:268px;min-height:100vh}
+.topbar{position:sticky;top:0;background:rgba(3,15,20,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);padding:.78rem 3rem;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.tb-bc{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--dim)}
+.tb-bc em{color:var(--cyan);font-style:normal}
+.pills{display:flex;gap:.5rem}
+.pill{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.17rem .6rem;border-radius:99px;background:var(--s2);border:1px solid var(--bd);color:var(--cyan)}
+.pill-g{color:var(--lime);border-color:rgba(163,230,53,.25)}
+
+.hero{padding:4.5rem 3rem 3rem;border-bottom:1px solid var(--bd);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 70% at 90% 50%,rgba(34,211,238,.055) 0%,transparent 60%)}
+.hero-bg{position:absolute;right:-1rem;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:13rem;font-weight:800;color:rgba(34,211,238,.025);line-height:1;pointer-events:none;user-select:none;letter-spacing:-.04em}
+.h-label{display:inline-flex;align-items:center;gap:.65rem;font-family:'JetBrains Mono',monospace;font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:1rem}
+.h-label::before{content:'';width:1.8rem;height:1px;background:var(--cyan)}
+.hero h1{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;color:var(--bright);line-height:1.05;letter-spacing:-.025em;margin-bottom:.9rem}
+.hero h1 mark{background:none;-webkit-text-stroke:.5px var(--cyan);color:transparent}
+.hero-desc{font-size:.97rem;color:var(--dim);max-width:520px;line-height:1.72}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:1.8rem}
+.htag{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.27rem .75rem;border-radius:4px;border:1px solid var(--bd);color:var(--dim);background:var(--s1);transition:all .2s;cursor:default}
+.htag:hover{border-color:var(--cyan);color:var(--cyan)}
+
+.content{padding:0 3rem 5rem}
+.sec{padding:3.5rem 0 0;scroll-margin-top:4.5rem}
+.sec-hd{display:flex;align-items:flex-start;gap:1.1rem;margin-bottom:1.8rem;padding-bottom:1.2rem;border-bottom:1px solid var(--bd)}
+.sn{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--cyan);background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.2);padding:.27rem .52rem;border-radius:4px;margin-top:.38rem;white-space:nowrap}
+.stitle{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:700;color:var(--bright);line-height:1.18}
+.ssub{font-size:.82rem;color:var(--dim);margin-top:.28rem}
+p{margin-bottom:.9rem;color:var(--text)}
+strong{color:var(--bright)}
+
+.cb{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin:1.4rem 0}
+.cb-hd{display:flex;align-items:center;justify-content:space-between;padding:.56rem 1.1rem;background:var(--s2);border-bottom:1px solid var(--bd)}
+.dots{display:flex;gap:.35rem}
+.dots span{width:10px;height:10px;border-radius:50%}
+.d1{background:#ff5f57}.d2{background:#febc2e}.d3{background:#28c840}
+.cb-lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.cb-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.12rem .5rem;border-radius:3px;background:rgba(34,211,238,.08);color:var(--cyan);border:1px solid rgba(34,211,238,.15)}
+.cb pre{padding:1.35rem 1.5rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;tab-size:4}
+
+.kw{color:var(--kw)}.ty{color:var(--ty)}.fn{color:var(--fn)}.sv{color:var(--st)}
+.nm{color:var(--nm)}.cm{color:var(--cm);font-style:italic}.cl{color:var(--cl)}
+.op{color:#fb7185}.re{color:#f87171}.pr{color:var(--cyan)}.sh{color:var(--lime)}.at{color:#fb923c}
+
+.ca{border-radius:8px;padding:.9rem 1.15rem;margin:1.3rem 0;font-size:.87rem;display:flex;gap:.8rem;align-items:flex-start}
+.ca-ic{font-size:1rem;line-height:1.65;flex-shrink:0}
+.ca.tip{background:rgba(163,230,53,.06);border-left:3px solid var(--lime);color:#c8e87a}
+.ca.note{background:rgba(34,211,238,.07);border-left:3px solid var(--cyan);color:#67e8f9}
+.ca.warn{background:rgba(251,191,36,.07);border-left:3px solid var(--amber);color:#fcd34d}
+.ca.danger{background:rgba(251,113,133,.07);border-left:3px solid var(--rose);color:#fda4af}
+.ca.info{background:rgba(45,212,191,.06);border-left:3px solid var(--teal);color:#5eead4}
+
+.tw{overflow-x:auto;margin:1.3rem 0;border-radius:8px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--s2)}
+th{padding:.7rem 1.05rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);border-bottom:1px solid var(--bd)}
+td{padding:.66rem 1.05rem;border-bottom:1px solid rgba(13,48,64,.8);font-size:.855rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(34,211,238,.02)}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:1.3rem 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.3rem 0}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:1.1rem;transition:border-color .2s}
+.card:hover{border-color:var(--bd2)}
+.ct{font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan);margin-bottom:.5rem}
+.card p{font-size:.81rem;margin:0;color:var(--dim)}
+
+code:not(.cb code){font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--s2);border:1px solid var(--bd);padding:.1em .42em;border-radius:4px;color:var(--teal)}
+
+.footer{border-top:1px solid var(--bd);padding:1.7rem 3rem;margin-left:268px;display:flex;align-items:center;justify-content:space-between;font-size:.74rem;color:var(--dim)}
+.footer .logo{font-family:'Syne',sans-serif;font-weight:800;color:var(--cyan);font-size:.9rem}
+.footer-nav{display:flex;gap:1.5rem}
+.footer-nav a{color:var(--dim);text-decoration:none;font-size:.78rem;font-family:'JetBrains Mono',monospace;transition:color .15s}
+.footer-nav a:hover{color:var(--cyan)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+</style>
+</head>
+<body>
+
+<aside class="sb">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="sb-icon">⬡</div>
+      <div class="sb-brand">.NET<span>Phần 1 — C# Cơ Bản</span></div>
+    </div>
+    <div class="part-nav">
+      <p>Tất cả phần</p>
+      <div class="part-links">
+        <a href="dotnet-p1-csharp-co-ban.html" class="cur">P1 · C# Cơ Bản</a>
+        <a href="dotnet-p2-csharp-nang-cao.html">P2 · C# Nâng Cao</a>
+        <a href="dotnet-p3-aspnet-webapi.html">P3 · ASP.NET Core</a>
+        <a href="dotnet-p4-efcore-deploy.html">P4 · EF Core + Deploy</a>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <div class="sb-nav-label">Chương</div>
+    <ul>
+      <li><a href="#s1"><span class="ic">🔷</span>01 · .NET là gì?</a></li>
+      <li><a href="#s2"><span class="ic">📝</span>02 · Biến & Kiểu dữ liệu</a></li>
+      <li><a href="#s3"><span class="ic">🔢</span>03 · Toán tử & String</a></li>
+      <li><a href="#s4"><span class="ic">🔀</span>04 · Điều kiện & Vòng lặp</a></li>
+      <li><a href="#s5"><span class="ic">📦</span>05 · Mảng & Collection</a></li>
+      <li><a href="#s6"><span class="ic">⚙️</span>06 · Hàm (Methods)</a></li>
+      <li><a href="#s7"><span class="ic">🏛️</span>07 · OOP — Class & Object</a></li>
+      <li><a href="#s8"><span class="ic">🧬</span>08 · Kế thừa & Đa hình</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tb-bc">.net / <em>p1-csharp-co-ban.cs</em></div>
+    <div class="pills">
+      <span class="pill">P1/4</span>
+      <span class="pill pill-g">.NET 8 LTS</span>
+      <span class="pill" style="color:var(--teal);border-color:rgba(45,212,191,.25)">8 chương</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-bg">P1</div>
+    <div class="h-label">Phần 1 — Nền Tảng</div>
+    <h1>C# <mark>Cơ Bản</mark><br>cho người mới</h1>
+    <p class="hero-desc">Từ "Hello World" đến OOP — học C# theo từng bước, với giải thích rõ ràng bằng tiếng Việt. Không cần kinh nghiệm lập trình trước.</p>
+    <div class="hero-tags">
+      <span class="htag">Biến & Kiểu dữ liệu</span>
+      <span class="htag">Toán tử</span>
+      <span class="htag">if / switch</span>
+      <span class="htag">for / foreach / while</span>
+      <span class="htag">Array & List</span>
+      <span class="htag">Methods</span>
+      <span class="htag">Class & Object</span>
+      <span class="htag">Kế thừa</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- S1 -->
+    <div class="sec" id="s1">
+      <div class="sec-hd"><div class="sn">01</div>
+        <div><div class="stitle">.NET là gì? Bắt đầu thế nào?</div>
+        <div class="ssub">Hệ sinh thái .NET, cài đặt, cấu trúc project, Hello World đầu tiên</div></div>
+      </div>
+
+      <p><strong>.NET</strong> là nền tảng lập trình mã nguồn mở của Microsoft, cho phép viết ứng dụng bằng ngôn ngữ <strong>C#</strong> (đọc là "C Sharp"). Bạn có thể xây dựng web API, desktop app, mobile app, game (Unity) và nhiều thứ khác với C#.</p>
+
+      <div class="g3">
+        <div class="card">
+          <div class="ct">🌐 Web & API</div>
+          <p>ASP.NET Core — web API, web app, microservices chạy Linux/Windows/macOS</p>
+        </div>
+        <div class="card">
+          <div class="ct">🖥️ Desktop</div>
+          <p>WPF, WinForms (Windows), MAUI (cross-platform desktop + mobile)</p>
+        </div>
+        <div class="card">
+          <div class="ct">🎮 Game & Cloud</div>
+          <p>Unity game engine dùng C#. Azure Functions, Worker Services cho cloud.</p>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Cài đặt & tạo project đầu tiên</span><span class="cb-tag">terminal</span></div>
+        <pre><code><span class="cm"># 1. Tải .NET SDK tại: https://dotnet.microsoft.com/download</span>
+<span class="cm"># 2. Kiểm tra phiên bản</span>
+dotnet --version        <span class="cm"># 8.0.xxx</span>
+
+<span class="cm"># 3. Tạo project Console App</span>
+dotnet new console -n HelloWorld
+cd HelloWorld
+
+<span class="cm"># 4. Chạy</span>
+dotnet run
+
+<span class="cm"># Các loại project hay dùng:</span>
+dotnet new console     <span class="cm"># Console Application</span>
+dotnet new webapi      <span class="cm"># ASP.NET Core Web API</span>
+dotnet new classlib    <span class="cm"># Class Library (thư viện)</span>
+dotnet new xunit       <span class="cm"># Unit Test project</span></code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Program.cs — Chương trình C# đầu tiên</span><span class="cb-tag">.cs</span></div>
+        <pre><code><span class="cm">// Program.cs — .NET 6+ dùng "Top-level statements" (không cần class Main)</span>
+
+<span class="cm">// In ra màn hình</span>
+Console.<span class="fn">WriteLine</span>(<span class="sv">"Xin chào, Việt Nam! 👋"</span>);
+
+<span class="cm">// Đọc input từ bàn phím</span>
+Console.<span class="fn">Write</span>(<span class="sv">"Nhập tên của bạn: "</span>);  <span class="cm">// Write không xuống dòng</span>
+<span class="kw">string</span>? name = Console.<span class="fn">ReadLine</span>();
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"Xin chào, {name}!"</span>);  <span class="cm">// String interpolation với $</span>
+
+<span class="cm">// Nhiều cách in khác nhau</span>
+Console.<span class="fn">WriteLine</span>(<span class="sv">"Tổng: {0} + {1} = {2}"</span>, <span class="nm">10</span>, <span class="nm">20</span>, <span class="nm">30</span>);  <span class="cm">// Format cũ</span>
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"Tổng: {10 + 20}"</span>);                 <span class="cm">// Interpolation</span>
+
+<span class="cm">// Environment info</span>
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"OS: {Environment.OSVersion}"</span>);
+Console.<span class="fn">WriteLine</span>(<span class="sv">$".NET: {Environment.Version}"</span>);
+
+<span class="cm">// ── Cú pháp đầy đủ (trước .NET 6) — vẫn hợp lệ ──</span>
+<span class="kw">namespace</span> MyApp;
+
+<span class="kw">class</span> <span class="ty">Program</span>
+{
+    <span class="kw">static void</span> <span class="fn">Main</span>(<span class="kw">string</span>[] args)
+    {
+        Console.<span class="fn">WriteLine</span>(<span class="sv">"Hello from Main method!"</span>);
+    }
+}</code></pre>
+      </div>
+
+      <div class="ca note">
+        <span class="ca-ic">💡</span>
+        <div><strong>Top-level statements</strong> (.NET 6+): Bạn có thể viết code thẳng vào <code>Program.cs</code> mà không cần bọc trong <code>class Program { static void Main() {} }</code>. Compiler tự làm điều đó cho bạn. Dùng cách này cho các ví dụ trong phần 1 này.</div>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="sec" id="s2">
+      <div class="sec-hd"><div class="sn">02</div>
+        <div><div class="stitle">Biến & Kiểu Dữ Liệu</div>
+        <div class="ssub">Value types, Reference types, var, nullable, type casting, constants</div></div>
+      </div>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>Kiểu</th><th>Mô tả</th><th>Ví dụ giá trị</th><th>Kích thước</th></tr></thead>
+          <tbody>
+            <tr><td><code>int</code></td><td>Số nguyên</td><td><code>42, -100, 0</code></td><td>32-bit</td></tr>
+            <tr><td><code>long</code></td><td>Số nguyên lớn</td><td><code>9_000_000_000L</code></td><td>64-bit</td></tr>
+            <tr><td><code>double</code></td><td>Số thực (mặc định)</td><td><code>3.14, -2.5</code></td><td>64-bit</td></tr>
+            <tr><td><code>float</code></td><td>Số thực (ít chính xác hơn)</td><td><code>3.14f</code></td><td>32-bit</td></tr>
+            <tr><td><code>decimal</code></td><td>Số thực chính xác cao (tiền tệ)</td><td><code>19.99m</code></td><td>128-bit</td></tr>
+            <tr><td><code>bool</code></td><td>Đúng / Sai</td><td><code>true, false</code></td><td>1-bit</td></tr>
+            <tr><td><code>char</code></td><td>1 ký tự</td><td><code>'A', 'ê', '5'</code></td><td>16-bit</td></tr>
+            <tr><td><code>string</code></td><td>Chuỗi ký tự</td><td><code>"Xin chào"</code></td><td>Reference</td></tr>
+            <tr><td><code>object</code></td><td>Kiểu gốc, chứa mọi thứ</td><td><code>mọi giá trị</code></td><td>Reference</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Khai báo và sử dụng biến</span></div>
+        <pre><code><span class="cm">// ── Khai báo biến ──</span>
+<span class="kw">int</span> age = <span class="nm">25</span>;
+<span class="kw">double</span> height = <span class="nm">1.75</span>;
+<span class="kw">string</span> name = <span class="sv">"Nguyễn Văn An"</span>;
+<span class="kw">bool</span> isStudent = <span class="kw">true</span>;
+<span class="kw">char</span> grade = <span class="sv">'A'</span>;
+<span class="kw">decimal</span> price = <span class="nm">299_000m</span>;   <span class="cm">// _ giúp đọc số dễ hơn</span>
+
+<span class="cm">// ── var — tự suy kiểu ──</span>
+<span class="kw">var</span> score = <span class="nm">95</span>;            <span class="cm">// compiler biết là int</span>
+<span class="kw">var</span> message = <span class="sv">"Hello"</span>;     <span class="cm">// compiler biết là string</span>
+<span class="kw">var</span> pi = <span class="nm">3.14</span>;             <span class="cm">// compiler biết là double</span>
+
+<span class="cm">// ── const — hằng số (không đổi được) ──</span>
+<span class="kw">const double</span> PI = <span class="nm">3.14159265</span>;
+<span class="kw">const int</span> MAX_STUDENTS = <span class="nm">30</span>;
+<span class="cm">// PI = 3.14;  ← LỖI! Không thể thay đổi const</span>
+
+<span class="cm">// ── Nullable — cho phép giá trị null ──</span>
+<span class="kw">int</span>? optionalAge = <span class="kw">null</span>;        <span class="cm">// int? = Nullable&lt;int&gt;</span>
+<span class="kw">string</span>? optionalName = <span class="kw">null</span>;   <span class="cm">// string mặc định đã là nullable ref</span>
+
+<span class="kw">if</span> (optionalAge <span class="kw">has value</span>)
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"Tuổi: {optionalAge.Value}"</span>);
+
+<span class="cm">// Null coalescing operator ??</span>
+<span class="kw">int</span> finalAge = optionalAge ?? <span class="nm">0</span>;        <span class="cm">// nếu null thì dùng 0</span>
+<span class="kw">string</span> display = optionalName ?? <span class="sv">"Ẩn danh"</span>;
+
+<span class="cm">// Null conditional operator ?.</span>
+<span class="kw">int</span>? len = optionalName?.<span class="fn">Length</span>;       <span class="cm">// null nếu optionalName là null</span>
+
+<span class="cm">// ── Type conversion ──</span>
+<span class="cm">// Implicit (tự động, an toàn)</span>
+<span class="kw">int</span> x = <span class="nm">10</span>;
+<span class="kw">double</span> y = x;          <span class="cm">// int → double tự động</span>
+<span class="kw">long</span> bigNum = x;       <span class="cm">// int → long tự động</span>
+
+<span class="cm">// Explicit casting (ép kiểu, có thể mất dữ liệu)</span>
+<span class="kw">double</span> pi2 = <span class="nm">3.99</span>;
+<span class="kw">int</span> truncated = (<span class="kw">int</span>)pi2;    <span class="cm">// 3 — bỏ phần thập phân</span>
+
+<span class="cm">// Convert class — an toàn hơn</span>
+<span class="kw">string</span> numStr = <span class="sv">"42"</span>;
+<span class="kw">int</span> num = Convert.<span class="fn">ToInt32</span>(numStr);
+<span class="kw">double</span> dbl = Convert.<span class="fn">ToDouble</span>(<span class="sv">"3.14"</span>);
+<span class="kw">bool</span> b = Convert.<span class="fn">ToBoolean</span>(<span class="sv">"true"</span>);
+
+<span class="cm">// Parse &amp; TryParse (chuỗi → số)</span>
+<span class="kw">int</span> parsed = <span class="kw">int</span>.<span class="fn">Parse</span>(<span class="sv">"100"</span>);
+<span class="kw">if</span> (<span class="kw">int</span>.<span class="fn">TryParse</span>(<span class="sv">"abc"</span>, <span class="kw">out int</span> result))
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"Kết quả: {result}"</span>);
+<span class="kw">else</span>
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Không thể parse!"</span>);</code></pre>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="sec" id="s3">
+      <div class="sec-hd"><div class="sn">03</div>
+        <div><div class="stitle">Toán Tử & Xử Lý String</div>
+        <div class="ssub">Arithmetic, comparison, logical, bitwise, string methods, interpolation</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Toán tử — đầy đủ</span></div>
+        <pre><code><span class="cm">// ── Số học ──</span>
+<span class="kw">int</span> a = <span class="nm">10</span>, b = <span class="nm">3</span>;
+Console.<span class="fn">WriteLine</span>(a + b);   <span class="cm">// 13</span>
+Console.<span class="fn">WriteLine</span>(a - b);   <span class="cm">// 7</span>
+Console.<span class="fn">WriteLine</span>(a * b);   <span class="cm">// 30</span>
+Console.<span class="fn">WriteLine</span>(a / b);   <span class="cm">// 3  (chia nguyên!)</span>
+Console.<span class="fn">WriteLine</span>(a % b);   <span class="cm">// 1  (chia lấy dư)</span>
+Console.<span class="fn">WriteLine</span>(<span class="nm">2.0</span> * b); <span class="cm">// 6.0 (có double → kết quả là double)</span>
+
+<span class="cm">// Tăng / giảm</span>
+<span class="kw">int</span> x = <span class="nm">5</span>;
+x++;  <span class="cm">// x = 6</span>
+x--;  <span class="cm">// x = 5</span>
+x += <span class="nm">3</span>;  <span class="cm">// x = 8</span>
+x -= <span class="nm">2</span>;  <span class="cm">// x = 6</span>
+x *= <span class="nm">2</span>;  <span class="cm">// x = 12</span>
+x /= <span class="nm">4</span>;  <span class="cm">// x = 3</span>
+
+<span class="cm">// Lũy thừa (không có ** trong C#, dùng Math.Pow)</span>
+<span class="kw">double</span> square = Math.<span class="fn">Pow</span>(<span class="nm">3</span>, <span class="nm">2</span>);  <span class="cm">// 9.0</span>
+<span class="kw">double</span> sqrt   = Math.<span class="fn">Sqrt</span>(<span class="nm">16</span>);   <span class="cm">// 4.0</span>
+
+<span class="cm">// ── So sánh → kết quả bool ──</span>
+Console.<span class="fn">WriteLine</span>(<span class="nm">5</span> == <span class="nm">5</span>);   <span class="cm">// true</span>
+Console.<span class="fn">WriteLine</span>(<span class="nm">5</span> != <span class="nm">3</span>);   <span class="cm">// true</span>
+Console.<span class="fn">WriteLine</span>(<span class="nm">5</span> >  <span class="nm">3</span>);   <span class="cm">// true</span>
+Console.<span class="fn">WriteLine</span>(<span class="nm">5</span> >= <span class="nm">5</span>);   <span class="cm">// true</span>
+Console.<span class="fn">WriteLine</span>(<span class="nm">3</span> <  <span class="nm">5</span>);   <span class="cm">// true</span>
+
+<span class="cm">// ── Logic ──</span>
+<span class="kw">bool</span> isAdult = <span class="kw">true</span>;
+<span class="kw">bool</span> hasID   = <span class="kw">false</span>;
+
+Console.<span class="fn">WriteLine</span>(isAdult &amp;&amp; hasID);   <span class="cm">// AND → false</span>
+Console.<span class="fn">WriteLine</span>(isAdult || hasID);   <span class="cm">// OR  → true</span>
+Console.<span class="fn">WriteLine</span>(!isAdult);           <span class="cm">// NOT → false</span>
+
+<span class="cm">// ── Ternary operator ──</span>
+<span class="kw">int</span> age = <span class="nm">18</span>;
+<span class="kw">string</span> status = age >= <span class="nm">18</span> ? <span class="sv">"Người lớn"</span> : <span class="sv">"Trẻ em"</span>;
+
+<span class="cm">// ── Math library ──</span>
+Math.<span class="fn">Abs</span>(-<span class="nm">5</span>);          <span class="cm">// 5   — trị tuyệt đối</span>
+Math.<span class="fn">Max</span>(<span class="nm">3</span>, <span class="nm">7</span>);       <span class="cm">// 7   — giá trị lớn nhất</span>
+Math.<span class="fn">Min</span>(<span class="nm">3</span>, <span class="nm">7</span>);       <span class="cm">// 3   — giá trị nhỏ nhất</span>
+Math.<span class="fn">Round</span>(<span class="nm">3.567</span>, <span class="nm">2</span>); <span class="cm">// 3.57 — làm tròn</span>
+Math.<span class="fn">Floor</span>(<span class="nm">3.9</span>);      <span class="cm">// 3   — làm tròn xuống</span>
+Math.<span class="fn">Ceiling</span>(<span class="nm">3.1</span>);   <span class="cm">// 4   — làm tròn lên</span>
+Math.PI;               <span class="cm">// 3.14159...</span></code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">String — xử lý chuỗi đầy đủ</span></div>
+        <pre><code><span class="kw">string</span> s = <span class="sv">"  Xin chào, Việt Nam!  "</span>;
+
+<span class="cm">// ── Thuộc tính ──</span>
+s.<span class="fn">Length</span>;                     <span class="cm">// độ dài chuỗi</span>
+
+<span class="cm">// ── Methods phổ biến ──</span>
+s.<span class="fn">Trim</span>();                     <span class="cm">// bỏ khoảng trắng 2 đầu</span>
+s.<span class="fn">TrimStart</span>(); s.<span class="fn">TrimEnd</span>(); <span class="cm">// bỏ 1 đầu</span>
+s.<span class="fn">ToUpper</span>();                  <span class="cm">// IN HOA</span>
+s.<span class="fn">ToLower</span>();                  <span class="cm">// in thường</span>
+s.<span class="fn">Contains</span>(<span class="sv">"Việt"</span>);          <span class="cm">// true — có chứa không?</span>
+s.<span class="fn">StartsWith</span>(<span class="sv">"Xin"</span>);         <span class="cm">// false (có khoảng trắng đầu)</span>
+s.<span class="fn">EndsWith</span>(<span class="sv">"!"</span>);             <span class="cm">// false (có khoảng trắng cuối)</span>
+s.<span class="fn">Replace</span>(<span class="sv">"Việt Nam"</span>, <span class="sv">"World"</span>); <span class="cm">// thay thế</span>
+s.<span class="fn">IndexOf</span>(<span class="sv">"chào"</span>);           <span class="cm">// vị trí bắt đầu (index), -1 nếu không có</span>
+s.<span class="fn">Substring</span>(<span class="nm">2</span>, <span class="nm">8</span>);          <span class="cm">// lấy 8 ký tự từ vị trí 2</span>
+s.<span class="fn">Split</span>(<span class="sv">", "</span>);               <span class="cm">// tách chuỗi thành mảng</span>
+
+<span class="cm">// ── Nối chuỗi ──</span>
+<span class="kw">string</span> a = <span class="sv">"Hello"</span>, b2 = <span class="sv">"World"</span>;
+<span class="kw">string</span> combined = a + <span class="sv">" "</span> + b2;    <span class="cm">// dùng + (chậm nếu nhiều)</span>
+<span class="kw">string</span> interp   = <span class="sv">$"{a} {b2}"</span>;    <span class="cm">// interpolation (nên dùng)</span>
+<span class="kw">string</span> fmt = <span class="kw">string</span>.<span class="fn">Format</span>(<span class="sv">"{0} {1}"</span>, a, b2);
+
+<span class="cm">// String.Join</span>
+<span class="kw">var</span> items = <span class="kw">new</span>[] { <span class="sv">"apple"</span>, <span class="sv">"banana"</span>, <span class="sv">"cherry"</span> };
+<span class="kw">string</span> joined = <span class="kw">string</span>.<span class="fn">Join</span>(<span class="sv">", "</span>, items);  <span class="cm">// "apple, banana, cherry"</span>
+
+<span class="cm">// StringBuilder — nối chuỗi nhiều lần (hiệu suất tốt)</span>
+<span class="kw">using</span> System.Text;
+<span class="kw">var</span> sb = <span class="kw">new</span> <span class="ty">StringBuilder</span>();
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">1000</span>; i++) sb.<span class="fn">Append</span>(<span class="sv">$"item{i},"</span>);
+<span class="kw">string</span> result = sb.<span class="fn">ToString</span>();
+
+<span class="cm">// ── String formats đặc biệt ──</span>
+<span class="kw">decimal</span> money = <span class="nm">1_250_000m</span>;
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"{money:C}"</span>);    <span class="cm">// ₫1,250,000 (currency)</span>
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"{money:N0}"</span>);   <span class="cm">// 1,250,000 (number)</span>
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"{0.756:P}"</span>);   <span class="cm">// 75.60% (percent)</span>
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"{255:X}"</span>);     <span class="cm">// FF (hex)</span>
+
+<span class="kw">var</span> now = DateTime.Now;
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"{now:dd/MM/yyyy}"</span>);    <span class="cm">// 15/03/2024</span>
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"{now:HH:mm:ss}"</span>);     <span class="cm">// 14:30:05</span>
+
+<span class="cm">// Verbatim string @"..." — không cần escape backslash</span>
+<span class="kw">string</span> path = <span class="at">@"C:\Users\Alice\Documents"</span>;
+
+<span class="cm">// Raw string """ """ (C# 11) — multi-line, không cần escape</span>
+<span class="kw">string</span> json = <span class="sv">"""
+{
+  "name": "Alice",
+  "age": 25
+}
+"""</span>;</code></pre>
+      </div>
+    </div>
+
+    <!-- S4 -->
+    <div class="sec" id="s4">
+      <div class="sec-hd"><div class="sn">04</div>
+        <div><div class="stitle">Điều Kiện & Vòng Lặp</div>
+        <div class="ssub">if/else, switch expression, for, foreach, while, do-while, break/continue</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">if / else if / else — switch</span></div>
+        <pre><code><span class="kw">int</span> diem = <span class="nm">78</span>;
+
+<span class="cm">// ── if / else if / else ──</span>
+<span class="kw">if</span> (diem >= <span class="nm">90</span>)
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Xuất sắc"</span>);
+<span class="kw">else if</span> (diem >= <span class="nm">80</span>)
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Giỏi"</span>);
+<span class="kw">else if</span> (diem >= <span class="nm">65</span>)
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Khá"</span>);     <span class="cm">// ← in ra cái này</span>
+<span class="kw">else if</span> (diem >= <span class="nm">50</span>)
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Trung bình"</span>);
+<span class="kw">else</span>
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Yếu"</span>);
+
+<span class="cm">// ── switch statement ──</span>
+<span class="kw">string</span> day = <span class="sv">"Monday"</span>;
+<span class="kw">switch</span> (day)
+{
+    <span class="kw">case</span> <span class="sv">"Saturday"</span>:
+    <span class="kw">case</span> <span class="sv">"Sunday"</span>:
+        Console.<span class="fn">WriteLine</span>(<span class="sv">"Cuối tuần!"</span>);
+        <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="sv">"Monday"</span>:
+        Console.<span class="fn">WriteLine</span>(<span class="sv">"Thứ Hai, bắt đầu tuần mới"</span>);
+        <span class="kw">break</span>;
+    <span class="kw">default</span>:
+        Console.<span class="fn">WriteLine</span>(<span class="sv">"Ngày trong tuần"</span>);
+        <span class="kw">break</span>;
+}
+
+<span class="cm">// ── switch expression (C# 8+) — ngắn gọn hơn ──</span>
+<span class="kw">string</span> xepLoai = diem <span class="kw">switch</span>
+{
+    >= <span class="nm">90</span>         => <span class="sv">"Xuất sắc"</span>,
+    >= <span class="nm">80</span>         => <span class="sv">"Giỏi"</span>,
+    >= <span class="nm">65</span>         => <span class="sv">"Khá"</span>,
+    >= <span class="nm">50</span>         => <span class="sv">"Trung bình"</span>,
+    _             => <span class="sv">"Yếu"</span>          <span class="cm">// _ là default</span>
+};
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"Xếp loại: {xepLoai}"</span>);
+
+<span class="cm">// Pattern matching với switch</span>
+<span class="kw">object</span> obj = <span class="sv">"Hello"</span>;
+<span class="kw">string</span> desc = obj <span class="kw">switch</span>
+{
+    <span class="kw">int</span> n    => <span class="sv">$"Số nguyên: {n}"</span>,
+    <span class="kw">string</span> s => <span class="sv">$"Chuỗi: {s}"</span>,
+    <span class="kw">bool</span> b   => <span class="sv">$"Boolean: {b}"</span>,
+    <span class="kw">null</span>     => <span class="sv">"Null!"</span>,
+    _        => <span class="sv">"Kiểu khác"</span>
+};</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Vòng lặp — for, foreach, while, do-while</span></div>
+        <pre><code><span class="cm">// ── for loop ──</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">5</span>; i++)
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"i = {i}"</span>);  <span class="cm">// 0, 1, 2, 3, 4</span>
+
+<span class="cm">// Đếm ngược</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">10</span>; i > <span class="nm">0</span>; i -= <span class="nm">2</span>)
+    Console.<span class="fn">Write</span>(<span class="sv">$"{i} "</span>);  <span class="cm">// 10 8 6 4 2</span>
+
+<span class="cm">// ── foreach — duyệt collection ──</span>
+<span class="kw">string</span>[] fruits = { <span class="sv">"Táo"</span>, <span class="sv">"Xoài"</span>, <span class="sv">"Bưởi"</span>, <span class="sv">"Cam"</span> };
+<span class="kw">foreach</span> (<span class="kw">string</span> fruit <span class="kw">in</span> fruits)
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"🍎 {fruit}"</span>);
+
+<span class="cm">// ── while — khi không biết trước số lần lặp ──</span>
+<span class="kw">int</span> count = <span class="nm">0</span>;
+<span class="kw">while</span> (count &lt; <span class="nm">5</span>)
+{
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"Lần {count + 1}"</span>);
+    count++;
+}
+
+<span class="cm">// ── do-while — chạy ít nhất 1 lần ──</span>
+<span class="kw">int</span> num;
+<span class="kw">do</span>
+{
+    Console.<span class="fn">Write</span>(<span class="sv">"Nhập số từ 1-10: "</span>);
+    num = <span class="kw">int</span>.<span class="fn">Parse</span>(Console.<span class="fn">ReadLine</span>()!);
+} <span class="kw">while</span> (num &lt; <span class="nm">1</span> || num > <span class="nm">10</span>);
+
+<span class="cm">// ── break &amp; continue ──</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">10</span>; i++)
+{
+    <span class="kw">if</span> (i == <span class="nm">3</span>) <span class="kw">continue</span>;   <span class="cm">// bỏ qua i=3</span>
+    <span class="kw">if</span> (i == <span class="nm">7</span>) <span class="kw">break</span>;     <span class="cm">// dừng khi i=7</span>
+    Console.<span class="fn">Write</span>(<span class="sv">$"{i} "</span>);  <span class="cm">// 0 1 2 4 5 6</span>
+}
+
+<span class="cm">// ── Nested loops — bảng cửu chương ──</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">2</span>; i &lt;= <span class="nm">5</span>; i++)
+{
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="nm">1</span>; j &lt;= <span class="nm">5</span>; j++)
+        Console.<span class="fn">Write</span>(<span class="sv">$"{i}x{j}={i*j,-4}"</span>);  <span class="cm">// ,-4 = left-align, 4 chars</span>
+    Console.<span class="fn">WriteLine</span>();
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- S5 -->
+    <div class="sec" id="s5">
+      <div class="sec-hd"><div class="sn">05</div>
+        <div><div class="stitle">Mảng & Collection</div>
+        <div class="ssub">Array, List&lt;T&gt;, Dictionary, HashSet — CRUD cơ bản</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Array & List&lt;T&gt;</span></div>
+        <pre><code><span class="cm">// ── Array — kích thước cố định ──</span>
+<span class="kw">int</span>[] scores = { <span class="nm">85</span>, <span class="nm">92</span>, <span class="nm">78</span>, <span class="nm">96</span>, <span class="nm">65</span> };
+<span class="kw">int</span>[] empty  = <span class="kw">new int</span>[<span class="nm">5</span>];   <span class="cm">// [0,0,0,0,0]</span>
+
+scores[<span class="nm">0</span>];       <span class="cm">// 85 — truy cập phần tử</span>
+scores.<span class="fn">Length</span>;   <span class="cm">// 5  — độ dài</span>
+scores[^<span class="nm">1</span>];      <span class="cm">// 65 — phần tử cuối (C# 8+ index from end)</span>
+scores[<span class="nm">1</span>..<span class="nm">3</span>];    <span class="cm">// [92, 78] — slice (C# 8+)</span>
+
+Array.<span class="fn">Sort</span>(scores);          <span class="cm">// [65, 78, 85, 92, 96]</span>
+Array.<span class="fn">Reverse</span>(scores);      <span class="cm">// [96, 92, 85, 78, 65]</span>
+Array.<span class="fn">IndexOf</span>(scores, <span class="nm">85</span>);  <span class="cm">// tìm vị trí giá trị 85</span>
+
+<span class="cm">// 2D Array</span>
+<span class="kw">int</span>[,] matrix = {{ <span class="nm">1</span>, <span class="nm">2</span> }, { <span class="nm">3</span>, <span class="nm">4</span> }};
+Console.<span class="fn">WriteLine</span>(matrix[<span class="nm">0</span>, <span class="nm">1</span>]);  <span class="cm">// 2</span>
+
+<span class="cm">// ── List&lt;T&gt; — kích thước linh hoạt (thường dùng hơn array) ──</span>
+<span class="kw">var</span> names = <span class="kw">new</span> <span class="ty">List</span>&lt;<span class="kw">string</span>&gt; { <span class="sv">"Alice"</span>, <span class="sv">"Bob"</span>, <span class="sv">"Charlie"</span> };
+
+<span class="cm">// Thêm</span>
+names.<span class="fn">Add</span>(<span class="sv">"Diana"</span>);
+names.<span class="fn">AddRange</span>(<span class="kw">new</span>[] { <span class="sv">"Eve"</span>, <span class="sv">"Frank"</span> });
+names.<span class="fn">Insert</span>(<span class="nm">1</span>, <span class="sv">"Zoe"</span>);       <span class="cm">// chèn vào vị trí 1</span>
+
+<span class="cm">// Truy cập</span>
+names[<span class="nm">0</span>];                      <span class="cm">// "Alice"</span>
+names.<span class="fn">Count</span>;                   <span class="cm">// số phần tử</span>
+names.<span class="fn">Contains</span>(<span class="sv">"Bob"</span>);        <span class="cm">// true</span>
+names.<span class="fn">IndexOf</span>(<span class="sv">"Charlie"</span>);     <span class="cm">// 2</span>
+
+<span class="cm">// Xóa</span>
+names.<span class="fn">Remove</span>(<span class="sv">"Bob"</span>);          <span class="cm">// xóa theo giá trị</span>
+names.<span class="fn">RemoveAt</span>(<span class="nm">0</span>);           <span class="cm">// xóa theo index</span>
+names.<span class="fn">RemoveAll</span>(n => n.<span class="fn">Length</span> &lt; <span class="nm">4</span>); <span class="cm">// xóa theo điều kiện</span>
+names.<span class="fn">Clear</span>();                <span class="cm">// xóa tất cả</span>
+
+<span class="cm">// Sắp xếp</span>
+names.<span class="fn">Sort</span>();                  <span class="cm">// A-Z</span>
+names.<span class="fn">Reverse</span>();              <span class="cm">// đảo ngược</span>
+names.<span class="fn">Sort</span>((a, b) => a.<span class="fn">Length</span>.<span class="fn">CompareTo</span>(b.<span class="fn">Length</span>)); <span class="cm">// sort theo độ dài</span>
+
+<span class="cm">// Tìm kiếm</span>
+names.<span class="fn">Find</span>(n => n.<span class="fn">StartsWith</span>(<span class="sv">"A"</span>));         <span class="cm">// "Alice"</span>
+names.<span class="fn">FindAll</span>(n => n.<span class="fn">Length</span> > <span class="nm">4</span>);          <span class="cm">// List kết quả</span>
+names.<span class="fn">Any</span>(n => n.<span class="fn">Contains</span>(<span class="sv">"li"</span>));          <span class="cm">// true</span>
+
+<span class="cm">// Convert</span>
+<span class="kw">string</span>[] arr = names.<span class="fn">ToArray</span>();</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Dictionary&lt;TKey, TValue&gt; & HashSet</span></div>
+        <pre><code><span class="cm">// ── Dictionary — key → value (như HashMap/object) ──</span>
+<span class="kw">var</span> student = <span class="kw">new</span> <span class="ty">Dictionary</span>&lt;<span class="kw">string</span>, <span class="kw">int</span>&gt;
+{
+    { <span class="sv">"Toán"</span>,  <span class="nm">95</span> },
+    { <span class="sv">"Văn"</span>,   <span class="nm">82</span> },
+    { <span class="sv">"Anh"</span>,   <span class="nm">88</span> },
+    [<span class="sv">"Lý"</span>] =  <span class="nm">91</span>   <span class="cm">// cú pháp khác</span>
+};
+
+<span class="cm">// Đọc</span>
+student[<span class="sv">"Toán"</span>];               <span class="cm">// 95</span>
+student.<span class="fn">TryGetValue</span>(<span class="sv">"Hóa"</span>, <span class="kw">out int</span> val);  <span class="cm">// an toàn, không throw</span>
+student.<span class="fn">ContainsKey</span>(<span class="sv">"Văn"</span>);   <span class="cm">// true</span>
+student.<span class="fn">ContainsValue</span>(<span class="nm">95</span>);    <span class="cm">// true</span>
+
+<span class="cm">// Thêm / cập nhật</span>
+student[<span class="sv">"Hóa"</span>] = <span class="nm">79</span>;           <span class="cm">// thêm hoặc update</span>
+student.<span class="fn">Add</span>(<span class="sv">"Sinh"</span>, <span class="nm">85</span>);      <span class="cm">// chỉ thêm (throw nếu key đã tồn tại)</span>
+
+<span class="cm">// Xóa</span>
+student.<span class="fn">Remove</span>(<span class="sv">"Lý"</span>);
+
+<span class="cm">// Duyệt</span>
+<span class="kw">foreach</span> (<span class="kw">var</span> kvp <span class="kw">in</span> student)
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"{kvp.Key}: {kvp.Value}"</span>);
+
+<span class="cm">// Keys & Values</span>
+<span class="kw">foreach</span> (<span class="kw">string</span> subject <span class="kw">in</span> student.Keys)   { }
+<span class="kw">foreach</span> (<span class="kw">int</span>    score   <span class="kw">in</span> student.Values) { }
+
+<span class="cm">// ── HashSet — tập hợp (không trùng lặp) ──</span>
+<span class="kw">var</span> tags = <span class="kw">new</span> <span class="ty">HashSet</span>&lt;<span class="kw">string</span>&gt; { <span class="sv">"csharp"</span>, <span class="sv">"dotnet"</span>, <span class="sv">"backend"</span> };
+tags.<span class="fn">Add</span>(<span class="sv">"csharp"</span>);       <span class="cm">// false — đã có, không thêm</span>
+tags.<span class="fn">Add</span>(<span class="sv">"api"</span>);          <span class="cm">// true — thêm thành công</span>
+tags.<span class="fn">Contains</span>(<span class="sv">"dotnet"</span>);  <span class="cm">// true, O(1)</span>
+tags.<span class="fn">Remove</span>(<span class="sv">"backend"</span>);
+
+<span class="cm">// Set operations</span>
+<span class="kw">var</span> set1 = <span class="kw">new</span> <span class="ty">HashSet</span>&lt;<span class="kw">int</span>&gt; { <span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span> };
+<span class="kw">var</span> set2 = <span class="kw">new</span> <span class="ty">HashSet</span>&lt;<span class="kw">int</span>&gt; { <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>, <span class="nm">6</span> };
+set1.<span class="fn">IntersectWith</span>(set2);  <span class="cm">// giao: {3, 4}</span>
+set1.<span class="fn">UnionWith</span>(set2);       <span class="cm">// hợp: {1,2,3,4,5,6}</span>
+set1.<span class="fn">ExceptWith</span>(set2);      <span class="cm">// hiệu: {1, 2}</span></code></pre>
+      </div>
+    </div>
+
+    <!-- S6 -->
+    <div class="sec" id="s6">
+      <div class="sec-hd"><div class="sn">06</div>
+        <div><div class="stitle">Hàm (Methods)</div>
+        <div class="ssub">Khai báo, tham số, giá trị trả về, overloading, optional params, lambda</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Methods — từ cơ bản đến nâng cao</span></div>
+        <pre><code><span class="cm">// ── Hàm cơ bản ──</span>
+<span class="kw">static void</span> <span class="fn">SayHello</span>()
+{
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Xin chào!"</span>);
+}
+
+<span class="cm">// ── Hàm có tham số ──</span>
+<span class="kw">static void</span> <span class="fn">Greet</span>(<span class="kw">string</span> name, <span class="kw">int</span> age)
+{
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"Chào {name}, {age} tuổi"</span>);
+}
+
+<span class="cm">// ── Hàm có giá trị trả về ──</span>
+<span class="kw">static int</span> <span class="fn">Add</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) => a + b;  <span class="cm">// expression body (ngắn gọn)</span>
+
+<span class="kw">static double</span> <span class="fn">Average</span>(<span class="kw">int</span>[] numbers)
+{
+    <span class="kw">if</span> (numbers.<span class="fn">Length</span> == <span class="nm">0</span>) <span class="kw">return</span> <span class="nm">0</span>;
+    <span class="kw">double</span> sum = <span class="nm">0</span>;
+    <span class="kw">foreach</span> (<span class="kw">var</span> n <span class="kw">in</span> numbers) sum += n;
+    <span class="kw">return</span> sum / numbers.<span class="fn">Length</span>;
+}
+
+<span class="cm">// ── Tham số tùy chọn (default value) ──</span>
+<span class="kw">static</span> <span class="ty">string</span> <span class="fn">CreateUser</span>(<span class="kw">string</span> name, <span class="kw">string</span> role = <span class="sv">"user"</span>, <span class="kw">bool</span> active = <span class="kw">true</span>)
+    => <span class="sv">$"{name} | {role} | {(active ? "active" : "inactive")}"</span>;
+
+<span class="fn">CreateUser</span>(<span class="sv">"Alice"</span>);                    <span class="cm">// Alice | user | active</span>
+<span class="fn">CreateUser</span>(<span class="sv">"Bob"</span>, <span class="sv">"admin"</span>);             <span class="cm">// Bob | admin | active</span>
+<span class="fn">CreateUser</span>(<span class="sv">"Charlie"</span>, active: <span class="kw">false</span>);   <span class="cm">// named argument</span>
+
+<span class="cm">// ── params — số lượng tham số tùy ý ──</span>
+<span class="kw">static int</span> <span class="fn">Sum</span>(<span class="kw">params int</span>[] numbers)
+{
+    <span class="kw">int</span> total = <span class="nm">0</span>;
+    <span class="kw">foreach</span> (<span class="kw">var</span> n <span class="kw">in</span> numbers) total += n;
+    <span class="kw">return</span> total;
+}
+<span class="fn">Sum</span>(<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>);         <span class="cm">// 6</span>
+<span class="fn">Sum</span>(<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>);   <span class="cm">// 15</span>
+
+<span class="cm">// ── out — trả về nhiều giá trị ──</span>
+<span class="kw">static bool</span> <span class="fn">Divide</span>(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">out double</span> result)
+{
+    <span class="kw">if</span> (b == <span class="nm">0</span>) { result = <span class="nm">0</span>; <span class="kw">return false</span>; }
+    result = (<span class="kw">double</span>)a / b;
+    <span class="kw">return true</span>;
+}
+
+<span class="kw">if</span> (<span class="fn">Divide</span>(<span class="nm">10</span>, <span class="nm">3</span>, <span class="kw">out double</span> res))
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"Kết quả: {res:F2}"</span>);  <span class="cm">// 3.33</span>
+
+<span class="cm">// ── Method Overloading — cùng tên, khác tham số ──</span>
+<span class="kw">static</span> <span class="ty">string</span> <span class="fn">Format</span>(<span class="kw">int</span> n)     => <span class="sv">$"int: {n}"</span>;
+<span class="kw">static</span> <span class="ty">string</span> <span class="fn">Format</span>(<span class="kw">double</span> n)  => <span class="sv">$"double: {n:F2}"</span>;
+<span class="kw">static</span> <span class="ty">string</span> <span class="fn">Format</span>(<span class="kw">string</span> s)  => <span class="sv">$"string: {s.ToUpper()}"</span>;
+
+<span class="cm">// ── Lambda expression ──</span>
+<span class="ty">Func</span>&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt; square = x => x * x;
+<span class="ty">Func</span>&lt;<span class="kw">int</span>, <span class="kw">int</span>, <span class="kw">int</span>&gt; add = (x, y) => x + y;
+<span class="ty">Action</span>&lt;<span class="kw">string</span>&gt; print = msg => Console.<span class="fn">WriteLine</span>(msg);
+<span class="ty">Predicate</span>&lt;<span class="kw">int</span>&gt; isEven = n => n % <span class="nm">2</span> == <span class="nm">0</span>;
+
+Console.<span class="fn">WriteLine</span>(<span class="fn">square</span>(<span class="nm">5</span>));     <span class="cm">// 25</span>
+Console.<span class="fn">WriteLine</span>(<span class="fn">add</span>(<span class="nm">3</span>, <span class="nm">4</span>));   <span class="cm">// 7</span>
+<span class="fn">print</span>(<span class="sv">"Hello Lambda!"</span>);
+Console.<span class="fn">WriteLine</span>(<span class="fn">isEven</span>(<span class="nm">4</span>));   <span class="cm">// true</span>
+
+<span class="cm">// Local function — hàm trong hàm</span>
+<span class="kw">static long</span> <span class="fn">Factorial</span>(<span class="kw">int</span> n)
+{
+    <span class="kw">if</span> (n &lt; <span class="nm">0</span>) <span class="kw">throw new</span> <span class="ty">ArgumentException</span>(<span class="sv">"n phải >= 0"</span>);
+    <span class="kw">return</span> <span class="fn">Calc</span>(n);
+
+    <span class="kw">long</span> <span class="fn">Calc</span>(<span class="kw">int</span> x) => x &lt;= <span class="nm">1</span> ? <span class="nm">1</span> : x * <span class="fn">Calc</span>(x - <span class="nm">1</span>);
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- S7 -->
+    <div class="sec" id="s7">
+      <div class="sec-hd"><div class="sn">07</div>
+        <div><div class="stitle">OOP — Class & Object</div>
+        <div class="ssub">Class, properties, constructors, access modifiers, record, struct</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Class đầy đủ — Properties, Constructor, Methods</span></div>
+        <pre><code><span class="kw">public class</span> <span class="ty">BankAccount</span>
+{
+    <span class="cm">// ── Fields (private, không truy cập trực tiếp từ ngoài) ──</span>
+    <span class="kw">private decimal</span> _balance;
+    <span class="kw">private readonly string</span> _accountNumber;  <span class="cm">// chỉ set được trong constructor</span>
+    <span class="kw">private static int</span> _totalAccounts = <span class="nm">0</span>;  <span class="cm">// static: dùng chung cho cả class</span>
+
+    <span class="cm">// ── Properties (public) ──</span>
+    <span class="kw">public string</span> Owner { <span class="kw">get</span>; <span class="kw">set</span>; }          <span class="cm">// auto-property</span>
+    <span class="kw">public string</span> AccountNumber => _accountNumber; <span class="cm">// read-only</span>
+    <span class="kw">public decimal</span> Balance => _balance;            <span class="cm">// read-only</span>
+    <span class="kw">public bool</span> IsEmpty => _balance == <span class="nm">0</span>;         <span class="cm">// computed</span>
+    <span class="kw">public static int</span> TotalAccounts => _totalAccounts;
+
+    <span class="cm">// Property với validation</span>
+    <span class="kw">private string</span> _email = <span class="sv">""</span>;
+    <span class="kw">public string</span> Email
+    {
+        <span class="kw">get</span> => _email;
+        <span class="kw">set</span>
+        {
+            <span class="kw">if</span> (!value.<span class="fn">Contains</span>(<span class="sv">"@"</span>))
+                <span class="kw">throw new</span> <span class="ty">ArgumentException</span>(<span class="sv">"Email không hợp lệ"</span>);
+            _email = value.<span class="fn">ToLower</span>();
+        }
+    }
+
+    <span class="cm">// ── Constructor ──</span>
+    <span class="kw">public</span> <span class="fn">BankAccount</span>(<span class="kw">string</span> owner, <span class="kw">decimal</span> initialBalance = <span class="nm">0</span>)
+    {
+        Owner           = owner;
+        _balance        = initialBalance >= <span class="nm">0</span> ? initialBalance : <span class="nm">0</span>;
+        _accountNumber  = <span class="sv">$"ACC{++_totalAccounts:D6}"</span>;  <span class="cm">// ACC000001</span>
+    }
+
+    <span class="cm">// ── Methods ──</span>
+    <span class="kw">public void</span> <span class="fn">Deposit</span>(<span class="kw">decimal</span> amount)
+    {
+        <span class="kw">if</span> (amount &lt;= <span class="nm">0</span>) <span class="kw">throw new</span> <span class="ty">ArgumentException</span>(<span class="sv">"Số tiền phải > 0"</span>);
+        _balance += amount;
+        Console.<span class="fn">WriteLine</span>(<span class="sv">$"✅ Nạp {amount:N0}đ. Số dư: {_balance:N0}đ"</span>);
+    }
+
+    <span class="kw">public bool</span> <span class="fn">Withdraw</span>(<span class="kw">decimal</span> amount)
+    {
+        <span class="kw">if</span> (amount &lt;= <span class="nm">0</span> || amount > _balance) <span class="kw">return false</span>;
+        _balance -= amount;
+        Console.<span class="fn">WriteLine</span>(<span class="sv">$"💸 Rút {amount:N0}đ. Số dư: {_balance:N0}đ"</span>);
+        <span class="kw">return true</span>;
+    }
+
+    <span class="cm">// ── ToString override — in ra thông tin đẹp ──</span>
+    <span class="kw">public override string</span> <span class="fn">ToString</span>()
+        => <span class="sv">$"[{_accountNumber}] {Owner} — Số dư: {_balance:N0}đ"</span>;
+}
+
+<span class="cm">// ── Dùng class ──</span>
+<span class="kw">var</span> acc1 = <span class="kw">new</span> <span class="fn">BankAccount</span>(<span class="sv">"Alice"</span>, <span class="nm">1_000_000</span>);
+<span class="kw">var</span> acc2 = <span class="kw">new</span> <span class="fn">BankAccount</span>(<span class="sv">"Bob"</span>);
+
+acc1.<span class="fn">Deposit</span>(<span class="nm">500_000</span>);
+acc1.<span class="fn">Withdraw</span>(<span class="nm">200_000</span>);
+Console.<span class="fn">WriteLine</span>(acc1);
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"Tổng tài khoản: {BankAccount.TotalAccounts}"</span>); <span class="cm">// 2</span>
+
+<span class="cm">// ── Record — immutable data class (C# 9+) ──</span>
+<span class="kw">public record</span> <span class="ty">Point</span>(<span class="kw">double</span> X, <span class="kw">double</span> Y);
+<span class="kw">public record</span> <span class="ty">Person</span>(<span class="kw">string</span> Name, <span class="kw">int</span> Age, <span class="kw">string</span> Email);
+
+<span class="kw">var</span> p1 = <span class="kw">new</span> <span class="fn">Point</span>(<span class="nm">1.0</span>, <span class="nm">2.0</span>);
+<span class="kw">var</span> p2 = p1 <span class="kw">with</span> { X = <span class="nm">5.0</span> };  <span class="cm">// non-destructive mutation</span>
+Console.<span class="fn">WriteLine</span>(p1 == <span class="kw">new</span> <span class="fn">Point</span>(<span class="nm">1.0</span>, <span class="nm">2.0</span>)); <span class="cm">// true — value equality!</span>
+
+<span class="cm">// ── Object initializer ──</span>
+<span class="kw">var</span> person = <span class="kw">new</span> <span class="ty">Person</span> { Name = <span class="sv">"Alice"</span>, Age = <span class="nm">25</span> };  <span class="cm">// nếu có parameterless ctor</span></code></pre>
+      </div>
+    </div>
+
+    <!-- S8 -->
+    <div class="sec" id="s8">
+      <div class="sec-hd"><div class="sn">08</div>
+        <div><div class="stitle">Kế Thừa & Đa Hình</div>
+        <div class="ssub">Inheritance, abstract, virtual/override, interface, sealed, is/as</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Kế thừa — hệ thống hình học</span></div>
+        <pre><code><span class="cm">// ── Abstract class — không thể tạo đối tượng trực tiếp ──</span>
+<span class="kw">public abstract class</span> <span class="ty">Shape</span>
+{
+    <span class="kw">public string</span> Color { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="sv">"Black"</span>;
+    <span class="kw">public string</span> Name  { <span class="kw">get</span>; }
+
+    <span class="kw">protected</span> <span class="fn">Shape</span>(<span class="kw">string</span> name) => Name = name;
+
+    <span class="cm">// Abstract method — bắt buộc override</span>
+    <span class="kw">public abstract double</span> <span class="fn">Area</span>();
+    <span class="kw">public abstract double</span> <span class="fn">Perimeter</span>();
+
+    <span class="cm">// Virtual method — có thể override</span>
+    <span class="kw">public virtual string</span> <span class="fn">Describe</span>()
+        => <span class="sv">$"{Name} ({Color}) — Diện tích: {Area():F2}"</span>;
+
+    <span class="cm">// Non-virtual — không thể override</span>
+    <span class="kw">public void</span> <span class="fn">Draw</span>() => Console.<span class="fn">WriteLine</span>(<span class="sv">$"🎨 Vẽ {Name}"</span>);
+}
+
+<span class="cm">// ── Circle kế thừa Shape ──</span>
+<span class="kw">public class</span> <span class="ty">Circle</span> : <span class="ty">Shape</span>
+{
+    <span class="kw">public double</span> Radius { <span class="kw">get</span>; }
+
+    <span class="kw">public</span> <span class="fn">Circle</span>(<span class="kw">double</span> radius) : <span class="kw">base</span>(<span class="sv">"Hình tròn"</span>)
+        => Radius = radius;
+
+    <span class="kw">public override double</span> <span class="fn">Area</span>()       => Math.PI * Radius * Radius;
+    <span class="kw">public override double</span> <span class="fn">Perimeter</span>() => <span class="nm">2</span> * Math.PI * Radius;
+}
+
+<span class="cm">// ── Rectangle ──</span>
+<span class="kw">public class</span> <span class="ty">Rectangle</span> : <span class="ty">Shape</span>
+{
+    <span class="kw">public double</span> Width  { <span class="kw">get</span>; }
+    <span class="kw">public double</span> Height { <span class="kw">get</span>; }
+
+    <span class="kw">public</span> <span class="fn">Rectangle</span>(<span class="kw">double</span> w, <span class="kw">double</span> h) : <span class="kw">base</span>(<span class="sv">"Hình chữ nhật"</span>)
+    {
+        Width = w; Height = h;
+    }
+
+    <span class="kw">public override double</span> <span class="fn">Area</span>()       => Width * Height;
+    <span class="kw">public override double</span> <span class="fn">Perimeter</span>() => <span class="nm">2</span> * (Width + Height);
+
+    <span class="cm">// Override Describe để thêm thông tin</span>
+    <span class="kw">public override string</span> <span class="fn">Describe</span>()
+        => <span class="kw">base</span>.<span class="fn">Describe</span>() + <span class="sv">$", {Width}x{Height}"</span>;
+}
+
+<span class="cm">// ── Interface — hợp đồng ──</span>
+<span class="kw">public interface</span> <span class="ty">IDrawable</span>
+{
+    <span class="kw">void</span> <span class="fn">Draw</span>(<span class="kw">string</span> canvas);
+}
+
+<span class="kw">public interface</span> <span class="ty">IResizable</span>
+{
+    <span class="kw">void</span> <span class="fn">Scale</span>(<span class="kw">double</span> factor);
+}
+
+<span class="cm">// Một class có thể implement nhiều interface</span>
+<span class="kw">public class</span> <span class="ty">Square</span> : <span class="ty">Shape</span>, <span class="ty">IDrawable</span>, <span class="ty">IResizable</span>
+{
+    <span class="kw">public double</span> Side { <span class="kw">get</span>; <span class="kw">private set</span>; }
+
+    <span class="kw">public</span> <span class="fn">Square</span>(<span class="kw">double</span> side) : <span class="kw">base</span>(<span class="sv">"Hình vuông"</span>) => Side = side;
+
+    <span class="kw">public override double</span> <span class="fn">Area</span>()       => Side * Side;
+    <span class="kw">public override double</span> <span class="fn">Perimeter</span>() => <span class="nm">4</span> * Side;
+
+    <span class="kw">public void</span> <span class="fn">Draw</span>(<span class="kw">string</span> canvas) => Console.<span class="fn">WriteLine</span>(<span class="sv">$"Vẽ trên {canvas}"</span>);
+    <span class="kw">public void</span> <span class="fn">Scale</span>(<span class="kw">double</span> factor) => Side *= factor;
+}
+
+<span class="cm">// ── Đa hình (Polymorphism) ──</span>
+<span class="ty">Shape</span>[] shapes = {
+    <span class="kw">new</span> <span class="fn">Circle</span>(<span class="nm">5</span>),
+    <span class="kw">new</span> <span class="fn">Rectangle</span>(<span class="nm">4</span>, <span class="nm">6</span>),
+    <span class="kw">new</span> <span class="fn">Square</span>(<span class="nm">3</span>)
+};
+
+<span class="kw">foreach</span> (<span class="kw">var</span> shape <span class="kw">in</span> shapes)
+{
+    Console.<span class="fn">WriteLine</span>(shape.<span class="fn">Describe</span>());  <span class="cm">// gọi đúng override của từng loại</span>
+
+    <span class="cm">// is — kiểm tra kiểu</span>
+    <span class="kw">if</span> (shape <span class="kw">is</span> <span class="ty">Circle</span> c)
+        Console.<span class="fn">WriteLine</span>(<span class="sv">$"  Bán kính: {c.Radius}"</span>);
+
+    <span class="cm">// as — ép kiểu an toàn (null nếu sai kiểu)</span>
+    <span class="kw">if</span> (shape <span class="kw">as</span> <span class="ty">IResizable</span> <span class="kw">is</span> { } r)
+        r.<span class="fn">Scale</span>(<span class="nm">2</span>);
+}</code></pre>
+      </div>
+
+      <div class="ca tip">
+        <span class="ca-ic">🎯</span>
+        <div><strong>Tổng kết P1:</strong> Bạn đã học được nền tảng C# — kiểu dữ liệu, điều kiện, vòng lặp, hàm và OOP cơ bản. Chuyển sang <strong>P2</strong> để học LINQ, async/await, exception handling và các tính năng C# hiện đại hơn.</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="logo">.NET P1 // C# Cơ Bản</div>
+  <div class="footer-nav">
+    <a href="dotnet-p2-csharp-nang-cao.html">P2 · C# Nâng Cao →</a>
+  </div>
+</footer>
+
+<script>
+  const secs = document.querySelectorAll('.sec[id]');
+  const links = document.querySelectorAll('.sb nav a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`.sb nav a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-12% 0px -72% 0px' });
+  secs.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

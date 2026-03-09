@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.NET — Phần 2: C# Nâng Cao</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080c14;--s1:#0c1220;--s2:#101828;--bd:#1a2540;--bd2:#253560;
+  --indigo:#818cf8;--purple:#c084fc;--sky:#38bdf8;--lime:#a3e635;
+  --rose:#fb7185;--amber:#fbbf24;--teal:#2dd4bf;
+  --text:#b0b8d8;--dim:#2a3560;--bright:#e0e4f8;
+  --kw:#c084fc;--ty:#67e8f9;--fn:#fde68a;--st:#86efac;
+  --nm:#fb923c;--cm:#151e35;--cl:#fbbf24;--re:#f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:15px;line-height:1.72;
+  background-image:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(129,140,248,.05) 0%,transparent 55%)}
+.sb{position:fixed;left:0;top:0;width:268px;height:100vh;background:var(--s1);border-right:1px solid var(--bd);overflow-y:auto;z-index:100}
+.sb::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--indigo),var(--purple))}
+.sb-head{padding:1.8rem 1.5rem 1.3rem;border-bottom:1px solid var(--bd);margin-bottom:.5rem}
+.sb-logo{display:flex;align-items:center;gap:.75rem;margin-bottom:.9rem}
+.sb-icon{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#1a1a3a,#0f0f28);border:1px solid rgba(129,140,248,.25);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.sb-brand{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;color:var(--bright);line-height:1.2}
+.sb-brand span{display:block;font-size:.63rem;font-weight:400;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:.1rem}
+.sb-nav-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);padding:.85rem 1.4rem .28rem;opacity:.7}
+.sb nav ul{list-style:none;padding:0 .5rem}
+.sb nav li{margin:.04rem 0}
+.sb nav a{display:flex;align-items:center;gap:.55rem;padding:.44rem .75rem;color:var(--dim);text-decoration:none;font-size:.79rem;border-radius:6px;transition:all .16s;border-left:2px solid transparent}
+.sb nav a:hover{background:var(--s2);color:var(--bright)}
+.sb nav a.active{background:rgba(129,140,248,.07);color:var(--indigo);border-left-color:var(--indigo)}
+.sb nav a .ic{font-size:.82rem;width:1.2rem;text-align:center;flex-shrink:0}
+.part-nav{padding:.8rem 1rem;margin:.5rem .5rem 0;background:var(--s2);border:1px solid var(--bd);border-radius:8px}
+.part-nav p{font-size:.65rem;color:var(--dim);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.1em}
+.part-links{display:flex;flex-direction:column;gap:.25rem}
+.part-links a{font-size:.73rem;color:var(--dim);text-decoration:none;padding:.28rem .6rem;border-radius:4px;transition:all .15s;font-family:'JetBrains Mono',monospace}
+.part-links a:hover{color:var(--indigo)}
+.part-links a.cur{color:var(--indigo);font-weight:700}
+.main{margin-left:268px;min-height:100vh}
+.topbar{position:sticky;top:0;background:rgba(8,12,20,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);padding:.78rem 3rem;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.tb-bc{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--dim)}
+.tb-bc em{color:var(--indigo);font-style:normal}
+.pills{display:flex;gap:.5rem}
+.pill{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.17rem .6rem;border-radius:99px;background:var(--s2);border:1px solid var(--bd);color:var(--indigo)}
+.pill-t{color:var(--teal);border-color:rgba(45,212,191,.25)}
+.hero{padding:4.5rem 3rem 3rem;border-bottom:1px solid var(--bd);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 70% at 90% 50%,rgba(129,140,248,.055) 0%,transparent 60%)}
+.hero-bg{position:absolute;right:-1rem;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:13rem;font-weight:800;color:rgba(129,140,248,.025);line-height:1;pointer-events:none;user-select:none;letter-spacing:-.04em}
+.h-label{display:inline-flex;align-items:center;gap:.65rem;font-family:'JetBrains Mono',monospace;font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:var(--indigo);margin-bottom:1rem}
+.h-label::before{content:'';width:1.8rem;height:1px;background:var(--indigo)}
+.hero h1{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;color:var(--bright);line-height:1.05;letter-spacing:-.025em;margin-bottom:.9rem}
+.hero h1 mark{background:none;-webkit-text-stroke:.5px var(--indigo);color:transparent}
+.hero-desc{font-size:.97rem;color:var(--dim);max-width:520px;line-height:1.72}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:1.8rem}
+.htag{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.27rem .75rem;border-radius:4px;border:1px solid var(--bd);color:var(--dim);background:var(--s1);transition:all .2s;cursor:default}
+.htag:hover{border-color:var(--indigo);color:var(--indigo)}
+.content{padding:0 3rem 5rem}
+.sec{padding:3.5rem 0 0;scroll-margin-top:4.5rem}
+.sec-hd{display:flex;align-items:flex-start;gap:1.1rem;margin-bottom:1.8rem;padding-bottom:1.2rem;border-bottom:1px solid var(--bd)}
+.sn{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--indigo);background:rgba(129,140,248,.08);border:1px solid rgba(129,140,248,.2);padding:.27rem .52rem;border-radius:4px;margin-top:.38rem;white-space:nowrap}
+.stitle{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:700;color:var(--bright);line-height:1.18}
+.ssub{font-size:.82rem;color:var(--dim);margin-top:.28rem}
+p{margin-bottom:.9rem;color:var(--text)}
+strong{color:var(--bright)}
+.cb{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin:1.4rem 0}
+.cb-hd{display:flex;align-items:center;justify-content:space-between;padding:.56rem 1.1rem;background:var(--s2);border-bottom:1px solid var(--bd)}
+.dots{display:flex;gap:.35rem}
+.dots span{width:10px;height:10px;border-radius:50%}
+.d1{background:#ff5f57}.d2{background:#febc2e}.d3{background:#28c840}
+.cb-lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.cb-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.12rem .5rem;border-radius:3px;background:rgba(129,140,248,.08);color:var(--indigo);border:1px solid rgba(129,140,248,.15)}
+.cb pre{padding:1.35rem 1.5rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;tab-size:4}
+.kw{color:var(--kw)}.ty{color:var(--ty)}.fn{color:var(--fn)}.sv{color:var(--st)}
+.nm{color:var(--nm)}.cm{color:var(--cm);font-style:italic}.cl{color:var(--cl)}
+.op{color:#fb7185}.re{color:#f87171}.pr{color:var(--indigo)}.sh{color:var(--lime)}.at{color:#fb923c}
+.ca{border-radius:8px;padding:.9rem 1.15rem;margin:1.3rem 0;font-size:.87rem;display:flex;gap:.8rem;align-items:flex-start}
+.ca-ic{font-size:1rem;line-height:1.65;flex-shrink:0}
+.ca.tip{background:rgba(163,230,53,.06);border-left:3px solid var(--lime);color:#c8e87a}
+.ca.note{background:rgba(129,140,248,.07);border-left:3px solid var(--indigo);color:#a5b4fc}
+.ca.warn{background:rgba(251,191,36,.07);border-left:3px solid var(--amber);color:#fcd34d}
+.ca.info{background:rgba(45,212,191,.06);border-left:3px solid var(--teal);color:#5eead4}
+.tw{overflow-x:auto;margin:1.3rem 0;border-radius:8px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--s2)}
+th{padding:.7rem 1.05rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);border-bottom:1px solid var(--bd)}
+td{padding:.66rem 1.05rem;border-bottom:1px solid rgba(26,37,64,.8);font-size:.855rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(129,140,248,.02)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:1.3rem 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.3rem 0}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:1.1rem;transition:border-color .2s}
+.card:hover{border-color:var(--bd2)}
+.ct{font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--indigo);margin-bottom:.5rem}
+.card p{font-size:.81rem;margin:0;color:var(--dim)}
+code:not(.cb code){font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--s2);border:1px solid var(--bd);padding:.1em .42em;border-radius:4px;color:var(--teal)}
+.footer{border-top:1px solid var(--bd);padding:1.7rem 3rem;margin-left:268px;display:flex;align-items:center;justify-content:space-between;font-size:.74rem;color:var(--dim)}
+.footer .logo{font-family:'Syne',sans-serif;font-weight:800;color:var(--indigo);font-size:.9rem}
+.footer-nav{display:flex;gap:1.5rem}
+.footer-nav a{color:var(--dim);text-decoration:none;font-size:.78rem;font-family:'JetBrains Mono',monospace;transition:color .15s}
+.footer-nav a:hover{color:var(--indigo)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+</style>
+</head>
+<body>
+<aside class="sb">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="sb-icon">⬡</div>
+      <div class="sb-brand">.NET<span>Phần 2 — C# Nâng Cao</span></div>
+    </div>
+    <div class="part-nav">
+      <p>Tất cả phần</p>
+      <div class="part-links">
+        <a href="dotnet-p1-csharp-co-ban.html">P1 · C# Cơ Bản</a>
+        <a href="dotnet-p2-csharp-nang-cao.html" class="cur">P2 · C# Nâng Cao</a>
+        <a href="dotnet-p3-aspnet-webapi.html">P3 · ASP.NET Core</a>
+        <a href="dotnet-p4-efcore-deploy.html">P4 · EF Core + Deploy</a>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <div class="sb-nav-label">Chương</div>
+    <ul>
+      <li><a href="#s1"><span class="ic">⚡</span>01 · Exception Handling</a></li>
+      <li><a href="#s2"><span class="ic">🔍</span>02 · LINQ</a></li>
+      <li><a href="#s3"><span class="ic">🌊</span>03 · Async / Await</a></li>
+      <li><a href="#s4"><span class="ic">📁</span>04 · File I/O</a></li>
+      <li><a href="#s5"><span class="ic">🧩</span>05 · Generics</a></li>
+      <li><a href="#s6"><span class="ic">🎯</span>06 · Delegates & Events</a></li>
+      <li><a href="#s7"><span class="ic">✨</span>07 · C# Modern Features</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tb-bc">.net / <em>p2-csharp-nang-cao.cs</em></div>
+    <div class="pills">
+      <span class="pill">P2/4</span>
+      <span class="pill pill-t">C# 12</span>
+      <span class="pill" style="color:var(--purple);border-color:rgba(192,132,252,.25)">7 chương</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-bg">P2</div>
+    <div class="h-label">Phần 2 — Nâng Cao</div>
+    <h1>C# <mark>Nâng Cao</mark><br>& Hiện Đại</h1>
+    <p class="hero-desc">LINQ, async/await, exception handling, generics, delegates — những tính năng giúp bạn viết code C# chuyên nghiệp và hiệu quả.</p>
+    <div class="hero-tags">
+      <span class="htag">Exception Handling</span>
+      <span class="htag">LINQ</span>
+      <span class="htag">async/await</span>
+      <span class="htag">Task</span>
+      <span class="htag">File I/O</span>
+      <span class="htag">Generics</span>
+      <span class="htag">Delegates</span>
+      <span class="htag">Events</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- S1 -->
+    <div class="sec" id="s1">
+      <div class="sec-hd"><div class="sn">01</div>
+        <div><div class="stitle">Exception Handling</div>
+        <div class="ssub">try/catch/finally, custom exceptions, using statement, global error handling</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">try / catch / finally — đầy đủ</span></div>
+        <pre><code><span class="cm">// ── try / catch cơ bản ──</span>
+<span class="kw">try</span>
+{
+    <span class="kw">int</span>[] arr = { <span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span> };
+    Console.<span class="fn">WriteLine</span>(arr[<span class="nm">10</span>]);   <span class="cm">// IndexOutOfRangeException</span>
+}
+<span class="kw">catch</span> (<span class="ty">IndexOutOfRangeException</span> ex)
+{
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"Lỗi chỉ số: {ex.Message}"</span>);
+}
+<span class="kw">catch</span> (<span class="ty">DivideByZeroException</span>)
+{
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Không thể chia cho 0!"</span>);
+}
+<span class="kw">catch</span> (<span class="ty">Exception</span> ex) <span class="kw">when</span> (ex.Message.<span class="fn">Contains</span>(<span class="sv">"timeout"</span>))
+{
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Timeout error"</span>);   <span class="cm">// exception filter</span>
+}
+<span class="kw">catch</span> (<span class="ty">Exception</span> ex)
+{
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"Lỗi không xác định: {ex.GetType().Name}"</span>);
+    <span class="kw">throw</span>;   <span class="cm">// re-throw, giữ nguyên stack trace</span>
+}
+<span class="kw">finally</span>
+{
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Khối finally LUÔN chạy — dùng để dọn dẹp tài nguyên"</span>);
+}
+
+<span class="cm">// ── Custom Exception ──</span>
+<span class="kw">public class</span> <span class="ty">InsufficientFundsException</span> : <span class="ty">Exception</span>
+{
+    <span class="kw">public decimal</span> Amount    { <span class="kw">get</span>; }
+    <span class="kw">public decimal</span> Available { <span class="kw">get</span>; }
+
+    <span class="kw">public</span> <span class="fn">InsufficientFundsException</span>(<span class="kw">decimal</span> amount, <span class="kw">decimal</span> available)
+        : <span class="kw">base</span>(<span class="sv">$"Không đủ tiền: cần {amount:N0}đ, có {available:N0}đ"</span>)
+    {
+        Amount    = amount;
+        Available = available;
+    }
+}
+
+<span class="cm">// Throw custom exception</span>
+<span class="kw">void</span> <span class="fn">Withdraw</span>(<span class="kw">decimal</span> amount, <span class="kw">decimal</span> balance)
+{
+    <span class="kw">if</span> (amount > balance)
+        <span class="kw">throw new</span> <span class="fn">InsufficientFundsException</span>(amount, balance);
+}
+
+<span class="kw">try</span> { <span class="fn">Withdraw</span>(<span class="nm">500_000</span>, <span class="nm">100_000</span>); }
+<span class="kw">catch</span> (<span class="ty">InsufficientFundsException</span> ex)
+{
+    Console.<span class="fn">WriteLine</span>(ex.Message);
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"Thiếu: {ex.Amount - ex.Available:N0}đ"</span>);
+}
+
+<span class="cm">// ── using — tự động Dispose tài nguyên ──</span>
+<span class="kw">using var</span> reader = <span class="kw">new</span> <span class="ty">StreamReader</span>(<span class="sv">"file.txt"</span>);
+<span class="kw">string</span>? line = reader.<span class="fn">ReadLine</span>();
+<span class="cm">// reader.Dispose() tự động gọi khi ra khỏi scope</span>
+
+<span class="cm">// ── ArgumentException helpers (C# 12) ──</span>
+<span class="kw">void</span> <span class="fn">SetName</span>(<span class="kw">string</span> name)
+{
+    <span class="ty">ArgumentNullException</span>.<span class="fn">ThrowIfNull</span>(name);
+    <span class="ty">ArgumentException</span>.<span class="fn">ThrowIfNullOrWhiteSpace</span>(name);
+    <span class="ty">ArgumentOutOfRangeException</span>.<span class="fn">ThrowIfLessThan</span>(name.Length, <span class="nm">2</span>);
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="sec" id="s2">
+      <div class="sec-hd"><div class="sn">02</div>
+        <div><div class="stitle">LINQ — Language Integrated Query</div>
+        <div class="ssub">Where, Select, OrderBy, GroupBy, Join, Aggregate — query dữ liệu như SQL</div></div>
+      </div>
+
+      <p>LINQ cho phép bạn truy vấn bất kỳ collection nào (<code>List</code>, <code>Array</code>, <code>IEnumerable</code>...) bằng cú pháp rõ ràng, giống SQL. Đây là một trong những tính năng mạnh nhất của C#.</p>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">LINQ — Method Syntax (cách viết phổ biến nhất)</span></div>
+        <pre><code><span class="kw">var</span> students = <span class="kw">new</span> <span class="ty">List</span>&lt;<span class="ty">Student</span>&gt;
+{
+    <span class="kw">new</span>(<span class="sv">"Alice"</span>,   <span class="nm">20</span>, <span class="sv">"CNTT"</span>,     <span class="nm">8.5</span>),
+    <span class="kw">new</span>(<span class="sv">"Bob"</span>,     <span class="nm">22</span>, <span class="sv">"Kinh tế"</span>,  <span class="nm">7.2</span>),
+    <span class="kw">new</span>(<span class="sv">"Charlie"</span>, <span class="nm">21</span>, <span class="sv">"CNTT"</span>,     <span class="nm">9.1</span>),
+    <span class="kw">new</span>(<span class="sv">"Diana"</span>,   <span class="nm">20</span>, <span class="sv">"Kinh tế"</span>,  <span class="nm">8.8</span>),
+    <span class="kw">new</span>(<span class="sv">"Eve"</span>,     <span class="nm">23</span>, <span class="sv">"CNTT"</span>,     <span class="nm">6.5</span>),
+};
+
+<span class="cm">// ── Where — lọc ──</span>
+<span class="kw">var</span> cnttStudents = students
+    .<span class="fn">Where</span>(s => s.Major == <span class="sv">"CNTT"</span>)
+    .<span class="fn">ToList</span>();
+
+<span class="cm">// ── Select — transform (map) ──</span>
+<span class="kw">var</span> names = students.<span class="fn">Select</span>(s => s.Name).<span class="fn">ToList</span>();
+
+<span class="kw">var</span> summary = students.<span class="fn">Select</span>(s => <span class="kw">new</span>
+{
+    s.Name,
+    s.GPA,
+    Rank = s.GPA >= <span class="nm">8.5</span> ? <span class="sv">"Giỏi"</span> : s.GPA >= <span class="nm">7.0</span> ? <span class="sv">"Khá"</span> : <span class="sv">"TB"</span>
+});
+
+<span class="cm">// ── OrderBy / ThenBy — sắp xếp ──</span>
+<span class="kw">var</span> sorted = students
+    .<span class="fn">OrderByDescending</span>(s => s.GPA)
+    .<span class="fn">ThenBy</span>(s => s.Name)
+    .<span class="fn">ToList</span>();
+
+<span class="cm">// ── First, Single, Any, All, Count ──</span>
+<span class="kw">var</span> top    = students.<span class="fn">OrderByDescending</span>(s => s.GPA).<span class="fn">First</span>();
+<span class="kw">var</span> alice  = students.<span class="fn">FirstOrDefault</span>(s => s.Name == <span class="sv">"Alice"</span>);  <span class="cm">// null nếu không có</span>
+<span class="kw">bool</span> hasTop = students.<span class="fn">Any</span>(s => s.GPA >= <span class="nm">9.0</span>);
+<span class="kw">bool</span> allPass = students.<span class="fn">All</span>(s => s.GPA >= <span class="nm">5.0</span>);
+<span class="kw">int</span>  cnt     = students.<span class="fn">Count</span>(s => s.Major == <span class="sv">"CNTT"</span>);
+
+<span class="cm">// ── Aggregate functions ──</span>
+<span class="kw">double</span> avg = students.<span class="fn">Average</span>(s => s.GPA);
+<span class="kw">double</span> max = students.<span class="fn">Max</span>(s => s.GPA);
+<span class="kw">double</span> min = students.<span class="fn">Min</span>(s => s.GPA);
+<span class="kw">double</span> sum = students.<span class="fn">Sum</span>(s => s.GPA);
+
+<span class="cm">// ── GroupBy — nhóm ──</span>
+<span class="kw">var</span> byMajor = students
+    .<span class="fn">GroupBy</span>(s => s.Major)
+    .<span class="fn">Select</span>(g => <span class="kw">new</span>
+    {
+        Major   = g.Key,
+        Count   = g.<span class="fn">Count</span>(),
+        AvgGPA  = g.<span class="fn">Average</span>(s => s.GPA).<span class="fn">ToString</span>(<span class="sv">"F2"</span>),
+        TopStudent = g.<span class="fn">OrderByDescending</span>(s => s.GPA).<span class="fn">First</span>().Name
+    });
+
+<span class="kw">foreach</span> (<span class="kw">var</span> g <span class="kw">in</span> byMajor)
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"{g.Major}: {g.Count} SV, GPA tb {g.AvgGPA}, top: {g.TopStudent}"</span>);
+
+<span class="cm">// ── SelectMany — flatten nested collections ──</span>
+<span class="kw">var</span> courses = <span class="kw">new</span>[]
+{
+    <span class="kw">new</span> { Name = <span class="sv">"Alice"</span>, Subjects = <span class="kw">new</span>[] { <span class="sv">"Toán"</span>, <span class="sv">"Lý"</span> } },
+    <span class="kw">new</span> { Name = <span class="sv">"Bob"</span>,   Subjects = <span class="kw">new</span>[] { <span class="sv">"Toán"</span>, <span class="sv">"Hóa"</span>, <span class="sv">"Sinh"</span> } }
+};
+<span class="kw">var</span> allSubjects = courses.<span class="fn">SelectMany</span>(c => c.Subjects).<span class="fn">Distinct</span>();
+<span class="cm">// Toán, Lý, Hóa, Sinh</span>
+
+<span class="cm">// ── Take / Skip — phân trang ──</span>
+<span class="kw">int</span> page = <span class="nm">1</span>, size = <span class="nm">2</span>;
+<span class="kw">var</span> paged = students
+    .<span class="fn">OrderBy</span>(s => s.Name)
+    .<span class="fn">Skip</span>((page - <span class="nm">1</span>) * size)
+    .<span class="fn">Take</span>(size)
+    .<span class="fn">ToList</span>();
+
+<span class="cm">// ── Chunk (C# 8+) — chia batch ──</span>
+<span class="kw">var</span> batches = students.<span class="fn">Chunk</span>(<span class="nm">2</span>);  <span class="cm">// [[Alice,Bob], [Charlie,Diana], [Eve]]</span>
+
+<span class="cm">// ── Query Syntax (SQL-style) — cũng hợp lệ ──</span>
+<span class="kw">var</span> query = <span class="kw">from</span> s <span class="kw">in</span> students
+            <span class="kw">where</span> s.GPA >= <span class="nm">8.0</span>
+            <span class="kw">orderby</span> s.GPA <span class="kw">descending</span>
+            <span class="kw">select new</span> { s.Name, s.GPA };
+
+<span class="kw">record</span> <span class="ty">Student</span>(<span class="kw">string</span> Name, <span class="kw">int</span> Age, <span class="kw">string</span> Major, <span class="kw">double</span> GPA);</code></pre>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="sec" id="s3">
+      <div class="sec-hd"><div class="sn">03</div>
+        <div><div class="stitle">Async / Await & Task</div>
+        <div class="ssub">Task, async methods, ConfigureAwait, Parallel, CancellationToken</div></div>
+      </div>
+
+      <div class="ca note">
+        <span class="ca-ic">💡</span>
+        <div><strong>Tại sao cần async?</strong> Khi gọi API, đọc file, truy vấn database — các tác vụ này <strong>chậm</strong> (I/O bound). Dùng <code>async/await</code> giúp thread không bị block chờ, thay vào đó có thể xử lý việc khác, giúp ứng dụng phản hồi nhanh hơn.</div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">async / await — từ cơ bản đến thực tế</span></div>
+        <pre><code><span class="kw">using</span> System.Net.Http.Json;
+
+<span class="cm">// ── Hàm async cơ bản ──</span>
+<span class="kw">static async</span> <span class="ty">Task</span> <span class="fn">DelayedHello</span>()
+{
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Bắt đầu..."</span>);
+    <span class="kw">await</span> Task.<span class="fn">Delay</span>(<span class="nm">2000</span>);  <span class="cm">// không block thread, chờ 2 giây</span>
+    Console.<span class="fn">WriteLine</span>(<span class="sv">"Xong sau 2 giây!"</span>);
+}
+
+<span class="cm">// ── Trả về giá trị ──</span>
+<span class="kw">static async</span> <span class="ty">Task</span>&lt;<span class="kw">string</span>&gt; <span class="fn">FetchUserAsync</span>(<span class="kw">int</span> id)
+{
+    <span class="kw">using var</span> http = <span class="kw">new</span> <span class="ty">HttpClient</span>();
+    <span class="kw">var</span> user = <span class="kw">await</span> http.<span class="fn">GetFromJsonAsync</span>&lt;<span class="ty">UserDto</span>&gt;(
+        <span class="sv">$"https://jsonplaceholder.typicode.com/users/{id}"</span>);
+    <span class="kw">return</span> user?.Name ?? <span class="sv">"Không tìm thấy"</span>;
+}
+
+<span class="cm">// ── Gọi async từ Main ──</span>
+<span class="kw">string</span> name = <span class="kw">await</span> <span class="fn">FetchUserAsync</span>(<span class="nm">1</span>);
+Console.<span class="fn">WriteLine</span>(<span class="sv">$"User: {name}"</span>);
+
+<span class="cm">// ── Chạy nhiều Task đồng thời ──</span>
+<span class="kw">static async</span> <span class="ty">Task</span> <span class="fn">RunConcurrentAsync</span>()
+{
+    <span class="cm">// Sequential — chậm (chờ từng cái)</span>
+    <span class="kw">var</span> u1 = <span class="kw">await</span> <span class="fn">FetchUserAsync</span>(<span class="nm">1</span>);
+    <span class="kw">var</span> u2 = <span class="kw">await</span> <span class="fn">FetchUserAsync</span>(<span class="nm">2</span>);
+
+    <span class="cm">// Concurrent — nhanh hơn (chạy song song)</span>
+    <span class="kw">var</span> t1 = <span class="fn">FetchUserAsync</span>(<span class="nm">1</span>);  <span class="cm">// bắt đầu task 1</span>
+    <span class="kw">var</span> t2 = <span class="fn">FetchUserAsync</span>(<span class="nm">2</span>);  <span class="cm">// bắt đầu task 2</span>
+    <span class="kw">var</span> t3 = <span class="fn">FetchUserAsync</span>(<span class="nm">3</span>);  <span class="cm">// bắt đầu task 3</span>
+
+    <span class="kw">var</span> results = <span class="kw">await</span> Task.<span class="fn">WhenAll</span>(t1, t2, t3);  <span class="cm">// chờ tất cả</span>
+    Console.<span class="fn">WriteLine</span>(<span class="kw">string</span>.<span class="fn">Join</span>(<span class="sv">", "</span>, results));
+
+    <span class="cm">// WhenAny — lấy kết quả task nào xong trước</span>
+    <span class="kw">var</span> fastest = <span class="kw">await</span> Task.<span class="fn">WhenAny</span>(t1, t2, t3);
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"Nhanh nhất: {await fastest}"</span>);
+}
+
+<span class="cm">// ── CancellationToken — hủy task ──</span>
+<span class="kw">static async</span> <span class="ty">Task</span> <span class="fn">LongRunningTask</span>(<span class="ty">CancellationToken</span> ct)
+{
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">100</span>; i++)
+    {
+        ct.<span class="fn">ThrowIfCancellationRequested</span>();  <span class="cm">// kiểm tra đã hủy chưa</span>
+        <span class="kw">await</span> Task.<span class="fn">Delay</span>(<span class="nm">100</span>, ct);
+        Console.<span class="fn">Write</span>(<span class="sv">$"{i} "</span>);
+    }
+}
+
+<span class="kw">var</span> cts = <span class="kw">new</span> <span class="ty">CancellationTokenSource</span>(TimeSpan.<span class="fn">FromSeconds</span>(<span class="nm">3</span>)); <span class="cm">// hủy sau 3s</span>
+<span class="kw">try</span> { <span class="kw">await</span> <span class="fn">LongRunningTask</span>(cts.Token); }
+<span class="kw">catch</span> (<span class="ty">OperationCanceledException</span>) { Console.<span class="fn">WriteLine</span>(<span class="sv">"\nĐã hủy!"</span>); }
+
+<span class="cm">// ── Parallel — CPU-bound tasks ──</span>
+<span class="kw">var</span> numbers = Enumerable.<span class="fn">Range</span>(<span class="nm">1</span>, <span class="nm">1_000_000</span>).<span class="fn">ToList</span>();
+
+<span class="cm">// Parallel.ForEach — xử lý song song nhiều thread</span>
+Parallel.<span class="fn">ForEach</span>(numbers, n =>
+{
+    <span class="cm">// CPU-intensive work</span>
+});
+
+<span class="cm">// PLINQ — LINQ song song</span>
+<span class="kw">var</span> result = numbers
+    .<span class="fn">AsParallel</span>()
+    .<span class="fn">Where</span>(n => n % <span class="nm">2</span> == <span class="nm">0</span>)
+    .<span class="fn">Sum</span>();
+
+<span class="kw">record</span> <span class="ty">UserDto</span>(<span class="kw">string</span> Name, <span class="kw">string</span> Email);</code></pre>
+      </div>
+    </div>
+
+    <!-- S4 -->
+    <div class="sec" id="s4">
+      <div class="sec-hd"><div class="sn">04</div>
+        <div><div class="stitle">File I/O — Đọc/Ghi File</div>
+        <div class="ssub">File, StreamReader/Writer, Path, Directory, JSON serialization</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">File operations — đầy đủ</span></div>
+        <pre><code><span class="kw">using</span> System.IO;
+<span class="kw">using</span> System.Text.Json;
+
+<span class="cm">// ── File — đọc/ghi đơn giản ──</span>
+<span class="cm">// Ghi</span>
+File.<span class="fn">WriteAllText</span>(<span class="sv">"hello.txt"</span>, <span class="sv">"Xin chào, .NET!"</span>);
+File.<span class="fn">WriteAllLines</span>(<span class="sv">"names.txt"</span>, <span class="kw">new</span>[] { <span class="sv">"Alice"</span>, <span class="sv">"Bob"</span>, <span class="sv">"Charlie"</span> });
+File.<span class="fn">AppendAllText</span>(<span class="sv">"log.txt"</span>, <span class="sv">$"[{DateTime.Now}] Event\n"</span>);
+
+<span class="cm">// Đọc</span>
+<span class="kw">string</span> content  = File.<span class="fn">ReadAllText</span>(<span class="sv">"hello.txt"</span>);
+<span class="kw">string</span>[] lines  = File.<span class="fn">ReadAllLines</span>(<span class="sv">"names.txt"</span>);
+
+<span class="cm">// Async (nên dùng trong ứng dụng thực)</span>
+<span class="kw">string</span> text = <span class="kw">await</span> File.<span class="fn">ReadAllTextAsync</span>(<span class="sv">"hello.txt"</span>);
+<span class="kw">await</span> File.<span class="fn">WriteAllTextAsync</span>(<span class="sv">"output.txt"</span>, <span class="sv">"Content"</span>);
+
+<span class="cm">// Kiểm tra tồn tại</span>
+File.<span class="fn">Exists</span>(<span class="sv">"hello.txt"</span>);
+Directory.<span class="fn">Exists</span>(<span class="sv">"./data"</span>);
+
+<span class="cm">// Copy, Move, Delete</span>
+File.<span class="fn">Copy</span>(<span class="sv">"source.txt"</span>, <span class="sv">"dest.txt"</span>, overwrite: <span class="kw">true</span>);
+File.<span class="fn">Move</span>(<span class="sv">"old.txt"</span>, <span class="sv">"new.txt"</span>);
+File.<span class="fn">Delete</span>(<span class="sv">"temp.txt"</span>);
+
+<span class="cm">// ── Path — thao tác đường dẫn ──</span>
+<span class="kw">string</span> fullPath = Path.<span class="fn">Combine</span>(<span class="sv">"C:\\Users"</span>, <span class="sv">"Alice"</span>, <span class="sv">"file.txt"</span>);
+<span class="kw">string</span> dir      = Path.<span class="fn">GetDirectoryName</span>(fullPath)!;  <span class="cm">// C:\Users\Alice</span>
+<span class="kw">string</span> file     = Path.<span class="fn">GetFileName</span>(fullPath);        <span class="cm">// file.txt</span>
+<span class="kw">string</span> noExt    = Path.<span class="fn">GetFileNameWithoutExtension</span>(fullPath); <span class="cm">// file</span>
+<span class="kw">string</span> ext      = Path.<span class="fn">GetExtension</span>(fullPath);       <span class="cm">// .txt</span>
+
+<span class="cm">// ── StreamReader/Writer — file lớn (đọc từng dòng) ──</span>
+<span class="kw">using var</span> reader = <span class="kw">new</span> <span class="ty">StreamReader</span>(<span class="sv">"large.txt"</span>);
+<span class="kw">while</span> (!reader.<span class="fn">EndOfStream</span>)
+{
+    <span class="kw">string</span>? line2 = <span class="kw">await</span> reader.<span class="fn">ReadLineAsync</span>();
+    Console.<span class="fn">WriteLine</span>(line2);
+}
+
+<span class="kw">using var</span> writer = <span class="kw">new</span> <span class="ty">StreamWriter</span>(<span class="sv">"output.csv"</span>, append: <span class="kw">true</span>);
+<span class="kw">await</span> writer.<span class="fn">WriteLineAsync</span>(<span class="sv">"Alice,25,CNTT"</span>);
+
+<span class="cm">// ── JSON Serialization ──</span>
+<span class="kw">var</span> person = <span class="kw">new</span> <span class="ty">PersonDto</span>(<span class="sv">"Alice"</span>, <span class="nm">25</span>, <span class="sv">"alice@test.com"</span>);
+
+<span class="cm">// Serialize → JSON string</span>
+<span class="kw">var</span> options = <span class="kw">new</span> <span class="ty">JsonSerializerOptions</span>
+{
+    WriteIndented = <span class="kw">true</span>,
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+};
+<span class="kw">string</span> json = JsonSerializer.<span class="fn">Serialize</span>(person, options);
+Console.<span class="fn">WriteLine</span>(json);
+
+<span class="cm">// Deserialize ← JSON string</span>
+<span class="kw">var</span> parsed = JsonSerializer.<span class="fn">Deserialize</span>&lt;<span class="ty">PersonDto</span>&gt;(json, options);
+
+<span class="cm">// Lưu/đọc JSON file</span>
+<span class="kw">await</span> File.<span class="fn">WriteAllTextAsync</span>(<span class="sv">"person.json"</span>, json);
+<span class="kw">var</span> fromFile = JsonSerializer.<span class="fn">Deserialize</span>&lt;<span class="ty">PersonDto</span>&gt;(
+    <span class="kw">await</span> File.<span class="fn">ReadAllTextAsync</span>(<span class="sv">"person.json"</span>));
+
+<span class="kw">record</span> <span class="ty">PersonDto</span>(<span class="kw">string</span> Name, <span class="kw">int</span> Age, <span class="kw">string</span> Email);</code></pre>
+      </div>
+    </div>
+
+    <!-- S5 -->
+    <div class="sec" id="s5">
+      <div class="sec-hd"><div class="sn">05</div>
+        <div><div class="stitle">Generics</div>
+        <div class="ssub">Generic class, method, constraints, built-in generic types</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Generic class & methods — viết code tái sử dụng</span></div>
+        <pre><code><span class="cm">// ── Generic method — hoạt động với mọi kiểu ──</span>
+<span class="kw">static void</span> <span class="fn">Swap</span>&lt;<span class="ty">T</span>&gt;(<span class="kw">ref</span> <span class="ty">T</span> a, <span class="kw">ref</span> <span class="ty">T</span> b) { (<span class="ty">T</span> tmp, a, b) = (a, b, a); }
+
+<span class="kw">int</span> x = <span class="nm">1</span>, y = <span class="nm">2</span>;   <span class="fn">Swap</span>(ref x, ref y);    <span class="cm">// x=2, y=1</span>
+<span class="kw">string</span> s1 = <span class="sv">"Hi"</span>, s2 = <span class="sv">"Bye"</span>;  <span class="fn">Swap</span>(ref s1, ref s2);
+
+<span class="cm">// ── Generic class ──</span>
+<span class="kw">public class</span> <span class="ty">Repository</span>&lt;<span class="ty">T</span>&gt; <span class="kw">where</span> <span class="ty">T</span> : <span class="kw">class</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">List</span>&lt;<span class="ty">T</span>&gt; _items = <span class="kw">new</span>();
+
+    <span class="kw">public void</span> <span class="fn">Add</span>(<span class="ty">T</span> item)         => _items.<span class="fn">Add</span>(item);
+    <span class="kw">public</span> <span class="ty">IEnumerable</span>&lt;<span class="ty">T</span>&gt; <span class="fn">GetAll</span>() => _items.<span class="fn">AsReadOnly</span>();
+    <span class="kw">public int</span> Count                  => _items.<span class="fn">Count</span>;
+}
+
+<span class="kw">var</span> userRepo = <span class="kw">new</span> <span class="ty">Repository</span>&lt;<span class="ty">User</span>&gt;();
+userRepo.<span class="fn">Add</span>(<span class="kw">new</span> <span class="ty">User</span>(<span class="sv">"Alice"</span>));
+
+<span class="cm">// ── Result&lt;T&gt; — pattern xử lý lỗi không dùng exception ──</span>
+<span class="kw">public class</span> <span class="ty">Result</span>&lt;<span class="ty">T</span>&gt;
+{
+    <span class="kw">public bool</span>    IsSuccess { <span class="kw">get</span>; }
+    <span class="kw">public</span> <span class="ty">T</span>?      Value    { <span class="kw">get</span>; }
+    <span class="kw">public string</span>? Error    { <span class="kw">get</span>; }
+
+    <span class="kw">private</span> <span class="fn">Result</span>(<span class="ty">T</span> value)         { IsSuccess = <span class="kw">true</span>;  Value = value; }
+    <span class="kw">private</span> <span class="fn">Result</span>(<span class="kw">string</span> error)    { IsSuccess = <span class="kw">false</span>; Error = error; }
+
+    <span class="kw">public static</span> <span class="ty">Result</span>&lt;<span class="ty">T</span>&gt; <span class="fn">Ok</span>(<span class="ty">T</span> value)    => <span class="kw">new</span>(value);
+    <span class="kw">public static</span> <span class="ty">Result</span>&lt;<span class="ty">T</span>&gt; <span class="fn">Fail</span>(<span class="kw">string</span> e) => <span class="kw">new</span>(e);
+}
+
+<span class="cm">// Dùng Result&lt;T&gt;</span>
+<span class="kw">static</span> <span class="ty">Result</span>&lt;<span class="ty">User</span>&gt; <span class="fn">FindUser</span>(<span class="kw">int</span> id)
+{
+    <span class="kw">var</span> user = db.<span class="fn">Find</span>(id);
+    <span class="kw">return</span> user != <span class="kw">null</span>
+        ? Result&lt;<span class="ty">User</span>&gt;.<span class="fn">Ok</span>(user)
+        : Result&lt;<span class="ty">User</span>&gt;.<span class="fn">Fail</span>(<span class="sv">"User không tồn tại"</span>);
+}
+
+<span class="kw">var</span> result = <span class="fn">FindUser</span>(<span class="nm">1</span>);
+<span class="kw">if</span> (result.IsSuccess)
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"Found: {result.Value!.Name}"</span>);
+<span class="kw">else</span>
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"Error: {result.Error}"</span>);
+
+<span class="cm">// ── Constraints — ràng buộc kiểu ──</span>
+<span class="kw">static</span> <span class="ty">T</span> <span class="fn">Max</span>&lt;<span class="ty">T</span>&gt;(<span class="ty">T</span> a, <span class="ty">T</span> b) <span class="kw">where</span> <span class="ty">T</span> : <span class="ty">IComparable</span>&lt;<span class="ty">T</span>&gt;
+    => a.<span class="fn">CompareTo</span>(b) >= <span class="nm">0</span> ? a : b;
+
+<span class="fn">Max</span>(<span class="nm">3</span>, <span class="nm">7</span>);            <span class="cm">// 7</span>
+<span class="fn">Max</span>(<span class="sv">"apple"</span>, <span class="sv">"mango"</span>); <span class="cm">// "mango"</span>
+
+<span class="kw">record</span> <span class="ty">User</span>(<span class="kw">string</span> Name);</code></pre>
+      </div>
+    </div>
+
+    <!-- S6 -->
+    <div class="sec" id="s6">
+      <div class="sec-hd"><div class="sn">06</div>
+        <div><div class="stitle">Delegates & Events</div>
+        <div class="ssub">Delegate, Func/Action/Predicate, event, observer pattern</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Delegates, Events — Observer Pattern</span></div>
+        <pre><code><span class="cm">// ── Delegate — con trỏ hàm, type-safe ──</span>
+<span class="kw">delegate int</span> <span class="ty">MathOp</span>(<span class="kw">int</span> a, <span class="kw">int</span> b);
+
+<span class="ty">MathOp</span> add = (a, b) => a + b;
+<span class="ty">MathOp</span> mul = (a, b) => a * b;
+Console.<span class="fn">WriteLine</span>(<span class="fn">add</span>(<span class="nm">3</span>, <span class="nm">4</span>));   <span class="cm">// 7</span>
+Console.<span class="fn">WriteLine</span>(<span class="fn">mul</span>(<span class="nm">3</span>, <span class="nm">4</span>));   <span class="cm">// 12</span>
+
+<span class="cm">// Multicast — gọi nhiều hàm cùng lúc</span>
+<span class="ty">Action</span>&lt;<span class="kw">string</span>&gt; logger = msg => Console.<span class="fn">WriteLine</span>(<span class="sv">$"[Console] {msg}"</span>);
+logger += msg => File.<span class="fn">AppendAllText</span>(<span class="sv">"log.txt"</span>, msg + <span class="sv">"\n"</span>);
+<span class="fn">logger</span>(<span class="sv">"User logged in"</span>);  <span class="cm">// gọi CẢ HAI</span>
+
+<span class="cm">// ── Func, Action, Predicate — delegates có sẵn ──</span>
+<span class="ty">Func</span>&lt;<span class="kw">int</span>, <span class="kw">int</span>, <span class="kw">double</span>&gt; divide = (a, b) => (<span class="kw">double</span>)a / b;
+<span class="ty">Action</span>&lt;<span class="kw">string</span>, <span class="kw">int</span>&gt;    greet  = (name, age) => Console.<span class="fn">WriteLine</span>(<span class="sv">$"{name} {age}t"</span>);
+<span class="ty">Predicate</span>&lt;<span class="kw">string</span>&gt;      valid  = email => email.<span class="fn">Contains</span>(<span class="sv">"@"</span>);
+
+<span class="cm">// ── Events — Notification / Observer Pattern ──</span>
+<span class="kw">public class</span> <span class="ty">OrderService</span>
+{
+    <span class="cm">// Khai báo event</span>
+    <span class="kw">public event</span> <span class="ty">EventHandler</span>&lt;<span class="ty">OrderEventArgs</span>&gt;? OrderPlaced;
+    <span class="kw">public event</span> <span class="ty">EventHandler</span>&lt;<span class="ty">OrderEventArgs</span>&gt;? OrderCancelled;
+
+    <span class="kw">public void</span> <span class="fn">PlaceOrder</span>(<span class="kw">string</span> product, <span class="kw">int</span> qty)
+    {
+        <span class="cm">// ... xử lý đơn hàng ...</span>
+        Console.<span class="fn">WriteLine</span>(<span class="sv">$"📦 Đặt hàng: {product} x{qty}"</span>);
+
+        <span class="cm">// Raise event</span>
+        OrderPlaced?.<span class="fn">Invoke</span>(<span class="kw">this</span>, <span class="kw">new</span> <span class="ty">OrderEventArgs</span>(product, qty));
+    }
+}
+
+<span class="kw">public class</span> <span class="ty">OrderEventArgs</span> : <span class="ty">EventArgs</span>
+{
+    <span class="kw">public string</span> Product { <span class="kw">get</span>; }
+    <span class="kw">public int</span>    Qty     { <span class="kw">get</span>; }
+    <span class="kw">public</span> <span class="fn">OrderEventArgs</span>(<span class="kw">string</span> p, <span class="kw">int</span> q) { Product = p; Qty = q; }
+}
+
+<span class="cm">// Subscribers — lắng nghe event</span>
+<span class="kw">var</span> orderSvc = <span class="kw">new</span> <span class="ty">OrderService</span>();
+
+orderSvc.OrderPlaced += (sender, e) =>
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"📧 Email: Đơn hàng {e.Product} đã đặt!"</span>);
+
+orderSvc.OrderPlaced += (sender, e) =>
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"📱 SMS: Cảm ơn bạn đã đặt {e.Qty} {e.Product}"</span>);
+
+orderSvc.OrderPlaced += (sender, e) =>
+    Console.<span class="fn">WriteLine</span>(<span class="sv">$"📊 Analytics: Ghi nhận đơn {e.Product}"</span>);
+
+orderSvc.<span class="fn">PlaceOrder</span>(<span class="sv">"Laptop"</span>, <span class="nm">1</span>);
+<span class="cm">// Cả 3 subscribers đều nhận được notification</span></code></pre>
+      </div>
+    </div>
+
+    <!-- S7 -->
+    <div class="sec" id="s7">
+      <div class="sec-hd"><div class="sn">07</div>
+        <div><div class="stitle">C# Modern Features</div>
+        <div class="ssub">Pattern matching, nullable reference, init, required, primary constructor</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Tính năng C# 9 → 12 cho người mới</span></div>
+        <pre><code><span class="cm">// ── Pattern Matching (C# 9+) ──</span>
+<span class="kw">static string</span> <span class="fn">Describe</span>(<span class="kw">object</span> obj) => obj <span class="kw">switch</span>
+{
+    <span class="kw">null</span>             => <span class="sv">"null"</span>,
+    <span class="kw">int</span> n <span class="kw">when</span> n < <span class="nm">0</span>  => <span class="sv">$"Số âm: {n}"</span>,
+    <span class="kw">int</span> n            => <span class="sv">$"Số: {n}"</span>,
+    <span class="kw">string</span> { <span class="fn">Length</span>: <span class="nm">0</span> }  => <span class="sv">"Chuỗi rỗng"</span>,
+    <span class="kw">string</span> s         => <span class="sv">$"Chuỗi: {s}"</span>,
+    <span class="ty">List</span>&lt;<span class="kw">int</span>&gt; { Count: <span class="nm">0</span> } => <span class="sv">"List rỗng"</span>,
+    <span class="ty">List</span>&lt;<span class="kw">int</span>&gt; list    => <span class="sv">$"List {list.Count} phần tử"</span>,
+    _                => <span class="sv">"Kiểu không rõ"</span>
+};
+
+<span class="cm">// Relational patterns</span>
+<span class="kw">static string</span> <span class="fn">Grade</span>(<span class="kw">int</span> score) => score <span class="kw">switch</span>
+{
+    >= <span class="nm">90</span>       => <span class="sv">"A"</span>,
+    >= <span class="nm">80</span>       => <span class="sv">"B"</span>,
+    >= <span class="nm">70</span>       => <span class="sv">"C"</span>,
+    >= <span class="nm">60</span>       => <span class="sv">"D"</span>,
+    _           => <span class="sv">"F"</span>
+};
+
+<span class="cm">// ── Record — value equality, immutable ──</span>
+<span class="kw">public record</span> <span class="ty">Product</span>(<span class="kw">int</span> Id, <span class="kw">string</span> Name, <span class="kw">decimal</span> Price);
+
+<span class="kw">var</span> p1 = <span class="kw">new</span> <span class="ty">Product</span>(<span class="nm">1</span>, <span class="sv">"Laptop"</span>, <span class="nm">15_000_000m</span>);
+<span class="kw">var</span> p2 = p1 <span class="kw">with</span> { Price = <span class="nm">14_000_000m</span> };  <span class="cm">// copy, chỉ đổi Price</span>
+Console.<span class="fn">WriteLine</span>(p1 == p2);   <span class="cm">// false</span>
+Console.<span class="fn">WriteLine</span>(p1 == <span class="kw">new</span> <span class="ty">Product</span>(<span class="nm">1</span>, <span class="sv">"Laptop"</span>, <span class="nm">15_000_000m</span>));  <span class="cm">// true</span>
+
+<span class="cm">// ── init-only property (C# 9) ──</span>
+<span class="kw">public class</span> <span class="ty">Config</span>
+{
+    <span class="kw">public string</span> Host  { <span class="kw">get</span>; <span class="kw">init</span>; } = <span class="sv">"localhost"</span>;
+    <span class="kw">public int</span>    Port  { <span class="kw">get</span>; <span class="kw">init</span>; } = <span class="nm">5432</span>;
+}
+<span class="kw">var</span> cfg = <span class="kw">new</span> <span class="ty">Config</span> { Host = <span class="sv">"prod.server.com"</span>, Port = <span class="nm">5433</span> };
+<span class="cm">// cfg.Host = "other";  ← LỖI! init chỉ set được trong object initializer</span>
+
+<span class="cm">// ── required property (C# 11) ──</span>
+<span class="kw">public class</span> <span class="ty">CreateUserDto</span>
+{
+    <span class="kw">public required string</span> Name  { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public required string</span> Email { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="kw">string</span>?         Phone { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+<span class="cm">// new CreateUserDto();  ← COMPILE ERROR — Name, Email là required</span>
+<span class="kw">var</span> dto = <span class="kw">new</span> <span class="ty">CreateUserDto</span> { Name = <span class="sv">"Alice"</span>, Email = <span class="sv">"a@b.com"</span> }; <span class="cm">// ✅</span>
+
+<span class="cm">// ── Primary Constructor (C# 12) ──</span>
+<span class="kw">public class</span> <span class="ty">UserService</span>(<span class="ty">IUserRepository</span> repo, <span class="ty">ILogger</span>&lt;<span class="ty">UserService</span>&gt; logger)
+{
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">User</span>?&gt; <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id)
+    {
+        logger.<span class="fn">LogInformation</span>(<span class="sv">"Getting user {Id}"</span>, id);
+        <span class="kw">return await</span> repo.<span class="fn">FindByIdAsync</span>(id);
+    }
+}
+
+<span class="cm">// ── Collection expressions (C# 12) ──</span>
+<span class="kw">int</span>[]      arr   = [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>];
+<span class="ty">List</span>&lt;<span class="kw">string</span>&gt; list  = [<span class="sv">"a"</span>, <span class="sv">"b"</span>, <span class="sv">"c"</span>];
+<span class="kw">int</span>[]      merged = [..<span class="nm">arr</span>, <span class="nm">4</span>, <span class="nm">5</span>];  <span class="cm">// spread: [1,2,3,4,5]</span></code></pre>
+      </div>
+
+      <div class="ca tip">
+        <span class="ca-ic">🎯</span>
+        <div><strong>Tổng kết P2:</strong> Bạn đã biết LINQ, async/await, exception handling và C# hiện đại. Tiếp theo ở <strong>P3</strong> — xây dựng REST API thực tế với ASP.NET Core, Dependency Injection và middleware.</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="logo">.NET P2 // C# Nâng Cao</div>
+  <div class="footer-nav">
+    <a href="dotnet-p1-csharp-co-ban.html">← P1 · C# Cơ Bản</a>
+    <a href="dotnet-p3-aspnet-webapi.html">P3 · ASP.NET Core →</a>
+  </div>
+</footer>
+
+<script>
+  const secs = document.querySelectorAll('.sec[id]');
+  const links = document.querySelectorAll('.sb nav a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`.sb nav a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-12% 0px -72% 0px' });
+  secs.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

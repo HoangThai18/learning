@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.NET — Phần 3: ASP.NET Core Web API</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070d0a;--s1:#0a1410;--s2:#0d1a14;--bd:#163020;--bd2:#1e4828;
+  --green:#4ade80;--teal:#2dd4bf;--lime:#a3e635;--sky:#38bdf8;
+  --rose:#fb7185;--amber:#fbbf24;--purple:#c084fc;
+  --text:#9abcaa;--dim:#1e4030;--bright:#d8f0e4;
+  --kw:#c084fc;--ty:#67e8f9;--fn:#fde68a;--st:#86efac;
+  --nm:#fb923c;--cm:#0d2018;--cl:#fbbf24;--re:#f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:15px;line-height:1.72;
+  background-image:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(74,222,128,.04) 0%,transparent 55%)}
+.sb{position:fixed;left:0;top:0;width:268px;height:100vh;background:var(--s1);border-right:1px solid var(--bd);overflow-y:auto;z-index:100}
+.sb::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--teal))}
+.sb-head{padding:1.8rem 1.5rem 1.3rem;border-bottom:1px solid var(--bd);margin-bottom:.5rem}
+.sb-logo{display:flex;align-items:center;gap:.75rem;margin-bottom:.9rem}
+.sb-icon{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#0a2818,#051410);border:1px solid rgba(74,222,128,.25);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.sb-brand{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;color:var(--bright);line-height:1.2}
+.sb-brand span{display:block;font-size:.63rem;font-weight:400;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:.1rem}
+.sb-nav-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);padding:.85rem 1.4rem .28rem;opacity:.7}
+.sb nav ul{list-style:none;padding:0 .5rem}
+.sb nav li{margin:.04rem 0}
+.sb nav a{display:flex;align-items:center;gap:.55rem;padding:.44rem .75rem;color:var(--dim);text-decoration:none;font-size:.79rem;border-radius:6px;transition:all .16s;border-left:2px solid transparent}
+.sb nav a:hover{background:var(--s2);color:var(--bright)}
+.sb nav a.active{background:rgba(74,222,128,.07);color:var(--green);border-left-color:var(--green)}
+.sb nav a .ic{font-size:.82rem;width:1.2rem;text-align:center;flex-shrink:0}
+.part-nav{padding:.8rem 1rem;margin:.5rem .5rem 0;background:var(--s2);border:1px solid var(--bd);border-radius:8px}
+.part-nav p{font-size:.65rem;color:var(--dim);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.1em}
+.part-links{display:flex;flex-direction:column;gap:.25rem}
+.part-links a{font-size:.73rem;color:var(--dim);text-decoration:none;padding:.28rem .6rem;border-radius:4px;transition:all .15s;font-family:'JetBrains Mono',monospace}
+.part-links a:hover{color:var(--green)}
+.part-links a.cur{color:var(--green);font-weight:700}
+.main{margin-left:268px;min-height:100vh}
+.topbar{position:sticky;top:0;background:rgba(7,13,10,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);padding:.78rem 3rem;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.tb-bc{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--dim)}
+.tb-bc em{color:var(--green);font-style:normal}
+.pills{display:flex;gap:.5rem}
+.pill{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.17rem .6rem;border-radius:99px;background:var(--s2);border:1px solid var(--bd);color:var(--green)}
+.pill-t{color:var(--teal);border-color:rgba(45,212,191,.25)}
+.hero{padding:4.5rem 3rem 3rem;border-bottom:1px solid var(--bd);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 70% at 90% 50%,rgba(74,222,128,.045) 0%,transparent 60%)}
+.hero-bg{position:absolute;right:-1rem;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:13rem;font-weight:800;color:rgba(74,222,128,.022);line-height:1;pointer-events:none;user-select:none;letter-spacing:-.04em}
+.h-label{display:inline-flex;align-items:center;gap:.65rem;font-family:'JetBrains Mono',monospace;font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:var(--green);margin-bottom:1rem}
+.h-label::before{content:'';width:1.8rem;height:1px;background:var(--green)}
+.hero h1{font-family:'Syne',sans-serif;font-size:3.2rem;font-weight:800;color:var(--bright);line-height:1.05;letter-spacing:-.025em;margin-bottom:.9rem}
+.hero h1 mark{background:none;-webkit-text-stroke:.5px var(--green);color:transparent}
+.hero-desc{font-size:.97rem;color:var(--dim);max-width:520px;line-height:1.72}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:1.8rem}
+.htag{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.27rem .75rem;border-radius:4px;border:1px solid var(--bd);color:var(--dim);background:var(--s1);transition:all .2s;cursor:default}
+.htag:hover{border-color:var(--green);color:var(--green)}
+.content{padding:0 3rem 5rem}
+.sec{padding:3.5rem 0 0;scroll-margin-top:4.5rem}
+.sec-hd{display:flex;align-items:flex-start;gap:1.1rem;margin-bottom:1.8rem;padding-bottom:1.2rem;border-bottom:1px solid var(--bd)}
+.sn{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--green);background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);padding:.27rem .52rem;border-radius:4px;margin-top:.38rem;white-space:nowrap}
+.stitle{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:700;color:var(--bright);line-height:1.18}
+.ssub{font-size:.82rem;color:var(--dim);margin-top:.28rem}
+p{margin-bottom:.9rem;color:var(--text)}
+strong{color:var(--bright)}
+.cb{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin:1.4rem 0}
+.cb-hd{display:flex;align-items:center;justify-content:space-between;padding:.56rem 1.1rem;background:var(--s2);border-bottom:1px solid var(--bd)}
+.dots{display:flex;gap:.35rem}
+.dots span{width:10px;height:10px;border-radius:50%}
+.d1{background:#ff5f57}.d2{background:#febc2e}.d3{background:#28c840}
+.cb-lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--dim);letter-spacing:.08em}
+.cb-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.12rem .5rem;border-radius:3px;background:rgba(74,222,128,.08);color:var(--green);border:1px solid rgba(74,222,128,.15)}
+.cb pre{padding:1.35rem 1.5rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.8;tab-size:4}
+.kw{color:var(--kw)}.ty{color:var(--ty)}.fn{color:var(--fn)}.sv{color:var(--st)}
+.nm{color:var(--nm)}.cm{color:var(--cm);font-style:italic}.cl{color:var(--cl)}
+.re{color:#f87171}.pr{color:var(--green)}.sh{color:var(--lime)}.at{color:#fb923c}
+.ca{border-radius:8px;padding:.9rem 1.15rem;margin:1.3rem 0;font-size:.87rem;display:flex;gap:.8rem;align-items:flex-start}
+.ca-ic{font-size:1rem;line-height:1.65;flex-shrink:0}
+.ca.tip{background:rgba(163,230,53,.06);border-left:3px solid var(--lime);color:#c8e87a}
+.ca.note{background:rgba(74,222,128,.06);border-left:3px solid var(--green);color:#86efac}
+.ca.warn{background:rgba(251,191,36,.07);border-left:3px solid var(--amber);color:#fcd34d}
+.ca.info{background:rgba(56,189,248,.06);border-left:3px solid var(--sky);color:#7dd3fc}
+.tw{overflow-x:auto;margin:1.3rem 0;border-radius:8px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--s2)}
+th{padding:.7rem 1.05rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);border-bottom:1px solid var(--bd)}
+td{padding:.66rem 1.05rem;border-bottom:1px solid rgba(22,48,32,.8);font-size:.855rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(74,222,128,.02)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:1.3rem 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.3rem 0}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:1.1rem;transition:border-color .2s}
+.card:hover{border-color:var(--bd2)}
+.ct{font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--green);margin-bottom:.5rem}
+.card p{font-size:.81rem;margin:0;color:var(--dim)}
+code:not(.cb code){font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--s2);border:1px solid var(--bd);padding:.1em .42em;border-radius:4px;color:var(--teal)}
+.footer{border-top:1px solid var(--bd);padding:1.7rem 3rem;margin-left:268px;display:flex;align-items:center;justify-content:space-between;font-size:.74rem;color:var(--dim)}
+.footer .logo{font-family:'Syne',sans-serif;font-weight:800;color:var(--green);font-size:.9rem}
+.footer-nav{display:flex;gap:1.5rem}
+.footer-nav a{color:var(--dim);text-decoration:none;font-size:.78rem;font-family:'JetBrains Mono',monospace;transition:color .15s}
+.footer-nav a:hover{color:var(--green)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+</style>
+</head>
+<body>
+<aside class="sb">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="sb-icon">🌐</div>
+      <div class="sb-brand">.NET<span>Phần 3 — ASP.NET Core</span></div>
+    </div>
+    <div class="part-nav">
+      <p>Tất cả phần</p>
+      <div class="part-links">
+        <a href="dotnet-p1-csharp-co-ban.html">P1 · C# Cơ Bản</a>
+        <a href="dotnet-p2-csharp-nang-cao.html">P2 · C# Nâng Cao</a>
+        <a href="dotnet-p3-aspnet-webapi.html" class="cur">P3 · ASP.NET Core</a>
+        <a href="dotnet-p4-efcore-deploy.html">P4 · EF Core + Deploy</a>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <div class="sb-nav-label">Chương</div>
+    <ul>
+      <li><a href="#s1"><span class="ic">🏗️</span>01 · Project Setup</a></li>
+      <li><a href="#s2"><span class="ic">🔌</span>02 · Dependency Injection</a></li>
+      <li><a href="#s3"><span class="ic">📡</span>03 · Controllers & Routing</a></li>
+      <li><a href="#s4"><span class="ic">🔗</span>04 · Middleware Pipeline</a></li>
+      <li><a href="#s5"><span class="ic">✅</span>05 · Validation & DTOs</a></li>
+      <li><a href="#s6"><span class="ic">❌</span>06 · Error Handling</a></li>
+      <li><a href="#s7"><span class="ic">🔐</span>07 · JWT Authentication</a></li>
+      <li><a href="#s8"><span class="ic">📚</span>08 · Swagger & Testing</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tb-bc">.net / <em>p3-aspnet-webapi.cs</em></div>
+    <div class="pills">
+      <span class="pill">P3/4</span>
+      <span class="pill pill-t">ASP.NET Core 8</span>
+      <span class="pill" style="color:var(--lime);border-color:rgba(163,230,53,.25)">8 chương</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-bg">P3</div>
+    <div class="h-label">Phần 3 — Web API</div>
+    <h1>ASP.NET Core<br><mark>Web API</mark></h1>
+    <p class="hero-desc">Xây dựng REST API production-ready: Dependency Injection, Controllers, Middleware, Validation, JWT Auth và Swagger docs.</p>
+    <div class="hero-tags">
+      <span class="htag">Program.cs</span><span class="htag">DI Container</span>
+      <span class="htag">Controllers</span><span class="htag">Minimal API</span>
+      <span class="htag">Middleware</span><span class="htag">FluentValidation</span>
+      <span class="htag">JWT</span><span class="htag">Swagger</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- S1 -->
+    <div class="sec" id="s1">
+      <div class="sec-hd"><div class="sn">01</div>
+        <div><div class="stitle">Project Setup & Cấu trúc</div>
+        <div class="ssub">Tạo project, Program.cs, appsettings.json, cấu trúc thư mục chuẩn</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Tạo project Web API</span><span class="cb-tag">terminal</span></div>
+        <pre><code><span class="cm"># Tạo Web API project</span>
+dotnet new webapi -n MyApi --use-controllers
+cd MyApi
+
+<span class="cm"># Cài packages phổ biến</span>
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer
+dotnet add package Microsoft.EntityFrameworkCore.Tools
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
+dotnet add package FluentValidation.AspNetCore
+dotnet add package Serilog.AspNetCore
+dotnet add package Swashbuckle.AspNetCore
+
+<span class="cm"># Chạy ở development mode</span>
+dotnet run
+<span class="cm"># hoặc watch (tự reload khi code thay đổi)</span>
+dotnet watch run</code></pre>
+      </div>
+
+      <div class="g3">
+        <div class="card">
+          <div class="ct">📁 Controllers/</div>
+          <p>Xử lý HTTP requests, gọi services, trả response</p>
+        </div>
+        <div class="card">
+          <div class="ct">📁 Services/</div>
+          <p>Business logic, tách biệt khỏi controller</p>
+        </div>
+        <div class="card">
+          <div class="ct">📁 Models/ & DTOs/</div>
+          <p>Domain models, Data Transfer Objects cho request/response</p>
+        </div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Program.cs — cấu hình đầy đủ</span><span class="cb-tag">.cs</span></div>
+        <pre><code><span class="kw">using</span> Microsoft.AspNetCore.Authentication.JwtBearer;
+<span class="kw">using</span> Microsoft.IdentityModel.Tokens;
+<span class="kw">using</span> System.Text;
+<span class="kw">using</span> Serilog;
+
+<span class="kw">var</span> builder = WebApplication.<span class="fn">CreateBuilder</span>(args);
+
+<span class="cm">// ── Serilog logging ──</span>
+builder.Host.<span class="fn">UseSerilog</span>((ctx, cfg) =>
+    cfg.<span class="fn">ReadFrom</span>.<span class="fn">Configuration</span>(ctx.Configuration)
+       .<span class="fn">WriteTo</span>.<span class="fn">Console</span>()
+       .<span class="fn">WriteTo</span>.<span class="fn">File</span>(<span class="sv">"logs/app-.txt"</span>, rollingInterval: RollingInterval.Day));
+
+<span class="cm">// ── Controllers ──</span>
+builder.Services.<span class="fn">AddControllers</span>();
+
+<span class="cm">// ── Swagger / OpenAPI ──</span>
+builder.Services.<span class="fn">AddEndpointsApiExplorer</span>();
+builder.Services.<span class="fn">AddSwaggerGen</span>();
+
+<span class="cm">// ── CORS ──</span>
+builder.Services.<span class="fn">AddCors</span>(opts =>
+    opts.<span class="fn">AddPolicy</span>(<span class="sv">"AllowFrontend"</span>, p =>
+        p.<span class="fn">WithOrigins</span>(<span class="sv">"http://localhost:3000"</span>, <span class="sv">"https://myapp.com"</span>)
+         .<span class="fn">AllowAnyMethod</span>()
+         .<span class="fn">AllowAnyHeader</span>()
+         .<span class="fn">AllowCredentials</span>()));
+
+<span class="cm">// ── JWT Authentication ──</span>
+<span class="kw">var</span> jwtKey = builder.Configuration[<span class="sv">"Jwt:Key"</span>]!;
+builder.Services
+    .<span class="fn">AddAuthentication</span>(JwtBearerDefaults.AuthenticationScheme)
+    .<span class="fn">AddJwtBearer</span>(opts =>
+    {
+        opts.TokenValidationParameters = <span class="kw">new</span> <span class="ty">TokenValidationParameters</span>
+        {
+            ValidateIssuer           = <span class="kw">true</span>,
+            ValidateAudience         = <span class="kw">true</span>,
+            ValidateLifetime         = <span class="kw">true</span>,
+            ValidateIssuerSigningKey = <span class="kw">true</span>,
+            ValidIssuer              = builder.Configuration[<span class="sv">"Jwt:Issuer"</span>],
+            ValidAudience            = builder.Configuration[<span class="sv">"Jwt:Audience"</span>],
+            IssuerSigningKey         = <span class="kw">new</span> <span class="fn">SymmetricSecurityKey</span>(<span class="fn">Encoding</span>.UTF8.<span class="fn">GetBytes</span>(jwtKey))
+        };
+    });
+
+builder.Services.<span class="fn">AddAuthorization</span>();
+
+<span class="cm">// ── Application services (DI) ──</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="ty">IUserService</span>, <span class="ty">UserService</span>&gt;();
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="ty">IProductService</span>, <span class="ty">ProductService</span>&gt;();
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="ty">ICacheService</span>, <span class="ty">MemoryCacheService</span>&gt;();
+
+<span class="cm">// ── Build app ──</span>
+<span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+
+<span class="cm">// ── Middleware pipeline ──</span>
+<span class="kw">if</span> (app.Environment.IsDevelopment())
+{
+    app.<span class="fn">UseSwagger</span>();
+    app.<span class="fn">UseSwaggerUI</span>();
+}
+
+app.<span class="fn">UseHttpsRedirection</span>();
+app.<span class="fn">UseCors</span>(<span class="sv">"AllowFrontend"</span>);
+app.<span class="fn">UseAuthentication</span>();   <span class="cm">// Phải trước UseAuthorization</span>
+app.<span class="fn">UseAuthorization</span>();
+
+app.<span class="fn">MapControllers</span>();
+app.<span class="fn">Run</span>();</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">appsettings.json</span></div>
+        <pre><code>{
+  <span class="fn">"ConnectionStrings"</span>: {
+    <span class="fn">"Default"</span>: <span class="sv">"Server=localhost;Database=MyApiDb;Trusted_Connection=true;"</span>
+  },
+  <span class="fn">"Jwt"</span>: {
+    <span class="fn">"Key"</span>:      <span class="sv">"super-secret-key-min-32-chars-long!!"</span>,
+    <span class="fn">"Issuer"</span>:   <span class="sv">"https://myapi.com"</span>,
+    <span class="fn">"Audience"</span>: <span class="sv">"https://myapp.com"</span>,
+    <span class="fn">"ExpiresInMinutes"</span>: <span class="nm">60</span>
+  },
+  <span class="fn">"Serilog"</span>: {
+    <span class="fn">"MinimumLevel"</span>: { <span class="fn">"Default"</span>: <span class="sv">"Information"</span> }
+  }
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="sec" id="s2">
+      <div class="sec-hd"><div class="sn">02</div>
+        <div><div class="stitle">Dependency Injection (DI)</div>
+        <div class="ssub">Scoped / Singleton / Transient, interface pattern, IOptions, tại sao dùng DI</div></div>
+      </div>
+
+      <div class="ca note">
+        <span class="ca-ic">💡</span>
+        <div><strong>DI là gì?</strong> Thay vì class tự tạo dependencies (<code>new Service()</code>), bạn đăng ký chúng vào DI container và ASP.NET Core tự "tiêm" vào. Điều này giúp code dễ test, dễ thay thế, không bị phụ thuộc cứng.</div>
+      </div>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>Lifetime</th><th>Tạo mới khi nào</th><th>Dùng cho</th></tr></thead>
+          <tbody>
+            <tr><td><code>Transient</code></td><td>Mỗi lần inject</td><td>Lightweight, stateless services</td></tr>
+            <tr><td><code>Scoped</code></td><td>Mỗi HTTP request</td><td>Database context, business services</td></tr>
+            <tr><td><code>Singleton</code></td><td>Một lần duy nhất</td><td>Cache, configuration, HttpClient</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Interface + Service + DI registration</span></div>
+        <pre><code><span class="cm">// ── Interface — định nghĩa "hợp đồng" ──</span>
+<span class="kw">public interface</span> <span class="ty">IEmailService</span>
+{
+    <span class="ty">Task</span> <span class="fn">SendAsync</span>(<span class="kw">string</span> to, <span class="kw">string</span> subject, <span class="kw">string</span> body);
+}
+
+<span class="cm">// ── Implementation ──</span>
+<span class="kw">public class</span> <span class="ty">SmtpEmailService</span> : <span class="ty">IEmailService</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">ILogger</span>&lt;<span class="ty">SmtpEmailService</span>&gt; _logger;
+    <span class="kw">private readonly</span> <span class="ty">EmailSettings</span> _settings;
+
+    <span class="cm">// Constructor injection — ASP.NET tự inject</span>
+    <span class="kw">public</span> <span class="fn">SmtpEmailService</span>(<span class="ty">ILogger</span>&lt;<span class="ty">SmtpEmailService</span>&gt; logger,
+                             <span class="ty">IOptions</span>&lt;<span class="ty">EmailSettings</span>&gt; settings)
+    {
+        _logger   = logger;
+        _settings = settings.Value;
+    }
+
+    <span class="kw">public async</span> <span class="ty">Task</span> <span class="fn">SendAsync</span>(<span class="kw">string</span> to, <span class="kw">string</span> subject, <span class="kw">string</span> body)
+    {
+        _logger.<span class="fn">LogInformation</span>(<span class="sv">"Sending email to {To}"</span>, to);
+        <span class="cm">// ... gửi email thật bằng MailKit/SendGrid ...</span>
+        <span class="kw">await</span> Task.<span class="fn">CompletedTask</span>;
+    }
+}
+
+<span class="cm">// ── IOptions — typed configuration ──</span>
+<span class="kw">public class</span> <span class="ty">EmailSettings</span>
+{
+    <span class="kw">public required string</span> SmtpHost { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public int</span>             SmtpPort { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public required string</span> FromEmail { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="cm">// Đăng ký vào Program.cs</span>
+builder.Services.<span class="fn">Configure</span>&lt;<span class="ty">EmailSettings</span>&gt;(
+    builder.Configuration.<span class="fn">GetSection</span>(<span class="sv">"Email"</span>));
+
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="ty">IEmailService</span>, <span class="ty">SmtpEmailService</span>&gt;();
+
+<span class="cm">// ── Dễ dàng swap implementation cho testing ──</span>
+<span class="kw">public class</span> <span class="ty">FakeEmailService</span> : <span class="ty">IEmailService</span>
+{
+    <span class="kw">public</span> <span class="ty">List</span>&lt;<span class="kw">string</span>&gt; SentEmails { <span class="kw">get</span>; } = <span class="kw">new</span>();
+    <span class="kw">public</span> <span class="ty">Task</span> <span class="fn">SendAsync</span>(<span class="kw">string</span> to, <span class="kw">string</span> s, <span class="kw">string</span> b)
+    {
+        SentEmails.<span class="fn">Add</span>(to);
+        <span class="kw">return</span> Task.CompletedTask;
+    }
+}
+<span class="cm">// Trong test: services.AddScoped&lt;IEmailService, FakeEmailService&gt;()</span></code></pre>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="sec" id="s3">
+      <div class="sec-hd"><div class="sn">03</div>
+        <div><div class="stitle">Controllers & Routing</div>
+        <div class="ssub">ApiController, Route attributes, HTTP verbs, ActionResult, query params, CRUD hoàn chỉnh</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">ProductsController — CRUD đầy đủ</span></div>
+        <pre><code><span class="kw">using</span> Microsoft.AspNetCore.Mvc;
+
+[<span class="at">ApiController</span>]
+[<span class="at">Route</span>(<span class="sv">"api/[controller]"</span>)]   <span class="cm">// → api/products</span>
+<span class="kw">public class</span> <span class="ty">ProductsController</span> : <span class="ty">ControllerBase</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">IProductService</span> _svc;
+    <span class="kw">private readonly</span> <span class="ty">ILogger</span>&lt;<span class="ty">ProductsController</span>&gt; _logger;
+
+    <span class="kw">public</span> <span class="fn">ProductsController</span>(<span class="ty">IProductService</span> svc,
+                               <span class="ty">ILogger</span>&lt;<span class="ty">ProductsController</span>&gt; logger)
+    {
+        _svc    = svc;
+        _logger = logger;
+    }
+
+    <span class="cm">// GET api/products?page=1&limit=10&search=laptop</span>
+    [<span class="at">HttpGet</span>]
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">ActionResult</span>&lt;<span class="ty">PagedResult</span>&lt;<span class="ty">ProductDto</span>&gt;&gt;&gt; <span class="fn">GetAll</span>(
+        [<span class="at">FromQuery</span>] <span class="kw">int</span>     page   = <span class="nm">1</span>,
+        [<span class="at">FromQuery</span>] <span class="kw">int</span>     limit  = <span class="nm">10</span>,
+        [<span class="at">FromQuery</span>] <span class="kw">string</span>? search = <span class="kw">null</span>)
+    {
+        <span class="kw">var</span> result = <span class="kw">await</span> _svc.<span class="fn">GetPagedAsync</span>(page, limit, search);
+        <span class="kw">return</span> <span class="fn">Ok</span>(result);
+    }
+
+    <span class="cm">// GET api/products/5</span>
+    [<span class="at">HttpGet</span>(<span class="sv">"{id:int}"</span>)]
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">ActionResult</span>&lt;<span class="ty">ProductDto</span>&gt;&gt; <span class="fn">GetById</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> product = <span class="kw">await</span> _svc.<span class="fn">GetByIdAsync</span>(id);
+        <span class="kw">return</span> product <span class="kw">is null</span> ? <span class="fn">NotFound</span>() : <span class="fn">Ok</span>(product);
+    }
+
+    <span class="cm">// POST api/products</span>
+    [<span class="at">HttpPost</span>]
+    [<span class="at">Authorize</span>(Roles = <span class="sv">"Admin"</span>)]
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">ActionResult</span>&lt;<span class="ty">ProductDto</span>&gt;&gt; <span class="fn">Create</span>(
+        [<span class="at">FromBody</span>] <span class="ty">CreateProductDto</span> dto)
+    {
+        <span class="kw">var</span> created = <span class="kw">await</span> _svc.<span class="fn">CreateAsync</span>(dto);
+        <span class="kw">return</span> <span class="fn">CreatedAtAction</span>(<span class="kw">nameof</span>(<span class="fn">GetById</span>), <span class="kw">new</span> { id = created.Id }, created);
+        <span class="cm">// → 201 Created + Location: api/products/42</span>
+    }
+
+    <span class="cm">// PUT api/products/5</span>
+    [<span class="at">HttpPut</span>(<span class="sv">"{id:int}"</span>)]
+    [<span class="at">Authorize</span>(Roles = <span class="sv">"Admin"</span>)]
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">IActionResult</span>&gt; <span class="fn">Update</span>(<span class="kw">int</span> id, <span class="ty">UpdateProductDto</span> dto)
+    {
+        <span class="kw">var</span> ok = <span class="kw">await</span> _svc.<span class="fn">UpdateAsync</span>(id, dto);
+        <span class="kw">return</span> ok ? <span class="fn">NoContent</span>() : <span class="fn">NotFound</span>();   <span class="cm">// 204 / 404</span>
+    }
+
+    <span class="cm">// DELETE api/products/5</span>
+    [<span class="at">HttpDelete</span>(<span class="sv">"{id:int}"</span>)]
+    [<span class="at">Authorize</span>(Roles = <span class="sv">"Admin"</span>)]
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">IActionResult</span>&gt; <span class="fn">Delete</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> ok = <span class="kw">await</span> _svc.<span class="fn">DeleteAsync</span>(id);
+        <span class="kw">return</span> ok ? <span class="fn">NoContent</span>() : <span class="fn">NotFound</span>();
+    }
+
+    <span class="cm">// GET api/products/category/electronics</span>
+    [<span class="at">HttpGet</span>(<span class="sv">"category/{category}"</span>)]
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">ActionResult</span>&lt;<span class="ty">List</span>&lt;<span class="ty">ProductDto</span>&gt;&gt;&gt; <span class="fn">GetByCategory</span>(<span class="kw">string</span> category)
+    {
+        <span class="kw">var</span> items = <span class="kw">await</span> _svc.<span class="fn">GetByCategoryAsync</span>(category);
+        <span class="kw">return</span> <span class="fn">Ok</span>(items);
+    }
+}</code></pre>
+      </div>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>Method</th><th>Route</th><th>Action</th><th>Response</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET</code></td><td><code>/api/products</code></td><td>Lấy danh sách</td><td>200 OK + array</td></tr>
+            <tr><td><code>GET</code></td><td><code>/api/products/5</code></td><td>Lấy theo id</td><td>200 OK / 404</td></tr>
+            <tr><td><code>POST</code></td><td><code>/api/products</code></td><td>Tạo mới</td><td>201 Created</td></tr>
+            <tr><td><code>PUT</code></td><td><code>/api/products/5</code></td><td>Cập nhật</td><td>204 NoContent / 404</td></tr>
+            <tr><td><code>DELETE</code></td><td><code>/api/products/5</code></td><td>Xóa</td><td>204 NoContent / 404</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- S4 -->
+    <div class="sec" id="s4">
+      <div class="sec-hd"><div class="sn">04</div>
+        <div><div class="stitle">Middleware Pipeline</div>
+        <div class="ssub">Custom middleware, request logging, IMiddleware, thứ tự middleware quan trọng</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Custom Middleware — Request Logger & Timing</span></div>
+        <pre><code><span class="cm">// ── Custom Middleware ──</span>
+<span class="kw">public class</span> <span class="ty">RequestTimingMiddleware</span> : <span class="ty">IMiddleware</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">ILogger</span>&lt;<span class="ty">RequestTimingMiddleware</span>&gt; _logger;
+    <span class="kw">public</span> <span class="fn">RequestTimingMiddleware</span>(<span class="ty">ILogger</span>&lt;<span class="ty">RequestTimingMiddleware</span>&gt; logger)
+        => _logger = logger;
+
+    <span class="kw">public async</span> <span class="ty">Task</span> <span class="fn">InvokeAsync</span>(<span class="ty">HttpContext</span> ctx, <span class="ty">RequestDelegate</span> next)
+    {
+        <span class="kw">var</span> sw = System.Diagnostics.Stopwatch.<span class="fn">StartNew</span>();
+
+        <span class="kw">await</span> <span class="fn">next</span>(ctx);   <span class="cm">// ← gọi middleware tiếp theo</span>
+
+        sw.<span class="fn">Stop</span>();
+        _logger.<span class="fn">LogInformation</span>(
+            <span class="sv">"{Method} {Path} → {Status} ({Ms}ms)"</span>,
+            ctx.Request.Method,
+            ctx.Request.Path,
+            ctx.Response.StatusCode,
+            sw.ElapsedMilliseconds);
+    }
+}
+
+<span class="cm">// Extension method — thêm middleware gọn</span>
+<span class="kw">public static class</span> <span class="ty">MiddlewareExtensions</span>
+{
+    <span class="kw">public static</span> <span class="ty">IApplicationBuilder</span> <span class="fn">UseRequestTiming</span>(<span class="kw">this</span> <span class="ty">IApplicationBuilder</span> app)
+        => app.<span class="fn">UseMiddleware</span>&lt;<span class="ty">RequestTimingMiddleware</span>&gt;();
+}
+
+<span class="cm">// Program.cs</span>
+builder.Services.<span class="fn">AddTransient</span>&lt;<span class="ty">RequestTimingMiddleware</span>&gt;();
+app.<span class="fn">UseRequestTiming</span>();
+
+<span class="cm">// ── Inline middleware (đơn giản) ──</span>
+app.<span class="fn">Use</span>(<span class="kw">async</span> (ctx, next) =>
+{
+    ctx.Response.Headers.<span class="fn">Append</span>(<span class="sv">"X-Api-Version"</span>, <span class="sv">"1.0"</span>);
+    <span class="kw">await</span> <span class="fn">next</span>();
+});
+
+<span class="cm">// ── Map — branch pipeline theo path ──</span>
+app.<span class="fn">Map</span>(<span class="sv">"/health"</span>, healthApp =>
+{
+    healthApp.<span class="fn">Run</span>(<span class="kw">async</span> ctx =>
+    {
+        ctx.Response.ContentType = <span class="sv">"application/json"</span>;
+        <span class="kw">await</span> ctx.Response.<span class="fn">WriteAsync</span>(<span class="sv">"""{"status":"healthy"}"""</span>);
+    });
+});</code></pre>
+      </div>
+    </div>
+
+    <!-- S5 -->
+    <div class="sec" id="s5">
+      <div class="sec-hd"><div class="sn">05</div>
+        <div><div class="stitle">Validation & DTOs</div>
+        <div class="ssub">Data Annotations, FluentValidation, request/response DTOs, AutoMapper</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">DTOs + FluentValidation</span></div>
+        <pre><code><span class="cm">// ── DTOs — tách biệt API contract khỏi Domain Model ──</span>
+<span class="kw">public record</span> <span class="ty">ProductDto</span>(<span class="kw">int</span> Id, <span class="kw">string</span> Name, <span class="kw">decimal</span> Price,
+                          <span class="kw">string</span> Category, <span class="kw">int</span> Stock, <span class="kw">bool</span> IsAvailable);
+
+<span class="kw">public record</span> <span class="ty">CreateProductDto</span>
+{
+    <span class="kw">public required string</span>  Name        { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public required decimal</span> Price       { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public required string</span>  Category    { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="kw">int</span>              Stock       { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="kw">string</span>?          Description { <span class="kw">get</span>; <span class="kw">init</span>; }
+}
+
+<span class="cm">// ── FluentValidation — validation rõ ràng, dễ đọc ──</span>
+<span class="kw">using</span> FluentValidation;
+
+<span class="kw">public class</span> <span class="ty">CreateProductValidator</span> : <span class="ty">AbstractValidator</span>&lt;<span class="ty">CreateProductDto</span>&gt;
+{
+    <span class="kw">public</span> <span class="fn">CreateProductValidator</span>()
+    {
+        <span class="fn">RuleFor</span>(x => x.Name)
+            .<span class="fn">NotEmpty</span>().<span class="fn">WithMessage</span>(<span class="sv">"Tên sản phẩm không được trống"</span>)
+            .<span class="fn">MaximumLength</span>(<span class="nm">200</span>).<span class="fn">WithMessage</span>(<span class="sv">"Tên tối đa 200 ký tự"</span>)
+            .<span class="fn">MinimumLength</span>(<span class="nm">2</span>);
+
+        <span class="fn">RuleFor</span>(x => x.Price)
+            .<span class="fn">GreaterThan</span>(<span class="nm">0</span>).<span class="fn">WithMessage</span>(<span class="sv">"Giá phải lớn hơn 0"</span>)
+            .<span class="fn">LessThanOrEqualTo</span>(<span class="nm">999_999_999</span>);
+
+        <span class="fn">RuleFor</span>(x => x.Category)
+            .<span class="fn">NotEmpty</span>()
+            .<span class="fn">Must</span>(c => <span class="kw">new</span>[] { <span class="sv">"Electronics"</span>, <span class="sv">"Clothing"</span>, <span class="sv">"Food"</span> }.<span class="fn">Contains</span>(c))
+            .<span class="fn">WithMessage</span>(<span class="sv">"Category không hợp lệ"</span>);
+
+        <span class="fn">RuleFor</span>(x => x.Stock)
+            .<span class="fn">GreaterThanOrEqualTo</span>(<span class="nm">0</span>);
+
+        <span class="fn">When</span>(x => x.Description != <span class="kw">null</span>, () =>
+        {
+            <span class="fn">RuleFor</span>(x => x.Description)
+                .<span class="fn">MaximumLength</span>(<span class="nm">5000</span>);
+        });
+    }
+}
+
+<span class="cm">// Đăng ký FluentValidation vào Program.cs</span>
+builder.Services.<span class="fn">AddFluentValidationAutoValidation</span>();
+builder.Services.<span class="fn">AddValidatorsFromAssemblyContaining</span>&lt;<span class="ty">CreateProductValidator</span>&gt;();
+
+<span class="cm">// Kết quả khi validation fail → 400 tự động:</span>
+<span class="cm">// {</span>
+<span class="cm">//   "errors": {</span>
+<span class="cm">//     "Name": ["Tên sản phẩm không được trống"],</span>
+<span class="cm">//     "Price": ["Giá phải lớn hơn 0"]</span>
+<span class="cm">//   }</span>
+<span class="cm">// }</span></code></pre>
+      </div>
+    </div>
+
+    <!-- S6 -->
+    <div class="sec" id="s6">
+      <div class="sec-hd"><div class="sn">06</div>
+        <div><div class="stitle">Global Error Handling</div>
+        <div class="ssub">IExceptionHandler, Problem Details, custom exceptions, consistent error responses</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Global exception handler (ASP.NET Core 8)</span></div>
+        <pre><code><span class="cm">// ── Custom exception types ──</span>
+<span class="kw">public class</span> <span class="ty">NotFoundException</span>(<span class="kw">string</span> message) : <span class="ty">Exception</span>(message);
+<span class="kw">public class</span> <span class="ty">ForbiddenException</span>(<span class="kw">string</span> message) : <span class="ty">Exception</span>(message);
+<span class="kw">public class</span> <span class="ty">BusinessException</span>(<span class="kw">string</span> message) : <span class="ty">Exception</span>(message);
+<span class="kw">public class</span> <span class="ty">ConflictException</span>(<span class="kw">string</span> message)  : <span class="ty">Exception</span>(message);
+
+<span class="cm">// ── GlobalExceptionHandler (ASP.NET Core 8 IExceptionHandler) ──</span>
+<span class="kw">public class</span> <span class="ty">GlobalExceptionHandler</span> : <span class="ty">IExceptionHandler</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">ILogger</span>&lt;<span class="ty">GlobalExceptionHandler</span>&gt; _logger;
+    <span class="kw">public</span> <span class="fn">GlobalExceptionHandler</span>(<span class="ty">ILogger</span>&lt;<span class="ty">GlobalExceptionHandler</span>&gt; logger)
+        => _logger = logger;
+
+    <span class="kw">public async</span> <span class="ty">ValueTask</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">TryHandleAsync</span>(
+        <span class="ty">HttpContext</span> ctx, <span class="ty">Exception</span> ex, <span class="ty">CancellationToken</span> ct)
+    {
+        (<span class="kw">int</span> statusCode, <span class="kw">string</span> title) = ex <span class="kw">switch</span>
+        {
+            <span class="ty">NotFoundException</span>  => (<span class="nm">404</span>, <span class="sv">"Not Found"</span>),
+            <span class="ty">ForbiddenException</span> => (<span class="nm">403</span>, <span class="sv">"Forbidden"</span>),
+            <span class="ty">BusinessException</span>  => (<span class="nm">400</span>, <span class="sv">"Bad Request"</span>),
+            <span class="ty">ConflictException</span>  => (<span class="nm">409</span>, <span class="sv">"Conflict"</span>),
+            <span class="ty">UnauthorizedAccessException</span> => (<span class="nm">401</span>, <span class="sv">"Unauthorized"</span>),
+            _                  => (<span class="nm">500</span>, <span class="sv">"Internal Server Error"</span>)
+        };
+
+        <span class="kw">if</span> (statusCode == <span class="nm">500</span>)
+            _logger.<span class="fn">LogError</span>(ex, <span class="sv">"Unhandled exception: {Message}"</span>, ex.Message);
+
+        ctx.Response.StatusCode  = statusCode;
+        ctx.Response.ContentType = <span class="sv">"application/problem+json"</span>;
+
+        <span class="kw">await</span> ctx.Response.<span class="fn">WriteAsJsonAsync</span>(<span class="kw">new</span>
+        {
+            type     = <span class="sv">$"https://httpstatuses.io/{statusCode}"</span>,
+            title,
+            status   = statusCode,
+            detail   = ex.Message,
+            traceId  = ctx.TraceIdentifier
+        }, ct);
+
+        <span class="kw">return true</span>;  <span class="cm">// true = đã xử lý, không bubble up</span>
+    }
+}
+
+<span class="cm">// Program.cs</span>
+builder.Services.<span class="fn">AddExceptionHandler</span>&lt;<span class="ty">GlobalExceptionHandler</span>&gt;();
+builder.Services.<span class="fn">AddProblemDetails</span>();
+app.<span class="fn">UseExceptionHandler</span>();
+
+<span class="cm">// Service throw exception — controller không cần try/catch!</span>
+<span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">ProductDto</span>&gt; <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id)
+{
+    <span class="kw">var</span> product = <span class="kw">await</span> _db.Products.<span class="fn">FindAsync</span>(id);
+    <span class="kw">if</span> (product <span class="kw">is null</span>) <span class="kw">throw new</span> <span class="fn">NotFoundException</span>(<span class="sv">$"Product {id} không tồn tại"</span>);
+    <span class="kw">return</span> product.<span class="fn">ToDto</span>();
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- S7 -->
+    <div class="sec" id="s7">
+      <div class="sec-hd"><div class="sn">07</div>
+        <div><div class="stitle">JWT Authentication</div>
+        <div class="ssub">Register, Login, tạo JWT token, [Authorize], lấy thông tin user từ token</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">AuthService — JWT generation & validation</span></div>
+        <pre><code><span class="kw">using</span> Microsoft.IdentityModel.Tokens;
+<span class="kw">using</span> System.IdentityModel.Tokens.Jwt;
+<span class="kw">using</span> System.Security.Claims;
+<span class="kw">using</span> System.Text;
+<span class="kw">using</span> BCrypt.Net;
+
+<span class="kw">public class</span> <span class="ty">AuthService</span>(<span class="ty">AppDbContext</span> db, <span class="ty">IConfiguration</span> cfg) : <span class="ty">IAuthService</span>
+{
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">AuthResponse</span>&gt; <span class="fn">RegisterAsync</span>(<span class="ty">RegisterDto</span> dto)
+    {
+        <span class="kw">if</span> (<span class="kw">await</span> db.Users.<span class="fn">AnyAsync</span>(u => u.Email == dto.Email))
+            <span class="kw">throw new</span> <span class="fn">ConflictException</span>(<span class="sv">"Email đã được đăng ký"</span>);
+
+        <span class="kw">var</span> user = <span class="kw">new</span> <span class="ty">User</span>
+        {
+            Name         = dto.Name,
+            Email        = dto.Email.<span class="fn">ToLower</span>(),
+            PasswordHash = BCrypt.Net.BCrypt.<span class="fn">HashPassword</span>(dto.Password),
+            Role         = <span class="sv">"User"</span>
+        };
+        db.Users.<span class="fn">Add</span>(user);
+        <span class="kw">await</span> db.<span class="fn">SaveChangesAsync</span>();
+
+        <span class="kw">return new</span> <span class="ty">AuthResponse</span>(user.<span class="fn">ToDto</span>(), <span class="fn">GenerateToken</span>(user));
+    }
+
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">AuthResponse</span>&gt; <span class="fn">LoginAsync</span>(<span class="ty">LoginDto</span> dto)
+    {
+        <span class="kw">var</span> user = <span class="kw">await</span> db.Users.<span class="fn">FirstOrDefaultAsync</span>(u => u.Email == dto.Email.<span class="fn">ToLower</span>());
+        <span class="kw">if</span> (user <span class="kw">is null</span> || !BCrypt.Net.BCrypt.<span class="fn">Verify</span>(dto.Password, user.PasswordHash))
+            <span class="kw">throw new</span> <span class="ty">BusinessException</span>(<span class="sv">"Email hoặc mật khẩu không đúng"</span>);
+
+        <span class="kw">return new</span> <span class="ty">AuthResponse</span>(user.<span class="fn">ToDto</span>(), <span class="fn">GenerateToken</span>(user));
+    }
+
+    <span class="kw">private string</span> <span class="fn">GenerateToken</span>(<span class="ty">User</span> user)
+    {
+        <span class="kw">var</span> claims = <span class="kw">new</span>[]
+        {
+            <span class="kw">new</span> <span class="ty">Claim</span>(<span class="ty">ClaimTypes</span>.NameIdentifier, user.Id.<span class="fn">ToString</span>()),
+            <span class="kw">new</span> <span class="ty">Claim</span>(<span class="ty">ClaimTypes</span>.Email,          user.Email),
+            <span class="kw">new</span> <span class="ty">Claim</span>(<span class="ty">ClaimTypes</span>.Role,           user.Role),
+            <span class="kw">new</span> <span class="ty">Claim</span>(<span class="ty">JwtRegisteredClaimNames</span>.Jti,  Guid.<span class="fn">NewGuid</span>().<span class="fn">ToString</span>())
+        };
+        <span class="kw">var</span> key   = <span class="kw">new</span> <span class="fn">SymmetricSecurityKey</span>(<span class="fn">Encoding</span>.UTF8.<span class="fn">GetBytes</span>(cfg[<span class="sv">"Jwt:Key"</span>]!));
+        <span class="kw">var</span> creds = <span class="kw">new</span> <span class="fn">SigningCredentials</span>(key, SecurityAlgorithms.HmacSha256);
+        <span class="kw">var</span> token = <span class="kw">new</span> <span class="ty">JwtSecurityToken</span>(
+            issuer:    cfg[<span class="sv">"Jwt:Issuer"</span>],
+            audience:  cfg[<span class="sv">"Jwt:Audience"</span>],
+            claims:    claims,
+            expires:   DateTime.UtcNow.<span class="fn">AddMinutes</span>(<span class="nm">60</span>),
+            signingCredentials: creds);
+        <span class="kw">return new</span> <span class="ty">JwtSecurityTokenHandler</span>().<span class="fn">WriteToken</span>(token);
+    }
+}
+
+<span class="cm">// ── AuthController ──</span>
+[<span class="at">ApiController</span>, <span class="at">Route</span>(<span class="sv">"api/auth"</span>)]
+<span class="kw">public class</span> <span class="ty">AuthController</span>(<span class="ty">IAuthService</span> auth) : <span class="ty">ControllerBase</span>
+{
+    [<span class="at">HttpPost</span>(<span class="sv">"register"</span>)]
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">ActionResult</span>&lt;<span class="ty">AuthResponse</span>&gt;&gt; <span class="fn">Register</span>(<span class="ty">RegisterDto</span> dto)
+        => <span class="fn">Ok</span>(<span class="kw">await</span> auth.<span class="fn">RegisterAsync</span>(dto));
+
+    [<span class="at">HttpPost</span>(<span class="sv">"login"</span>)]
+    <span class="kw">public async</span> <span class="ty">Task</span>&lt;<span class="ty">ActionResult</span>&lt;<span class="ty">AuthResponse</span>&gt;&gt; <span class="fn">Login</span>(<span class="ty">LoginDto</span> dto)
+        => <span class="fn">Ok</span>(<span class="kw">await</span> auth.<span class="fn">LoginAsync</span>(dto));
+}
+
+<span class="cm">// ── Lấy thông tin user từ JWT trong controller ──</span>
+[<span class="at">Authorize</span>]
+<span class="kw">public class</span> <span class="ty">MeController</span> : <span class="ty">ControllerBase</span>
+{
+    [<span class="at">HttpGet</span>(<span class="sv">"api/me"</span>)]
+    <span class="kw">public</span> <span class="ty">IActionResult</span> <span class="fn">GetProfile</span>()
+    {
+        <span class="kw">var</span> userId = User.<span class="fn">FindFirstValue</span>(<span class="ty">ClaimTypes</span>.NameIdentifier);
+        <span class="kw">var</span> email  = User.<span class="fn">FindFirstValue</span>(<span class="ty">ClaimTypes</span>.Email);
+        <span class="kw">var</span> role   = User.<span class="fn">FindFirstValue</span>(<span class="ty">ClaimTypes</span>.Role);
+        <span class="kw">return</span> <span class="fn">Ok</span>(<span class="kw">new</span> { userId, email, role });
+    }
+}
+
+<span class="kw">record</span> <span class="ty">AuthResponse</span>(<span class="ty">UserDto</span> User, <span class="kw">string</span> Token);
+<span class="kw">record</span> <span class="ty">RegisterDto</span>(<span class="kw">string</span> Name, <span class="kw">string</span> Email, <span class="kw">string</span> Password);
+<span class="kw">record</span> <span class="ty">LoginDto</span>(<span class="kw">string</span> Email, <span class="kw">string</span> Password);</code></pre>
+      </div>
+    </div>
+
+    <!-- S8 -->
+    <div class="sec" id="s8">
+      <div class="sec-hd"><div class="sn">08</div>
+        <div><div class="stitle">Swagger & API Testing</div>
+        <div class="ssub">Swagger UI, xác thực JWT trong Swagger, test API bằng .http file</div></div>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">Swagger với JWT support</span></div>
+        <pre><code><span class="cm">// Program.cs — Swagger hỗ trợ JWT</span>
+builder.Services.<span class="fn">AddSwaggerGen</span>(opts =>
+{
+    opts.<span class="fn">SwaggerDoc</span>(<span class="sv">"v1"</span>, <span class="kw">new</span>() { Title = <span class="sv">"My API"</span>, Version = <span class="sv">"v1"</span> });
+
+    <span class="cm">// Thêm nút "Authorize" để nhập JWT token</span>
+    opts.<span class="fn">AddSecurityDefinition</span>(<span class="sv">"Bearer"</span>, <span class="kw">new</span>()
+    {
+        Name         = <span class="sv">"Authorization"</span>,
+        Type         = SecuritySchemeType.ApiKey,
+        Scheme       = <span class="sv">"Bearer"</span>,
+        BearerFormat = <span class="sv">"JWT"</span>,
+        In           = ParameterLocation.Header,
+        Description  = <span class="sv">"Nhập: Bearer &lt;token&gt;"</span>
+    });
+    opts.<span class="fn">AddSecurityRequirement</span>(<span class="kw">new</span>()
+    {{
+        <span class="kw">new</span>() { Reference = <span class="kw">new</span>() { Type = ReferenceType.SecurityScheme, Id = <span class="sv">"Bearer"</span> }},
+        <span class="kw">new</span> <span class="ty">List</span>&lt;<span class="kw">string</span>&gt;()
+    }});
+
+    <span class="cm">// Thêm XML comments vào Swagger docs</span>
+    <span class="kw">var</span> xmlFile = <span class="sv">$"{Assembly.GetExecutingAssembly().GetName().Name}.xml"</span>;
+    opts.<span class="fn">IncludeXmlComments</span>(Path.<span class="fn">Combine</span>(AppContext.BaseDirectory, xmlFile));
+});
+
+<span class="cm">// Swagger chỉ ở development</span>
+<span class="kw">if</span> (app.Environment.IsDevelopment())
+{
+    app.<span class="fn">UseSwagger</span>();
+    app.<span class="fn">UseSwaggerUI</span>(opts =>
+    {
+        opts.<span class="fn">SwaggerEndpoint</span>(<span class="sv">"/swagger/v1/swagger.json"</span>, <span class="sv">"My API v1"</span>);
+        opts.RoutePrefix = <span class="kw">string</span>.Empty;  <span class="cm">// Swagger ở root URL "/"</span>
+    });
+}</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="cb-hd"><div class="dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div><span class="cb-lbl">api.http — test API trực tiếp trong VS Code / Rider</span><span class="cb-tag">http</span></div>
+        <pre><code><span class="at">@baseUrl</span> = https://localhost:7001/api
+<span class="at">@token</span>   = eyJhbGciOiJIUzI1NiJ9...
+
+<span class="cm">### Đăng ký</span>
+<span class="fn">POST</span> {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name":     "Alice",
+  "email":    "alice@example.com",
+  "password": "Pass@1234"
+}
+
+<span class="cm">### Đăng nhập</span>
+<span class="fn">POST</span> {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email":    "alice@example.com",
+  "password": "Pass@1234"
+}
+
+<span class="cm">### Lấy danh sách sản phẩm (public)</span>
+<span class="fn">GET</span> {{baseUrl}}/products?page=1&limit=10&search=laptop
+
+<span class="cm">### Tạo sản phẩm (cần JWT)</span>
+<span class="fn">POST</span> {{baseUrl}}/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name":     "MacBook Pro 14",
+  "price":    55000000,
+  "category": "Electronics",
+  "stock":    10
+}
+
+<span class="cm">### Xóa sản phẩm</span>
+<span class="fn">DELETE</span> {{baseUrl}}/products/5
+Authorization: Bearer {{token}}</code></pre>
+      </div>
+
+      <div class="ca tip">
+        <span class="ca-ic">🎯</span>
+        <div><strong>Tổng kết P3:</strong> Bạn đã biết cách xây dựng REST API hoàn chỉnh với ASP.NET Core. Phần <strong>P4</strong> sẽ kết nối database thật bằng Entity Framework Core, viết unit tests và deploy lên Docker.</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="logo">.NET P3 // ASP.NET Core</div>
+  <div class="footer-nav">
+    <a href="dotnet-p2-csharp-nang-cao.html">← P2 · C# Nâng Cao</a>
+    <a href="dotnet-p4-efcore-deploy.html">P4 · EF Core + Deploy →</a>
+  </div>
+</footer>
+
+<script>
+  const secs = document.querySelectorAll('.sec[id]');
+  const links = document.querySelectorAll('.sb nav a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`.sb nav a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-12% 0px -72% 0px' });
+  secs.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
